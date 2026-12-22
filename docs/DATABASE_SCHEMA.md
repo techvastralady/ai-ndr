@@ -1,4 +1,20 @@
-# Database schema (draft — finalized in Phase 1/2, generated from SQLAlchemy models)
+# Database schema
+
+## Implemented (migration 0001)
+| Table | Tenant? | RLS | Notes |
+|---|---|---|---|
+| brands | root | – | name, slug (unique), status, timezone, default_language |
+| users | global | – | email (unique, lowercase), argon2id password_hash, is_super_admin, is_active |
+| memberships | brand_id | app-filtered | (user_id, brand_id) unique, role; needed before a brand is selected, so no RLS |
+| refresh_tokens | user | – | sha256 token_hash, family_id for reuse detection, expires/revoked |
+| api_keys | brand_id | ✅ | lookup id + sha256 hash only; revoked_at |
+| audit_logs | brand_id (NULL = platform) | ✅ | actor user/key, action, resource, ip, details JSON |
+
+RLS rule: row visible only if `brand_id = current_setting('app.brand_id')` or `app.rls_bypass = 'on'`
+(set per transaction by `app.db.session.set_tenant`). Superusers bypass RLS, so production must connect as a
+normal role.
+
+## Planned
 
 Global: `brands`, `users`, `memberships(user_id, brand_id, role)`, `api_keys`, `audit_logs`, `model_registry`, `languages`.
 Tenant-owned (all have `brand_id NOT NULL` + RLS): `brand_settings`, `integration_configs` (encrypted creds),

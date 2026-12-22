@@ -10,7 +10,9 @@
    C:\Users\<you>\.venvs\ndr-backend\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
    ```
    The venv is kept at a short path because Windows' 260-character path limit breaks pip in deep folders.
-   Data goes to `storage/dev.db` (SQLite). No Postgres/Redis needed.
+   Data goes to `backend/storage/dev.db` (SQLite). No Postgres/Redis needed.
+   First time: `...python.exe -m app.cli migrate`, then either `-m app.cli create-superadmin --email you@example.com`
+   or, for synthetic demo brands/users, set `NDR_DEMO_PASSWORD` and run `-m app.cli seed-demo`.
 2. Frontend, from `frontend/`: `npm install` then `npm run dev` → open http://localhost:3000.
    The System health card should show status ok, profile free_dev, telephony mock, live calls off.
 

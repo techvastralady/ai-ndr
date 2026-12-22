@@ -19,13 +19,19 @@ Legend: ✅ done · 🔄 in progress · ⏳ pending · ⛔ blocked (needs owner 
 **Done when:** `pytest` passes locally ✅ and in CI ✅; compose validated and images built in CI ✅. Worker queue deferred to Phase 3 where
 it is first needed.
 
-## Phase 2 — Backend core, auth, frontend shell (₹0)
-1. Settings/profile loader, structured logging, error handling.
-2. Models: Brand, User, Role/Membership, ApiKey, AuditLog; Alembic migrations.
-3. Auth: register/login/refresh, argon2, JWT, per-brand API keys, RBAC dependency, rate limiting.
-4. TenantScopedRepository + tenant isolation test harness; Postgres RLS policies.
-5. Next.js shell: login, layout, sidebar with the 23 pages (placeholders), brand switcher, Overview page wired to API.
-**Done when:** isolation tests pass; you can log in to the dashboard locally.
+## Phase 2 — Backend core, auth, frontend shell (₹0) — ✅ done 2026-12-22
+1. ✅ Settings with safety rails, request IDs, uniform error body, structured access logs.
+2. ✅ Models: Brand, User, Membership(role), RefreshToken, ApiKey, AuditLog; migration 0001.
+3. ✅ Auth: login, rotating refresh cookie (reuse detection), logout, change password, argon2id, JWT,
+   per-brand API keys (hash only), RBAC permission matrix, login rate limiting (memory/Redis).
+   No public self-registration: super admin creates brands; brand admins add members.
+4. ✅ TenantRepository + PostgreSQL RLS on api_keys/audit_logs; auto-discovering cross-brand isolation test;
+   RLS tests run in CI as a non-superuser role.
+5. ✅ Next.js shell: login, sidebar with all 23 pages (17 placeholders show their phase), brand switcher,
+   working Overview, Brand Management, Team Management, Audit Logs, Settings (password, API keys), System Health.
+6. ✅ Admin CLI: migrate, create-superadmin, seed-demo (synthetic).
+**Done when:** isolation tests pass ✅ (local + CI Postgres); log in to the dashboard locally ✅ (checked in browser as
+brand admin and analyst).
 
 ## Phase 3 — NDR orders, queue, mock integrations (₹0)
 1. Common order schema: Order, Customer, Shipment, NdrEvent, DeliveryAction, ActionResult.

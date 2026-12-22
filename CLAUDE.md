@@ -41,11 +41,18 @@ customer data → do not query them for development; use mocks and synthetic dat
   `C:/Users/admin/.venvs/ndr-backend` (outside the repo). Windows Smart App Control blocks mypy's compiled build, so mypy is
   installed with `pip install --no-binary mypy mypy` locally.
 
+- File encoding: when editing files with Python on this PC ALWAYS pass `encoding="utf-8"` to read_text/write_text
+  (the Windows default cp1252 corrupts characters like … · ₹ and breaks the Next.js build).
+- Paths: the repo lives in a deep folder; keep new file names short (Windows 260-char path limit).
+
 ## Commands
 Backend (from `backend/`, `PY=C:/Users/admin/.venvs/ndr-backend/Scripts/python.exe`):
 - Install: `$PY -m pip install -e ".[dev]"` (then reinstall mypy with `--no-binary mypy` on this PC)
 - Tests: `$PY -m pytest -q` · Lint: `$PY -m ruff check . && $PY -m ruff format --check .` · Types: `$PY -m mypy app`
-- Run: `$PY -m uvicorn app.main:app --reload --port 8000` · Migrations: `$PY -m alembic upgrade head`
+- Run: `$PY -m uvicorn app.main:app --reload --port 8000` · Migrations: `$PY -m app.cli migrate`
+- Admin: `$PY -m app.cli create-superadmin --email you@x.com` · Demo data (free_dev): `$PY -m app.cli seed-demo`
+- New tenant-owned table: add `brand_id`, list it in `RLS_TABLES` (app/models/__init__.py) AND enable RLS in its
+  migration via `app.db.rls.enable_rls_sql`; access it only through `TenantRepository`.
 Frontend (from `frontend/`): `npm run dev` · `npm run lint` · `npm run typecheck` · `npm run build`
 Next.js is v16: read `frontend/AGENTS.md` and `node_modules/next/dist/docs/` before writing Next code.
 Full stack with Docker: `docker compose up --build` (from repo root).
