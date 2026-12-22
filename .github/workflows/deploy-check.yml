@@ -5,7 +5,7 @@ name: Deploy check
 on:
   push:
     branches: [main]
-    paths: ["deploy/**", "backend/Dockerfile", "backend/alembic/**", ".github/workflows/deploy-check.yml"]
+    paths: ["deploy/**", "backend/**", ".github/workflows/deploy-check.yml"]
   workflow_dispatch:
 
 permissions:

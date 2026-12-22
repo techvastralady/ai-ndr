@@ -153,6 +153,11 @@ class SapiTTS:
     Hindi needs a Windows language pack or an open TTS model, both owner decisions."""
 
     name = "windows-sapi"
+    # Declared here so the types are known on every platform (on Linux mypy treats __init__ as unreachable).
+    voice: str
+    rate: int
+    cache: Path
+    _ps: str
 
     def __init__(self, voice: str = "Microsoft Zira Desktop", rate: int = 0, cache_dir: Path | None = None) -> None:
         if sys.platform != "win32":
