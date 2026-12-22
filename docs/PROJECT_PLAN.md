@@ -8,15 +8,15 @@ Legend: ✅ done · 🔄 in progress · ⏳ pending · ⛔ blocked (needs owner 
 - ✅ Repo skeleton, CLAUDE.md rules, docs set, approval log
 - ✅ Owner approved plan → Phase 1
 
-## Phase 1 — Foundations (₹0) — ✅ done locally · ⛔ CI run waits for a GitHub repo
+## Phase 1 — Foundations (₹0) — ✅ done (CI green on GitHub 2026-12-22)
 1. ✅ Python project (`backend/pyproject.toml`, ruff, pytest, mypy strict), settings with safety rails, structured
    logging, async SQLAlchemy, Alembic, `/health/live` + `/health/ready`, CORS.
 2. ✅ Next.js 16 + TypeScript + Tailwind 4 shell showing live backend health.
 3. ✅ Dockerfiles (non-root) + `docker-compose.yml` (Postgres, Redis, backend, frontend).
 4. ✅ GitHub Actions CI: lint/types/tests on SQLite, migrations + tests on Postgres/Redis, frontend build, Docker
-   build, gitleaks secret scan. Written and YAML-validated; **not yet run** (no GitHub repo).
+   build, gitleaks secret scan (findings reported as redacted annotations). ✅ All jobs green.
 5. ✅ Docs: CLAUDE.md commands, DEPLOYMENT_GUIDE profile A, API doc skeleton.
-**Done when:** `pytest` passes locally ✅ and in CI ⛔; compose validated in CI ⛔. Worker queue deferred to Phase 3 where
+**Done when:** `pytest` passes locally ✅ and in CI ✅; compose validated and images built in CI ✅. Worker queue deferred to Phase 3 where
 it is first needed.
 
 ## Phase 2 — Backend core, auth, frontend shell (₹0)
@@ -75,7 +75,7 @@ Nothing paid is activated without explicit approval logged in APPROVAL_REQUIRED.
 ## Blocked / owner actions
 | Item | Needed for | Status |
 |---|---|---|
-| GitHub repo (and optionally gh CLI login) | CI, backups of code | ⛔ owner to create/approve |
+| GitHub repo | CI, backups of code | ✅ techvastralady/ai-ndr (public — owner to decide on private) |
 | Docker Desktop + WSL2 install (free, system change) | local Postgres/Redis/compose | ⏳ optional; CI covers it meanwhile |
 | Telephony provider account + KYC | live pilot calls | ⛔ Phase 10, needs approval |
 | Real brand/customer data import | pilot | ⛔ needs approval |

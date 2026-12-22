@@ -6,7 +6,6 @@ Format per request: action · why · cost? · expected INR · if declined · dec
 ## Open requests
 | # | Action | Why | Costs money? | Expected INR | If declined | Decision |
 |---|---|---|---|---|---|---|
-| 2 | Create a private GitHub repo and push this code | CI (free Actions minutes), off-machine backup | No (private repos + 2,000 CI min/month free) | ₹0 | Code stays local only; no CI | pending |
 | 3 | Install Docker Desktop + WSL2 on the Windows PC | Run Postgres/Redis/compose locally | No (free for personal/small business <250 staff & <$10M revenue) | ₹0 | Use SQLite locally, Postgres only in CI | pending |
 
 ## Standing rules (always require approval)
@@ -18,3 +17,4 @@ irreversible infra changes.
 | Date | Request | Decision |
 |---|---|---|
 | 2026-12-22 | Approve Phase 0 plan and start Phase 1 | ✅ Approved by owner in chat |
+| 2026-12-22 | Push code to GitHub | ✅ Owner provided https://github.com/techvastralady/ai-ndr (note: repo is currently PUBLIC) |
