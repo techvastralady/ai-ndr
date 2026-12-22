@@ -22,7 +22,7 @@ from app.api import (
 from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
-from app.core.middleware import RequestContextMiddleware
+from app.core.middleware import CatchAllMiddleware, RequestContextMiddleware
 from app.core.ratelimit import InMemoryRateLimiter, RedisRateLimiter
 from app.db.session import create_engine, create_session_factory
 from app.lab.storage import LocalStorage
@@ -48,6 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title=settings.app_name, version="0.2.0", lifespan=lifespan)
     app.state.settings = settings
     install_error_handlers(app)
+    app.add_middleware(CatchAllMiddleware)  # innermost: added first
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

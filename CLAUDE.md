@@ -43,6 +43,8 @@ customer data → do not query them for development; use mocks and synthetic dat
 
 - File encoding: when editing files with Python on this PC ALWAYS pass `encoding="utf-8"` to read_text/write_text
   (the Windows default cp1252 corrupts characters like … · ₹ and breaks the Next.js build).
+- Before pushing, run `backend/check.sh` (same checks as CI, incl. `ruff check .` over tests and alembic check).
+- Blob storage uses Windows extended-length paths (`app/lab/storage.fs_path`); keep new file paths short anyway.
 - Scripted edits: always `assert old in s` before `s.replace(old, new)` (ruff format reflows code, and a silent
   no-op replace already caused one bug). Prefer the Edit tool for small changes.
 - Paths: the repo lives in a deep folder; keep new file names short (Windows 260-char path limit).

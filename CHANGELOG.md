@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0] — 2026-12-22 — Phase 4
+- AI Training Lab: datasets (ASR/TTS/NLU) with source type + licence; audio upload (single, bulk + CSV manifest),
+  validation via ffprobe/ffmpeg (corruption, length, silence, clipping, sample rate), transcript normalisation and
+  code-switch detection for hi/gu/en.
+- Duplicate detection: exact bytes, same decoded audio, and a gain-robust fingerprint for re-encoded copies.
+- Consent records (recording / training / voice_cloning / commercial_use) and version gates; customer-call audio is
+  blocked without owner approval; unknown licences rejected.
+- Immutable, SHA-256-verified dataset versions (JSONL manifests in content-addressed storage).
+- Model catalogue (21 researched models) and per-brand model registry: auto version numbers, no checkpoint
+  overwrite, commercial-use propagation, production gate, previous production retired.
+- Synthetic NDR intent dataset: 234 labelled replies (Hindi, Gujarati, English, code-switched, 18 hard cases).
+- Fixes: duplicate check matched new uploads against themselves; Hindi/Gujarati filenames were mangled; storage
+  failed in deep Windows folders (extended-length paths); unhandled errors reached the browser without CORS headers
+  (now JSON 500 with request id). CI: ffmpeg, `alembic check`; local `backend/check.sh` mirrors CI. 168 tests.
+
 ## [0.3.0] — 2026-12-22 — Phase 3
 - Common order/NDR schema; 13 new tenant tables, all with PostgreSQL RLS (coverage test in CI).
 - Integrations (mock-first): synthetic source, CSV import (row-level errors), generic REST, courier webhook with

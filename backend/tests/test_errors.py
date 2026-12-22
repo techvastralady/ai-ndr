@@ -16,3 +16,15 @@ async def test_uniform_error_body(client: AsyncClient) -> None:
     assert r.json() == {"error": {"code": "not_found", "message": "Not Found", "request_id": "req-1"}}
     r = await client.post("/auth/login", json={"email": "not-an-email"})
     assert r.status_code == 422 and r.json()["error"]["code"] == "validation_error"
+
+
+async def test_unexpected_errors_are_json_with_cors(app, client: AsyncClient) -> None:  # type: ignore[no-untyped-def]
+    @app.get("/__boom")
+    async def boom() -> None:
+        raise RuntimeError("kaboom")
+
+    r = await client.get("/__boom", headers={"Origin": "http://localhost:3000", "X-Request-ID": "boom-1"})
+    assert r.status_code == 500
+    assert r.json() == {"error": {"code": "internal_error", "message": "Internal server error", "request_id": "boom-1"}}
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:3000"
+    assert "kaboom" not in r.text  # internals never leak

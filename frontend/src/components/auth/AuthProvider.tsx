@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, type Me, request } from "@/lib/api";
+import { API_URL, ApiError, type Me, request } from "@/lib/api";
 
 type Status = "loading" | "authenticated" | "anonymous";
 
@@ -16,6 +16,8 @@ type AuthValue = {
   logout: () => Promise<void>;
   reloadMe: () => Promise<void>;
   api: <T>(path: string, init?: { method?: string; body?: unknown }) => Promise<T>;
+  /** Authenticated binary download (e.g. audio), returned as a Blob. */
+  blob: (path: string) => Promise<Blob>;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -56,6 +58,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (e instanceof ApiError && e.status === 401) setStatus("anonymous");
         throw e;
       }
+    },
+    [refresh],
+  );
+
+  const blob = useCallback(
+    async (path: string): Promise<Blob> => {
+      const get = () =>
+        fetch(`${API_URL}${path}`, {
+          credentials: "include",
+          headers: tokenRef.current ? { Authorization: `Bearer ${tokenRef.current}` } : {},
+        });
+      let res = await get();
+      if (res.status === 401 && (await refresh())) res = await get();
+      if (!res.ok) throw new ApiError(res.status, "http_error", `Download failed (${res.status})`);
+      return res.blob();
     },
     [refresh],
   );
@@ -110,8 +127,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       logout,
       reloadMe: loadMe,
       api,
+      blob,
     };
-  }, [status, me, brandId, setBrandId, login, logout, loadMe, api]);
+  }, [status, me, brandId, setBrandId, login, logout, loadMe, api, blob]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -39,6 +39,17 @@ JWT bearer tokens for dashboard users; `X-API-Key` for brand machine integration
 | POST | /webhooks/inbound/{integration_id} | signature only | Courier/OMS → us. `X-NDR-Signature: t=..,v1=hmac` (Shopify: `X-Shopify-Hmac-Sha256`) |
 | GET/POST/DELETE | /brands/{id}/webhook-endpoints, GET /webhook-deliveries | settings:manage | Us → brand systems, signed |
 
+| GET | /brands/{id}/lab/summary | ai_lab:manage | Datasets, usable hours/text per language, models, storage |
+| GET/POST | /brands/{id}/datasets, POST /datasets/{did}/archive | ai_lab:manage | Datasets (licence must be listed) |
+| POST | /brands/{id}/datasets/{did}/items/audio, /items/bulk, /items/text | ai_lab:manage | Upload + automatic checks |
+| GET/PATCH | /brands/{id}/datasets/{did}/items[/{iid}], GET /items/{iid}/audio | ai_lab:manage | Review, edit, exclude, play |
+| GET/POST | /brands/{id}/datasets/{did}/consents, POST /consents/{cid}/revoke | ai_lab:manage | Consent records |
+| GET | /brands/{id}/datasets/{did}/readiness | ai_lab:manage | What blocks a new version |
+| GET/POST | /brands/{id}/datasets/{did}/versions, GET /versions/{vid}/manifest | ai_lab:manage | Immutable versions (`X-Manifest-SHA256`) |
+| POST | /brands/{id}/datasets/synthetic-nlu | ai_lab:manage | Create the synthetic intent dataset + v1 |
+| GET | /model-catalog?task= , POST /model-catalog/seed | signed in / super admin | Open-weight model catalogue |
+| GET/POST | /brands/{id}/models, POST /models/{mid}/status, PATCH /models/{mid} | ai_lab:manage | Registry (notes only editable) |
+
 Outbound webhook body: `{"event": "...", "created_at": "...", "data": {...}}`; events `ndr.created`,
 `ndr.action_updated`, `call.completed`, `ndr.status_changed`. Verify: HMAC-SHA256(secret, f"{t}.{raw_body}").
 

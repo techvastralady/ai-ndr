@@ -5,7 +5,10 @@ RBAC, tenant repository + PostgreSQL RLS, hashed API keys, login rate limit, aud
 Phase 3 added: Fernet credential encryption (key required outside free_dev), HMAC webhooks with replay window,
 write-only credentials, masked phones for read-only roles, outbound delivery held in mock mode, inbound webhook
 returns identical 404s before signature check.
-Pending: retention jobs, backups, pip-audit/npm audit in CI.
+Phase 4 added: training data isolated per brand (RLS + storage prefix), content-addressed storage with path
+containment, upload type sniffing (renamed executables rejected), size and storage quotas, sanitised filenames,
+consent and licence gates, customer-audio training blocked by default, JSON 500s without internals.
+Pending: retention jobs, backups, pip-audit/npm audit in CI, malware scanning of uploads.
 
 Known trade-offs: the browser keeps the access token in memory only (15 min) and the refresh token in an httpOnly,
 SameSite=Lax cookie scoped to /auth. In pilot/production COOKIE_SECURE must be true (enforced by settings).

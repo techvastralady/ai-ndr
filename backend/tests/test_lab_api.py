@@ -117,7 +117,10 @@ async def test_bulk_upload_with_manifest(client: AsyncClient, seed: Seed) -> Non
     h = await login(client, ADMIN)
     a = seed.brand_a.id
     did = await mk_dataset(client, h, a)
-    manifest = "filename,transcript,language,speaker_label,split\none.wav,kal bhej do,hi,s1,train\ntwo.wav,કાલે મોકલજો,gu,s2,test\n"
+    manifest = (
+        "filename,transcript,language,speaker_label,split\n"
+        "one.wav,kal bhej do,hi,s1,train\ntwo.wav,કાલે મોકલજો,gu,s2,test\n"
+    )
     files = [
         ("files", ("one.wav", wav_bytes(), "audio/wav")),
         ("files", ("two.wav", wav_bytes(wobble=7.0), "audio/wav")),

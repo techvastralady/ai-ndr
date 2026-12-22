@@ -22,6 +22,13 @@ call_attempts (masked phone, intent, transcript) · opt_outs · integration_conf
 encrypted) · webhook_endpoints · webhook_deliveries · import_jobs.
 All timestamps use `UTCDateTime` (always UTC-aware, also on SQLite).
 
+## Implemented (migration 0003)
+datasets (task, source_type, licence, commercial flag) · dataset_items (audio metadata, hashes, fingerprint,
+transcript + normalised form, language, speaker, label, split, status, issues) · consent_records (scopes, evidence,
+expiry, revocation) · dataset_versions (immutable: manifest key + SHA-256, stats, commercial flag) ·
+model_versions (base model, dataset version, config, metrics, checkpoint + SHA-256, status, commercial flag) — all
+RLS-protected. model_catalog is global (no brand data), read by all signed-in users, seeded by `app.cli migrate`.
+
 ## Planned
 
 Global: `brands`, `users`, `memberships(user_id, brand_id, role)`, `api_keys`, `audit_logs`, `model_registry`, `languages`.

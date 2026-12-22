@@ -17,12 +17,12 @@ export const NAV: NavGroup[] = [
   {
     title: "AI Training Lab",
     items: [
-      { href: "/ai-lab", label: "Training Lab", permission: "ai_lab:manage", phase: 4 },
-      { href: "/datasets", label: "Dataset Manager", permission: "ai_lab:manage", phase: 4 },
-      { href: "/asr-models", label: "ASR Models", permission: "ai_lab:manage", phase: 5 },
-      { href: "/tts-models", label: "TTS Models", permission: "ai_lab:manage", phase: 5 },
-      { href: "/conversation-models", label: "Conversation Models", permission: "ai_lab:manage", phase: 6 },
-      { href: "/model-registry", label: "Model Registry", permission: "ai_lab:manage", phase: 4 },
+      { href: "/ai-lab", label: "Training Lab", permission: "ai_lab:manage" },
+      { href: "/datasets", label: "Dataset Manager", permission: "ai_lab:manage" },
+      { href: "/asr-models", label: "ASR Models", permission: "ai_lab:manage" },
+      { href: "/tts-models", label: "TTS Models", permission: "ai_lab:manage" },
+      { href: "/conversation-models", label: "Conversation Models", permission: "ai_lab:manage" },
+      { href: "/model-registry", label: "Model Registry", permission: "ai_lab:manage" },
     ],
   },
   {

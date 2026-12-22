@@ -4,12 +4,6 @@ import { ALL_ITEMS } from "@/lib/nav";
 const NOTES: Record<string, string> = {
   "/calls": "Every call attempt with transcript, outcome and audit trail.",
   "/responses": "Structured customer intents (reschedule, refusal, address issue…) and confirmations.",
-  "/ai-lab": "Entry point for datasets, training jobs (Colab/Kaggle notebooks) and evaluations.",
-  "/datasets": "Upload, validate, deduplicate and version licensed audio + transcripts with consent records.",
-  "/asr-models": "Speech-to-text candidates (IndicConformer, Whisper…) with WER/CER and latency benchmarks.",
-  "/tts-models": "Text-to-speech candidates (Maya 2 Native, Indic Parler-TTS…) with quality and latency results.",
-  "/conversation-models": "Intent/slot extraction models (rules + small open LLM) and accuracy per language.",
-  "/model-registry": "Immutable model versions with licence, dataset version, scores and deployment status.",
   "/voice": "Per-brand voice selection and pre-rendered prompt audio.",
   "/languages": "Hindi, Gujarati, English and code-switching settings per brand.",
   "/telephony": "Provider-independent telephony. Mock provider only until a real provider is approved.",

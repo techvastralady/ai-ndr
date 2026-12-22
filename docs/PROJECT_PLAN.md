@@ -45,12 +45,18 @@ mode blocked); Fernet-encrypted credentials; signed inbound + outbound webhooks;
 09:00–21:00 window, retries, concurrency + daily caps, opt-outs; worker (`python -m app.worker`); 4 dashboard pages.
 Not yet: live Shopify/Unicommerce API clients (need sandbox + approval); real calls (Phase 7).
 
-## Phase 4 — AI Training Lab & dataset manager (₹0)
+## Phase 4 — AI Training Lab & dataset manager (₹0) — ✅ done 2026-12-22
 1. Dataset upload, validation (ffprobe/soundfile), duplicate detection, consent/licence records, versioned manifests.
 2. Model registry API + UI.
 3. Synthetic dataset generator: NDR conversations in Hindi, Gujarati, English, Hinglish, Gujarati-English (text first;
    synthetic audio via open TTS later).
-**Done when:** a dataset can be uploaded, validated, versioned, and referenced by a registry entry.
+**Done when:** a dataset can be uploaded, validated, versioned, and referenced by a registry entry. ✅ Verified in
+tests and in the browser (upload → consent gate → version → registry → promote → retire).
+Delivered: audio checks (ffprobe/ffmpeg), exact/re-encode/near-duplicate detection, consent records with scopes,
+licence + consent + customer-audio gates, immutable hash-verified versions, 21-model catalogue, per-brand registry
+with commercial-use propagation, 234-item synthetic intent set, 6 dashboard pages, TRAINING_GUIDE.md.
+Known limits: synthetic text not yet reviewed by native speakers and skewed to RESCHEDULE (105/234); no training or
+benchmark has run yet (Phase 5/6).
 
 ## Phase 5 — ASR/TTS benchmarking (₹0 using free notebooks; CPU locally)
 1. Benchmark harness: WER/CER per language, code-switch subset, noise-augmented subset (8 kHz telephone simulation),

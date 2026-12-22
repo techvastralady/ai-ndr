@@ -152,3 +152,14 @@ def test_synthetic_conversations_cover_every_intent_and_language() -> None:
     assert len(hard) >= 15
     resched = [r for r in recs if r["intent"] == "RESCHEDULE_DELIVERY"]
     assert all(r["slots"] for r in resched)  # every reschedule carries a date slot
+
+
+def test_storage_works_in_very_deep_folders(tmp_path: Path) -> None:
+    deep = tmp_path
+    for i in range(12):
+        deep = deep / f"a-very-long-folder-name-number-{i:02d}"
+    assert len(str(deep)) > 300  # far beyond the classic Windows 260-character limit
+    st = LocalStorage(deep)
+    key, _ = st.put(uuid.uuid4(), "audio", wav_bytes(), ".wav")
+    assert st.read(key) == wav_bytes()
+    assert analyse_audio(st.path_for(key)).status == "valid"  # ffprobe/ffmpeg handle the long path too
