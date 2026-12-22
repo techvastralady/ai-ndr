@@ -1,0 +1,42 @@
+# CLAUDE.md — standing rules for every Claude session on this repo
+
+This repo is a self-hostable Indian-language voice AI + multi-brand NDR (Non-Delivery Report) calling platform.
+The owner is not an ML/infra engineer: explain important decisions in plain language.
+
+## Approval-required actions (NEVER do these without an explicit "yes" from the owner in chat)
+- Buy GPU time, activate any paid cloud service, enable paid APIs, enter payment details.
+- Deploy to production, change DNS/domains, make irreversible infra changes.
+- Place a real phone call or send a real customer message (SMS/WhatsApp/email).
+- Import real customer data, or use customer audio for training.
+- Clone or imitate a real, identifiable person's voice.
+- Delete important data.
+When asking, always state: (1) the action, (2) why, (3) whether it costs money, (4) expected INR amount, (5) what happens if declined.
+Log every approval request and decision in `docs/APPROVAL_REQUIRED.md`.
+
+Note: a Unicommerce connector and a Shopify connector are attached to the owner's Claude account. Reading them touches REAL
+customer data → do not query them for development; use mocks and synthetic data until the owner approves a specific import.
+
+## Engineering rules
+- Mock first: every external dependency (telephony, courier, OMS, Shopify, models) has a mock implementation and tests
+  before any live credentials are needed.
+- Never claim capacity (e.g. "1,000 calls/day") that has not been measured. Record measurements in `docs/AI_MODEL_EVALUATION.md`
+  and load-test results in `docs/PERFORMANCE.md`.
+- Never claim a delivery is rescheduled unless the courier/OMS adapter returned a confirmed success.
+- Tenant isolation: every tenant-owned table has `brand_id`; every query goes through the tenant-scoped repository layer.
+  Add a tenant-isolation test for every new tenant-owned resource.
+- No secrets in code or git. Only `.env.example` with placeholders.
+- Model registry: never overwrite a model/checkpoint; always new version.
+- Record license of every model and dataset before using it. Non-commercial licenses are flagged and kept out of the
+  production path.
+- Small, independently testable steps. After each phase: run tests, fix, update docs + `CHANGELOG.md`, commit, report.
+
+## Dev environment facts (Phase 0, 2026-12-22)
+- Windows 11, Ryzen 7 7735HS (8C/16T), 13 GB RAM, AMD Radeon 680M iGPU (no CUDA), ~32 GB free disk.
+- Installed: git, Python 3.12, Node 26, npm, ffmpeg. NOT installed: Docker, WSL2, PostgreSQL, Redis, gh CLI.
+- So local dev must run without Docker: backend supports SQLite + in-process queue for dev/tests; Postgres + Redis
+  are exercised in GitHub Actions CI (free service containers) and Docker Compose once Docker is available.
+- GPU work (fine-tuning, GPU benchmarks) happens in free Colab/Kaggle notebooks under `ai_lab/notebooks/`.
+
+## Commands (fill in as they are created)
+- Backend tests: `cd backend && python -m pytest`
+- Frontend: `cd frontend && npm run dev`

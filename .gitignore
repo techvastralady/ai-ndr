@@ -1,0 +1,50 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node
+node_modules/
+.next/
+out/
+
+# Data / models (never commit audio, real data or checkpoints)
+data/
+storage/
+checkpoints/
+models_cache/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+*.onnx
+!datasets/synthetic/**/*.jsonl
+
+# Local DB
+*.db
+*.sqlite3
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

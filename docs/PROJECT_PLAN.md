@@ -1,0 +1,78 @@
+# Project plan
+
+Legend: ✅ done · 🔄 in progress · ⏳ pending · ⛔ blocked (needs owner action/approval)
+
+## Phase 0 — Environment & plan (🔄 awaiting owner approval)
+- ✅ Inspect local machine, tools, GitHub access
+- ✅ Research model licences / telephony / free GPU (see AI_MODEL_EVALUATION.md)
+- ✅ Repo skeleton, CLAUDE.md rules, docs set, approval log
+- ⏳ Owner approves plan → Phase 1
+
+## Phase 1 — Foundations (₹0)
+1. Python project setup (`backend/pyproject.toml`, ruff, pytest, mypy), Node project (`frontend/`).
+2. GitHub Actions CI: lint + tests on SQLite, then on Postgres + Redis service containers.
+3. Docker Compose file for Postgres/Redis/API/worker/frontend (usable once Docker is installed; CI validates it builds).
+4. Finalize DATABASE_SCHEMA.md and API_DOCUMENTATION.md skeleton (OpenAPI generated from code).
+**Done when:** `pytest` passes locally and in CI; compose config validated in CI.
+
+## Phase 2 — Backend core, auth, frontend shell (₹0)
+1. Settings/profile loader, structured logging, error handling.
+2. Models: Brand, User, Role/Membership, ApiKey, AuditLog; Alembic migrations.
+3. Auth: register/login/refresh, argon2, JWT, per-brand API keys, RBAC dependency, rate limiting.
+4. TenantScopedRepository + tenant isolation test harness; Postgres RLS policies.
+5. Next.js shell: login, layout, sidebar with the 23 pages (placeholders), brand switcher, Overview page wired to API.
+**Done when:** isolation tests pass; you can log in to the dashboard locally.
+
+## Phase 3 — NDR orders, queue, mock integrations (₹0)
+1. Common order schema: Order, Customer, Shipment, NdrEvent, DeliveryAction, ActionResult.
+2. Adapters: mock, CSV import, generic REST + signed webhooks; Shopify + Unicommerce adapters against mocks.
+3. NDR queue, campaign model, scheduler (calling hours per brand/timezone, retry policy, concurrency caps, opt-out/DND list).
+4. Dashboard: Orders, NDR Queue, Call Campaigns, Webhook Settings.
+**Done when:** a synthetic CSV of NDRs flows into a scheduled campaign with retries — all mocked.
+
+## Phase 4 — AI Training Lab & dataset manager (₹0)
+1. Dataset upload, validation (ffprobe/soundfile), duplicate detection, consent/licence records, versioned manifests.
+2. Model registry API + UI.
+3. Synthetic dataset generator: NDR conversations in Hindi, Gujarati, English, Hinglish, Gujarati-English (text first;
+   synthetic audio via open TTS later).
+**Done when:** a dataset can be uploaded, validated, versioned, and referenced by a registry entry.
+
+## Phase 5 — ASR/TTS benchmarking (₹0 using free notebooks; CPU locally)
+1. Benchmark harness: WER/CER per language, code-switch subset, noise-augmented subset (8 kHz telephone simulation),
+   latency + RAM/VRAM.
+2. Run candidates on CPU locally (small models) and GPU in Colab/Kaggle notebooks.
+3. Record results in AI_MODEL_EVALUATION.md; pick default ASR + TTS per language.
+**Honest note:** free GPU availability is not guaranteed; quotas change. If unavailable, CPU-only results come first.
+
+## Phase 6 — Conversation engine & intent classification (₹0)
+1. Rule/lexicon NLU + date parser; Hindi/Gujarati/English/Hinglish test sets (≥300 labelled utterances to start).
+2. Small LLM JSON-mode NLU (quantized, CPU via llama.cpp first); ensemble + confidence.
+3. Dialog state machine for the NDR script; confirmation flow; action audit log.
+4. Optional: LoRA fine-tune notebook for the small LLM on synthetic data.
+**Done when:** intent accuracy measured per language on held-out set and recorded.
+
+## Phase 7 — Voice pipeline + mock telephony (₹0)
+1. Pipecat pipeline with our ASR/TTS/NLU services; VAD, barge-in, silence and duration guards.
+2. MockTelephonyProvider streaming synthetic customer audio; full call end-to-end locally.
+3. Text-mode "call simulator" in the dashboard to talk to the bot by typing or browser microphone.
+**Done when:** a simulated call produces a correct CallOutcome and audit trail end-to-end.
+
+## Phase 8 — Multi-brand management & analytics (₹0)
+Brand scripts/voices/languages/schedules, team management, usage + cost analytics, audit log UI, system health.
+
+## Phase 9 — End-to-end & performance tests (₹0 locally; GPU numbers need notebook or approved pilot)
+Load tests with N concurrent synthetic calls; measure ASR/TTS/E2E latency, CPU/RAM/GPU, error rate, backlog.
+Publish measured capacity per hardware profile — no unmeasured claims.
+
+## Phase 10 — Production deployment & cost plan (⛔ needs approvals)
+Deployment guide, IaC, backup/restore, monitoring. Telephony provider selection + compliance review.
+Nothing paid is activated without explicit approval logged in APPROVAL_REQUIRED.md.
+
+## Blocked / owner actions
+| Item | Needed for | Status |
+|---|---|---|
+| GitHub repo (and optionally gh CLI login) | CI, backups of code | ⛔ owner to create/approve |
+| Docker Desktop + WSL2 install (free, system change) | local Postgres/Redis/compose | ⏳ optional; CI covers it meanwhile |
+| Telephony provider account + KYC | live pilot calls | ⛔ Phase 10, needs approval |
+| Real brand/customer data import | pilot | ⛔ needs approval |
+| Licensed voice recordings / voice talent consent | custom TTS voice | ⛔ needs approval |
