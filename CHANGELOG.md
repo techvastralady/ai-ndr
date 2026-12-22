@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.0-rc2] — 2026-12-23 — Fix: numpy and psutil are core dependencies
+- The voice pipeline (Phase 7) imports numpy, but numpy only came with the optional `bench` extras. On GitHub CI the
+  type check has failed since Phase 7, and the production Docker image could not start the API (found by the new
+  deploy check). numpy and psutil are now core dependencies; verified in a clean venv with only the CI packages:
+  lint, mypy and all 285 tests pass.
+
 ## [1.0.0-rc1] — 2026-12-23 — Phase 10: production deployment prepared (nothing deployed)
 - `deploy/`: production Docker Compose for one server (Caddy with free automatic HTTPS and security headers,
   Postgres with the app on a non-superuser role so row-level security applies, Redis, backend, frontend, optional
