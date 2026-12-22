@@ -6,9 +6,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.health import router as health_router
+from app.api import api_keys, audit_logs, auth, brands, health, integration, team
 from app.core.config import Settings, get_settings
+from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
+from app.core.middleware import RequestContextMiddleware
+from app.core.ratelimit import InMemoryRateLimiter, RedisRateLimiter
 from app.db.session import create_engine, create_session_factory
 
 
@@ -21,11 +24,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = create_engine(settings)
         app.state.engine = engine
         app.state.session_factory = create_session_factory(engine)
+        redis_limiter = RedisRateLimiter(settings.redis_url) if settings.redis_url else None
+        app.state.rate_limiter = redis_limiter or InMemoryRateLimiter()
         yield
+        if redis_limiter:
+            await redis_limiter.close()
         await engine.dispose()
 
-    app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title=settings.app_name, version="0.2.0", lifespan=lifespan)
     app.state.settings = settings
+    install_error_handlers(app)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -33,7 +41,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.include_router(health_router)
+    app.add_middleware(RequestContextMiddleware)
+    for r in (
+        health.router,
+        auth.router,
+        brands.router,
+        team.router,
+        api_keys.router,
+        audit_logs.router,
+        integration.router,
+    ):
+        app.include_router(r)
     return app
 
 

@@ -9,6 +9,7 @@ import app.models  # noqa: F401  (register models)
 from alembic import context
 from app.core.config import get_settings
 from app.db.base import Base
+from app.db.session import ensure_sqlite_dir
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -25,6 +26,7 @@ if config.config_file_name is not None:
 # target_metadata = mymodel.Base.metadata
 target_metadata = Base.metadata
 config.set_main_option("sqlalchemy.url", get_settings().database_url)
+ensure_sqlite_dir(get_settings().database_url)
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
