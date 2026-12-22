@@ -32,3 +32,6 @@ and saves results. Code reads from these files; edit them here, not in code.
 - `send_whatsapp`, transfers and real calls stay mocked until approved (APPROVAL_REQUIRED.md).
 - "Saved/done" is only said after the save succeeds (matches the platform's "confirmed only from adapter" rule).
 - `enabled_languages`: Gujarati lines are used only after a native speaker checks them (`regional_lines.checked_by_native`).
+
+## Language scope (owner decision, 2026-12-22)
+Hindi, English and Hinglish only. Gujarati is out of scope; ignore Gujarati rows in `regional_lines`.
