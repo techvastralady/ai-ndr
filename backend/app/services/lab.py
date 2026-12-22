@@ -23,7 +23,7 @@ from app.lab.text_norm import is_code_switched, normalize_transcript, script_mat
 from app.models import CatalogModel, ConsentRecord, Dataset, DatasetItem, DatasetVersion, ModelVersion
 from app.tenancy.repository import TenantRepository
 
-LANGUAGES = ("hi", "gu", "en")
+LANGUAGES = ("hi", "en")  # scope: Hindi, English, Hinglish (owner decision 2026-12-22)
 TASKS = ("asr", "tts", "nlu")
 SOURCE_TYPES = ("synthetic", "licensed_public", "recorded_with_consent", "customer_calls")
 # licence -> commercial use allowed. Anything not listed is rejected until reviewed.

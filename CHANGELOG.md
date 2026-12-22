@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.1] — 2026-12-22 — Scope change: Hindi, English, Hinglish
+- Owner decision: Gujarati is out of scope. Language lists, API validation (brands, campaigns, datasets, CSV import),
+  benchmark CLI/notebooks/FLEURS prep and dashboard options are now Hindi + English (Hinglish = "hi").
+- Data migration 0005: brand defaults, campaign languages and customer preferences 'gu' -> 'hi' (RLS-safe:
+  sets the system bypass so a non-superuser owner does not silently update zero rows). Dataset items untouched.
+- Synthetic intent set v2 (`nlu_ndr_v2.jsonl`, 149 items, 18 hard cases incl. 4 new Hinglish ones); v1 removed;
+  Gujarati templates kept but not generated.
+- Catalogue: notes no longer weigh Gujarati; Gujarati-only IndicConformer rejected; Hindi IndicConformer added with
+  the corrected model id `indicconformer_stt_hi_hybrid_ctc_rnnt_large` (the old ids redirect).
+- Agent kit (`ai_lab/agent_kit`, owner-provided) recorded as the call-flow source of truth for Phase 6.
+
 ## [0.5.0] — 2026-12-22 — Phase 5 (harness; real runs pending approval)
 - Benchmark harness `python -m app.lab.bench`: corpus WER/CER with S/D/I breakdown, per-language and code-switched
   groups, latency p50/p95, RTF, model load time, peak RAM; TTS speed, time-to-first-audio and ASR-judge

@@ -65,7 +65,7 @@ function CreateDataset({ onDone }: { onDone: () => void }) {
         <div><Label>Licence</Label><Select className="w-full" value={f.license} onChange={(e) => setF({ ...f, license: e.target.value })}>{LICENSES.map((l) => <option key={l}>{l}</option>)}</Select></div>
         <div><Label>Licence URL (required for public datasets)</Label><Input type="url" value={f.license_url} onChange={(e) => setF({ ...f, license_url: e.target.value })} /></div>
         <div className="flex items-end gap-3 text-sm">
-          {["hi", "gu", "en"].map((l) => (
+          {["hi", "en"].map((l) => (
             <label key={l} className="flex items-center gap-1 pb-2"><input type="checkbox" checked={f.languages.includes(l)} onChange={(e) => setF({ ...f, languages: e.target.checked ? [...f.languages, l] : f.languages.filter((x) => x !== l) })} />{l}</label>
           ))}
           <Button type="submit">Create</Button>
@@ -107,7 +107,7 @@ function Upload({ ds, onDone }: { ds: Dataset; onDone: () => void }) {
         } catch (err) { setError(err); }
       }}>
         <div className="min-w-64 flex-1"><Label>Customer reply</Label><Input required value={text.text} onChange={(e) => setText({ ...text, text: e.target.value })} /></div>
-        <Select value={text.language} onChange={(e) => setText({ ...text, language: e.target.value })}><option value="hi">hi</option><option value="gu">gu</option><option value="en">en</option></Select>
+        <Select value={text.language} onChange={(e) => setText({ ...text, language: e.target.value })}><option value="hi">hi</option><option value="en">en</option></Select>
         <Input className="w-64" value={text.label} onChange={(e) => setText({ ...text, label: e.target.value })} />
         <Button type="submit">Add</Button>
         <ErrorText error={error} />
@@ -144,7 +144,7 @@ function Upload({ ds, onDone }: { ds: Dataset; onDone: () => void }) {
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
         <div className="col-span-2"><Label>Transcript (single file)</Label><Input value={meta.transcript} onChange={(e) => setMeta({ ...meta, transcript: e.target.value })} /></div>
-        <div><Label>Language</Label><Select className="w-full" value={meta.language} onChange={(e) => setMeta({ ...meta, language: e.target.value })}><option value="hi">hi</option><option value="gu">gu</option><option value="en">en</option></Select></div>
+        <div><Label>Language</Label><Select className="w-full" value={meta.language} onChange={(e) => setMeta({ ...meta, language: e.target.value })}><option value="hi">hi</option><option value="en">en</option></Select></div>
         <div><Label>Speaker label</Label><Input value={meta.speaker_label} onChange={(e) => setMeta({ ...meta, speaker_label: e.target.value })} /></div>
         <div className="flex items-end"><Button type="submit" disabled={!files?.length}>Upload</Button></div>
       </div>

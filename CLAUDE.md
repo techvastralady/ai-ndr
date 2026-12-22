@@ -64,3 +64,6 @@ Frontend (from `frontend/`): `npm run dev` · `npm run lint` · `npm run typeche
 Next.js is v16: read `frontend/AGENTS.md` and `node_modules/next/dist/docs/` before writing Next code.
 Full stack with Docker: `docker compose up --build` (from repo root).
 CI: `.github/workflows/ci.yml` runs all of the above plus Postgres/Redis tests, Docker builds and gitleaks.
+- Data migrations touching RLS tables must start with `SELECT set_config('app.rls_bypass','on', true)` on
+  PostgreSQL (FORCE RLS applies to the table owner; CI's superuser hides this bug). See 0005_scope.py.
+- Language scope: Hindi, English, Hinglish (Hinglish = language "hi"). Gujarati is out of scope (2026-12-22).

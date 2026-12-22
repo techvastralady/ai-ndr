@@ -33,6 +33,9 @@ RLS-protected. model_catalog is global (no brand data), read by all signed-in us
 benchmark_runs (RLS): run_id (unique per brand), task, engine, model_id, catalog link, is_mock, dataset name/licence/
 manifest hash, headline metrics, hardware, full report JSON + SHA-256.
 
+## Data migration 0005
+Gujarati out of scope: 'gu' language values in brands / campaigns / customers become 'hi'.
+
 ## Planned
 
 Global: `brands`, `users`, `memberships(user_id, brand_id, role)`, `api_keys`, `audit_logs`, `model_registry`, `languages`.

@@ -9,7 +9,7 @@ import pytest
 from app.lab.audio import analyse_audio, fingerprint_distance, sniff_format
 from app.lab.storage import LocalStorage
 from app.lab.synthetic_conversations import generate
-from app.lab.text_norm import is_code_switched, normalize_transcript, script_matches_language
+from app.lab.text_norm import is_code_switched, normalize_transcript, script_matches_language, scripts_used
 from app.models.enums import Intent
 from app.services.lab import safe_filename
 from tests.audio_utils import wav_bytes
@@ -142,7 +142,8 @@ def test_safe_filename(name: str, safe: str) -> None:
 def test_synthetic_conversations_cover_every_intent_and_language() -> None:
     recs = generate()
     assert {r["intent"] for r in recs} == {i.value for i in Intent}
-    assert set(Counter(r["language"] for r in recs)) == {"hi", "gu", "en"}
+    assert set(Counter(r["language"] for r in recs)) == {"hi", "en"}
+    assert not any(scripts_used(r["text"]) & {"gujarati"} for r in recs)  # Gujarati is out of scope
     assert {r["split"] for r in recs} == {"train", "test"}
     assert all(script_matches_language(r["text"], r["language"]) for r in recs)
     assert all(is_code_switched(r["text"]) == r["code_switched"] for r in recs if r["style"].startswith("mix"))

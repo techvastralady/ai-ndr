@@ -61,7 +61,7 @@ export function CatalogTable({ task }: { task?: string }) {
         measured in benchmarks (Phase 5), not assumed.
       </p>
       <ErrorText error={error} />
-      <Table head={["Model", "Licence", "Commercial", "Gujarati", "Size / hardware", "Verdict", "Notes"]} empty={rows.length ? undefined : "Catalogue is empty. Run: python -m app.cli migrate"}>
+      <Table head={["Model", "Licence", "Commercial", "Languages", "Size / hardware", "Verdict", "Notes"]} empty={rows.length ? undefined : "Catalogue is empty. Run: python -m app.cli migrate"}>
         {rows.map((m) => (
           <tr key={m.id}>
             <td className="px-3 py-2">
@@ -74,7 +74,7 @@ export function CatalogTable({ task }: { task?: string }) {
             </td>
             <td className="px-3 py-2 text-xs text-zinc-600">{m.license}</td>
             <td className="px-3 py-2"><Badge tone={COMMERCIAL_TONE[m.commercial_use as keyof typeof COMMERCIAL_TONE] ?? "zinc"}>{m.commercial_use}</Badge></td>
-            <td className="px-3 py-2">{m.supports_gujarati ? "yes" : "no"}</td>
+            <td className="max-w-[10rem] px-3 py-2 text-xs text-zinc-600">{m.languages.join(", ")}</td>
             <td className="px-3 py-2 text-xs text-zinc-600">{m.parameters}<div>{hw(m.hardware)}</div></td>
             <td className="px-3 py-2"><Badge tone={VERDICT_TONE[m.verdict as keyof typeof VERDICT_TONE] ?? "zinc"}>{m.verdict}</Badge></td>
             <td className="max-w-xs px-3 py-2 text-xs text-zinc-500">{m.notes}</td>

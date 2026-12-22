@@ -37,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--audio-root", type=Path, help="storage root for platform dataset manifests (audio_key)")
     ap.add_argument("--conditions", default="clean,telephone,noisy_snr10")
     ap.add_argument("--limit", type=int)
-    ap.add_argument("--language", choices=["hi", "gu", "en"], help="only items in this language")
+    ap.add_argument("--language", choices=["hi", "en"], help="only items in this language")
     ap.add_argument("--judge-engine", help="ASR engine used to score TTS intelligibility")
     ap.add_argument("--judge-model", default="")
     ap.add_argument("--voice")

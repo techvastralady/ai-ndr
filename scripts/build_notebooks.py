@@ -47,7 +47,7 @@ SETUP = [
     ),
     code("from huggingface_hub import notebook_login", "notebook_login()"),
     md(
-        "## 3. Test data: FLEURS (CC-BY-4.0) Hindi, Gujarati, English",
+        "## 3. Test data: FLEURS (CC-BY-4.0) Hindi and English",
         "Read speech baseline (not phone calls). The benchmark also simulates phone lines and noise.",
     ),
     code(
@@ -75,7 +75,7 @@ ASR = {
     "metadata": {"kernelspec": {"name": "python3", "display_name": "Python 3"}, "accelerator": "GPU"},
     "cells": [
         md(
-            "# NDR Voice AI: speech-to-text benchmark (Hindi, Gujarati, English)",
+            "# NDR Voice AI: speech-to-text benchmark (Hindi, English, Hinglish)",
             "Measures **WER/CER** (lower is better), **real-time factor** and **memory** for open models on clean,",
             "telephone (8 kHz) and noisy versions of the same audio. Nothing here costs money.",
             "Models: Whisper small / large-v3-turbo (MIT), IndicConformer 600M (MIT, gated), IndicWhisper baseline.",
@@ -119,7 +119,7 @@ TTS = {
         code(
             "!pip -q install faster-whisper git+https://github.com/huggingface/parler-tts.git",
             "!python -m app.lab.bench tts --engine indic-parler-tts --model ai4bharat/indic-parler-tts \\",
-            "    --manifest datasets/synthetic/nlu_ndr_v1.jsonl --limit 60 \\",
+            "    --manifest datasets/synthetic/nlu_ndr_v2.jsonl --limit 60 \\",
             "    --judge-engine faster-whisper --judge-model deepdml/faster-whisper-large-v3-turbo-ct2 \\",
             "    --out results/tts_indic_parler.json",
         ),
@@ -131,7 +131,7 @@ TTS = {
             "`backend/app/lab/bench/engines.py` and re-run.",
         ),
         code(
-            "!python -m app.lab.bench tts --engine maya2-native --manifest datasets/synthetic/nlu_ndr_v1.jsonl \\",
+            "!python -m app.lab.bench tts --engine maya2-native --manifest datasets/synthetic/nlu_ndr_v2.jsonl \\",
             "    --limit 60 --option server_url=ws://127.0.0.1:8000/v1/tts/stream \\",
             "    --judge-engine faster-whisper --judge-model deepdml/faster-whisper-large-v3-turbo-ct2 \\",
             "    --out results/tts_maya2.json",

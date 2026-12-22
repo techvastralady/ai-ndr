@@ -120,7 +120,7 @@ class CampaignBase(BaseModel):
     name: str = Field(min_length=2, max_length=200)
     auto_enroll: bool = True
     reasons: list[NdrReason] = Field(default_factory=list)
-    language: Literal["hi", "gu", "en"] = "hi"
+    language: Literal["hi", "en"] = "hi"
     window_start: str = Field(default="10:00", pattern=r"^\d{2}:\d{2}$")
     window_end: str = Field(default="19:00", pattern=r"^\d{2}:\d{2}$")
     days_of_week: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4, 5])

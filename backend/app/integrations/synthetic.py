@@ -28,10 +28,10 @@ LAST = {
     "en": ["Iyer", "Nair", "Reddy", "Kapoor", "Menon", "Das"],
 }
 CITIES = [
-    ("Ahmedabad", "Gujarat", "380015", "gu"),
-    ("Surat", "Gujarat", "395007", "gu"),
-    ("Vadodara", "Gujarat", "390007", "gu"),
-    ("Rajkot", "Gujarat", "360001", "gu"),
+    ("Ahmedabad", "Gujarat", "380015", "hi"),
+    ("Surat", "Gujarat", "395007", "hi"),
+    ("Vadodara", "Gujarat", "390007", "hi"),
+    ("Rajkot", "Gujarat", "360001", "hi"),
     ("Jaipur", "Rajasthan", "302017", "hi"),
     ("Lucknow", "Uttar Pradesh", "226010", "hi"),
     ("Indore", "Madhya Pradesh", "452010", "hi"),
@@ -47,7 +47,7 @@ REASONS = [
     "COD amount not ready",
     "Customer asked to deliver kal",
     "Office closed",
-    "ગ્રાહક ઘરે નથી",
+    "Customer not at home, gate locked",
     "ग्राहक घर पर नहीं",
     "Customer said nahi chahiye",
 ]
@@ -70,7 +70,8 @@ def generate_ndrs(
     out: list[NormalizedNdr] = []
     for i in range(start_index, start_index + count):
         city, state, pin, lang = rng.choice(CITIES)
-        name = f"{rng.choice(FIRST[lang])} {rng.choice(LAST[lang])}"
+        names = "gu" if state == "Gujarat" else lang  # regional names; calls are in Hindi/Hinglish or English
+        name = f"{rng.choice(FIRST[names])} {rng.choice(LAST[names])}"
         product, price = rng.choice(PRODUCTS)
         qty = rng.randint(1, 2)
         reason_text = rng.choice(REASONS)

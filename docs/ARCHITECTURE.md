@@ -1,5 +1,8 @@
 # Architecture
 
+Language scope (owner decision 2026-12-22): **Hindi, English and Hinglish**. Gujarati is out of scope.
+Call-flow source of truth: `ai_lab/agent_kit/` (owner-provided prompt, knowledge base, tools, rules, tests).
+
 Status: Phase 0 draft (2026-12-22). Model choices are candidates until benchmarked in Phase 5.
 
 ## 1. Big picture (plain language)
@@ -98,7 +101,7 @@ Swapping a telephony provider, courier, OMS, ASR model or TTS model means writin
 - Output: `CallOutcome {intent, slots (date, address_change, reason), confidence, confirmed, transcript, escalated}`.
 
 ### 2.6 Conversation intelligence (`voice_engine/nlu/`, `ai_lab/conversation/`)
-- Layer 1: fast rule/regex + lexicon matcher for common Hinglish/Gujarati phrases ("kal bhej dena", "kale moklo") and a
+- Layer 1: fast rule/regex + lexicon matcher for common Hindi/Hinglish phrases ("kal bhej dena", "parso aana") and a
   date parser for relative dates (aaj/kal/parso/somvaar…).
 - Layer 2: small open-weight LLM (≤4B, quantized) prompted to return JSON matching a Pydantic schema; later LoRA
   fine-tuned on synthetic + authorized conversations.

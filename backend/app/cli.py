@@ -72,7 +72,7 @@ async def seed_demo() -> None:
         pw = hash_password(password)
         brands = {
             "demo-fashion": Brand(name="Demo Fashion Co", slug="demo-fashion", default_language="hi"),
-            "demo-electronics": Brand(name="Demo Electronics", slug="demo-electronics", default_language="gu"),
+            "demo-electronics": Brand(name="Demo Electronics", slug="demo-electronics", default_language="en"),
         }
         s.add_all(brands.values())
         s.add(

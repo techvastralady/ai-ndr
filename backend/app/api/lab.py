@@ -455,14 +455,14 @@ async def version_manifest(
 async def create_synthetic_nlu(
     request: Request, ctx: Lab, session: SessionDep, settings: SettingsDep, store: StorageDep
 ) -> DatasetVersion:
-    """Creates the AI-written NDR intent dataset (hi/gu/en/mixed) as a dataset with version 1."""
+    """Creates the AI-written NDR intent dataset (Hindi, English, Hinglish) as a dataset with version 1."""
     d = TenantRepository(session, Dataset, ctx.brand_id).add(
         Dataset(
             name=f"Synthetic NDR intents ({datetime.now(UTC):%Y-%m-%d %H:%M})",
             task="nlu",
-            description="AI-written labelled customer replies (Hindi, Gujarati, English, code-switched). "
+            description="AI-written labelled customer replies (Hindi, English, Hinglish / code-switched). "
             "Needs native-speaker review before it is trusted.",
-            languages=["hi", "gu", "en"],
+            languages=["hi", "en"],
             source_type="synthetic",
             license="brand-owned",
             commercial_use_allowed=True,

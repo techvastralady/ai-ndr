@@ -14,7 +14,7 @@ import wave
 from abc import ABC, abstractmethod
 from typing import Any
 
-LANG_NAMES = {"hi": "hindi", "gu": "gujarati", "en": "english"}
+LANG_NAMES = {"hi": "hindi", "en": "english"}
 
 # Updated by hand after a real run (see docs/AI_MODEL_EVALUATION.md).
 VERIFIED: dict[str, bool] = {
@@ -236,7 +236,6 @@ class IndicParlerTTS(TTSEngine):
     name = "indic-parler-tts"
     DEFAULT_VOICES = {
         "hi": "Divya's voice is clear and friendly, speaking at a moderate pace with very clear audio.",
-        "gu": "Neha speaks clearly at a moderate pace in a quiet room with very clear audio.",
         "en": "Mary speaks clearly and politely at a moderate pace with very clear audio.",
     }
 

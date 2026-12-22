@@ -119,7 +119,7 @@ async def test_bulk_upload_with_manifest(client: AsyncClient, seed: Seed) -> Non
     did = await mk_dataset(client, h, a)
     manifest = (
         "filename,transcript,language,speaker_label,split\n"
-        "one.wav,kal bhej do,hi,s1,train\ntwo.wav,કાલે મોકલજો,gu,s2,test\n"
+        "one.wav,kal bhej do,hi,s1,train\ntwo.wav,please deliver tomorrow,en,s2,test\n"
     )
     files = [
         ("files", ("one.wav", wav_bytes(), "audio/wav")),
@@ -134,7 +134,7 @@ async def test_bulk_upload_with_manifest(client: AsyncClient, seed: Seed) -> Non
     items = {
         i["original_filename"]: i for i in (await client.get(f"/brands/{a}/datasets/{did}/items", headers=h)).json()
     }
-    assert items["two.wav"]["language"] == "gu" and items["two.wav"]["split"] == "test"
+    assert items["two.wav"]["language"] == "en" and items["two.wav"]["split"] == "test"
 
 
 async def test_version_is_immutable_and_hash_verified(client: AsyncClient, seed: Seed) -> None:
@@ -282,10 +282,10 @@ async def test_synthetic_nlu_dataset(client: AsyncClient, seed: Seed) -> None:
     h = await login(client, ADMIN)
     a = seed.brand_a.id
     v = (await client.post(f"/brands/{a}/datasets/synthetic-nlu", headers=h)).json()
-    assert v["item_count"] == 234 and len(v["stats"]["labels"]) == 10
-    assert set(v["stats"]["languages"]) == {"hi", "gu", "en"} and v["stats"]["code_switched"] > 0
+    assert v["item_count"] == 149 and len(v["stats"]["labels"]) == 10
+    assert set(v["stats"]["languages"]) == {"hi", "en"} and v["stats"]["code_switched"] > 0
     summary = (await client.get(f"/brands/{a}/lab/summary", headers=h)).json()
-    assert summary["datasets"] == 1 and summary["versions"] == 1 and summary["text_items_by_language"]["gu"] > 0
+    assert summary["datasets"] == 1 and summary["versions"] == 1 and summary["text_items_by_language"]["en"] > 0
 
 
 async def test_model_registry_rules(client: AsyncClient, seed: Seed, catalog: dict[str, str]) -> None:
@@ -420,3 +420,36 @@ async def test_cannot_register_with_another_brands_dataset_version(
     )
     assert r.status_code == 400 and "Unknown dataset version" in r.json()["error"]["message"]
     assert (await client.get(f"/brands/{seed.brand_b.id}/datasets", headers=hb)).json() == []
+
+
+async def test_gujarati_is_out_of_scope(client: AsyncClient, seed: Seed) -> None:
+    """Owner decision 2026-12-22: Hindi, English and Hinglish only."""
+    h = await login(client, ADMIN)
+    a = seed.brand_a.id
+    r = await client.post(
+        f"/brands/{a}/datasets",
+        headers=h,
+        json={
+            "name": "gu set",
+            "task": "nlu",
+            "source_type": "synthetic",
+            "license": "brand-owned",
+            "languages": ["gu"],
+        },
+    )
+    assert r.status_code == 422
+    did = await mk_dataset(client, h, a, task="nlu")
+    r = await client.post(
+        f"/brands/{a}/datasets/{did}/items/text",
+        headers=h,
+        json={"items": [{"text": "kale moklo", "language": "gu", "label": "RESCHEDULE_DELIVERY"}]},
+    )
+    assert r.status_code == 422
+    assert (await client.patch(f"/brands/{a}", headers=h, json={"default_language": "gu"})).status_code == 422
+    r = await client.post(f"/brands/{a}/campaigns", headers=h, json={"name": "gu campaign", "language": "gu"})
+    assert r.status_code == 422
+    csv_data = b"order_id,customer_name,phone,ndr_reason,language\nG1,Test,+915555500001,not available,gu\n"
+    rep = (
+        await client.post(f"/brands/{a}/imports/csv", headers=h, files={"file": ("x.csv", csv_data, "text/csv")})
+    ).json()
+    assert rep["created"] == 0 and "hi or en" in rep["errors"][0]["errors"][0]

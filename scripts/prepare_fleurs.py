@@ -1,4 +1,4 @@
-"""Build a small benchmark manifest from Google FLEURS (CC-BY-4.0): Hindi, Gujarati and English test sets.
+"""Build a small benchmark manifest from Google FLEURS (CC-BY-4.0): Hindi and English test sets.
 
 FLEURS is read speech (people reading Wikipedia sentences), not phone conversations, so it is a *baseline*: real NDR
 calls will be harder (8 kHz, noise, code-switching, short replies). The benchmark adds telephone/noise conditions
@@ -6,7 +6,7 @@ to narrow that gap, but only consented real call audio can measure the real thin
 
 Safety: downloads only data files (test transcripts TSV + test audio archive) with huggingface_hub and reads them
 locally. It does NOT run the dataset's remote loading script.
-Download size (test split audio): hi ~249 MB, gu ~551 MB, en ~290 MB.
+Download size (test split audio): hi ~249 MB, en ~290 MB. (Gujarati is out of scope since 2026-12-22.)
 
 Usage:
     pip install huggingface_hub
@@ -23,7 +23,7 @@ import tarfile
 import wave
 from pathlib import Path
 
-CONFIGS = {"hi": "hi_in", "gu": "gu_in", "en": "en_us"}
+CONFIGS = {"hi": "hi_in", "en": "en_us"}
 REPO = "google/fleurs"
 
 
@@ -41,7 +41,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--per-language", type=int, default=100)
-    ap.add_argument("--languages", default="hi,gu,en")
+    ap.add_argument("--languages", default="hi,en")
     a = ap.parse_args()
 
     from huggingface_hub import hf_hub_download  # type: ignore[import-not-found]

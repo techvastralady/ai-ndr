@@ -3,6 +3,8 @@
 Status: Phase 4 (2026-12-22). The data side is built: collecting, checking, consenting and versioning data, and
 registering models. Training/benchmark notebooks arrive in Phase 5 (speech) and Phase 6 (intent).
 
+Language scope (owner decision 2026-12-22): **Hindi, English and Hinglish**. Gujarati is out of scope.
+
 ## The rule that comes first
 Only use data you are allowed to use:
 - **Synthetic** data (generated, e.g. the built-in intent set).

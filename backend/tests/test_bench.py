@@ -108,7 +108,11 @@ def make_manifest(tmp: Path) -> Path:
         }
     ]
     for i, (text, lang, cs) in enumerate(
-        [("kal bhej dena aaj nahi", "hi", False), ("કાલે મોકલજો", "gu", False), ("कल deliver कर देना", "hi", True)]
+        [
+            ("kal bhej dena aaj nahi", "hi", False),
+            ("please deliver tomorrow", "en", False),
+            ("कल deliver कर देना", "hi", True),
+        ]
     ):
         (tmp / f"{i}.wav").write_bytes(wav_bytes(seconds=0.8 + i * 0.1, wobble=3 + i))
         rows.append({"id": str(i), "audio_path": f"{i}.wav", "text": text, "language": lang, "code_switched": cs})
@@ -127,10 +131,10 @@ def test_asr_run_groups_and_details(tmp_path: Path) -> None:
     )
     assert rep["is_mock"] is True and rep["task"] == "asr"
     g = rep["conditions"]["clean"]["groups"]
-    assert set(g) == {"overall", "lang:hi", "lang:gu", "code_switched"}
-    # 5 + 2 + 4 reference words; dropping every 2nd word removes 2 + 1 + 2
-    assert g["overall"]["wer"]["deletions"] == 5 and g["overall"]["wer"]["reference_length"] == 11
-    assert g["lang:gu"]["n"] == 1 and g["code_switched"]["n"] == 1
+    assert set(g) == {"overall", "lang:hi", "lang:en", "code_switched"}
+    # 5 + 3 + 4 reference words; dropping every 2nd word removes 2 + 1 + 2
+    assert g["overall"]["wer"]["deletions"] == 5 and g["overall"]["wer"]["reference_length"] == 12
+    assert g["lang:en"]["n"] == 1 and g["code_switched"]["n"] == 1
     assert rep["dataset"]["manifest_sha256"] == header["manifest_sha256"]
     details = [json.loads(x) for x in (tmp_path / "d.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(details) == 6 and {d["condition"] for d in details} == {"clean", "telephone"}
@@ -155,7 +159,7 @@ def test_failing_items_are_counted_not_fatal(tmp_path: Path) -> None:
 def test_tts_run_writes_audio_and_listening_sheet(tmp_path: Path) -> None:
     _, items = load_manifest(make_manifest(tmp_path))
     rep = run_tts(MockTTS(), items, judge=MockASR(), out_dir=tmp_path / "tts")
-    assert set(rep["languages"]) == {"hi", "gu"}
+    assert set(rep["languages"]) == {"hi", "en"}
     hi = rep["languages"]["hi"]
     assert hi["n"] == 2 and hi["intelligibility_cer_clean"] == 0.0 and hi["latency"]["rtf"] is not None
     sheet = (tmp_path / "tts" / "listening_test.csv").read_text(encoding="utf-8").splitlines()

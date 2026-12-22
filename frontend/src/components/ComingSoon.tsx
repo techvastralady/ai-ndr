@@ -5,7 +5,7 @@ const NOTES: Record<string, string> = {
   "/calls": "Every call attempt with transcript, outcome and audit trail.",
   "/responses": "Structured customer intents (reschedule, refusal, address issue…) and confirmations.",
   "/voice": "Per-brand voice selection and pre-rendered prompt audio.",
-  "/languages": "Hindi, Gujarati, English and code-switching settings per brand.",
+  "/languages": "Hindi, English and Hinglish settings per brand.",
   "/telephony": "Provider-independent telephony. Mock provider only until a real provider is approved.",
   "/usage": "Calls, minutes and outcomes over time.",
   "/costs": "Cost per connected call and per resolved NDR, from measured usage only.",

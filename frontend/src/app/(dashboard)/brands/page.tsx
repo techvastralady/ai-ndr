@@ -65,7 +65,6 @@ export default function BrandsPage() {
               <Select defaultValue={current.default_language} className="w-full"
                       onChange={(e) => setEdit({ ...edit, default_language: e.target.value })}>
                 <option value="hi">Hindi</option>
-                <option value="gu">Gujarati</option>
                 <option value="en">English</option>
               </Select>
             </div>
@@ -93,7 +92,6 @@ export default function BrandsPage() {
               <Select className="w-full" value={form.default_language}
                       onChange={(e) => setForm({ ...form, default_language: e.target.value })}>
                 <option value="hi">Hindi</option>
-                <option value="gu">Gujarati</option>
                 <option value="en">English</option>
               </Select>
             </div>

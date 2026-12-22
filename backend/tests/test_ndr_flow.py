@@ -45,7 +45,7 @@ HEADER = "order_id,customer_name,phone,ndr_reason,city,pincode,payment_mode,amou
 def csv_rows(n: int, start: int = 0, prefix: str = "O") -> bytes:
     rows = [
         f"{prefix}{i},Customer {i},+9155555{i:05d},Customer not available,Surat,395007,cod,500,mock-express,"
-        f"AWB{prefix}{i},gu"
+        f"AWB{prefix}{i},hi"
         for i in range(start, start + n)
     ]
     return (HEADER + "\n".join(rows)).encode()

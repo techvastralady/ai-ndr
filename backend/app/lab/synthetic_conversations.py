@@ -1,10 +1,12 @@
 """Synthetic, labelled customer replies for NDR calls (text). Used to build and test intent detection (Phase 6).
 
-IMPORTANT: written by an AI from templates. It is a starting point, not ground truth: native Hindi and Gujarati
-speakers should review it, and real (consented) call transcripts will be needed to measure real accuracy.
+IMPORTANT: written by an AI from templates. It is a starting point, not ground truth: native Hindi speakers
+should review it, and real (consented) call transcripts will be needed to measure real accuracy.
 
-Styles: hi (Devanagari), hi_latn (romanised Hinglish), gu (Gujarati script), gu_latn (romanised Gujarati),
-en, mix_hi_en and mix_gu_en (code-switched). Every record carries intent + slots + difficulty + a stable split.
+Scope (owner decision 2026-12-22): Hindi, English and Hinglish only. Active styles: hi (Devanagari), hi_latn
+(romanised Hinglish), en, mix_hi_en (Devanagari + English words). The Gujarati templates (gu, gu_latn, mix_gu_en)
+are kept below but are NOT generated; re-enable them only if Gujarati comes back into scope and a native speaker
+has reviewed them. Every record carries intent + slots + difficulty + a stable split.
 """
 
 import hashlib
@@ -184,6 +186,21 @@ T: dict[str, dict[str, list[str]]] = {
 
 # Hand-written hard cases: negation, self-correction, several cues at once, numbers, hedging.
 HARD: list[tuple[str, str, str, dict[str, Any]]] = [
+    # Hindi/Hinglish replacements for the Gujarati hard cases (scope change 2026-12-22)
+    (
+        "hi_latn",
+        "RESCHEDULE_DELIVERY",
+        "Shanivaar nahi, Somvaar ko bhejna, weekend pe koi nahi hoga.",
+        {"weekday": "monday"},
+    ),
+    ("hi", "REQUEST_CALLBACK", "अभी नहीं, बाद में फोन करना।", {}),
+    (
+        "mix_hi_en",
+        "ADDRESS_ISSUE",
+        "Flat number 302 hai, Shanti Apartment, pincode 302017 update करो।",
+        {"pincode": "302017"},
+    ),
+    ("hi_latn", "CUSTOMER_CONFIRMED_DELIVERY", "Haan haan, aaj hi bhej do, main ghar pe hoon.", {"day_offset": 0}),
     ("hi_latn", "RESCHEDULE_DELIVERY", "Kal nahi, parso bhejna.", {"day_offset": 2}),
     ("hi", "RESCHEDULE_DELIVERY", "कल नहीं, परसों भेजना।", {"day_offset": 2}),
     ("gu", "RESCHEDULE_DELIVERY", "હા... ના ના, કાલે નહીં, શનિવારે મોકલજો.", {"weekday": "saturday"}),
@@ -226,11 +243,16 @@ def _record(style: str, intent: str, text: str, slots: dict[str, Any], difficult
     }
 
 
-def generate() -> list[dict[str, Any]]:
+ACTIVE_STYLES = frozenset({"hi", "hi_latn", "en", "mix_hi_en"})
+
+
+def generate(styles: frozenset[str] = ACTIVE_STYLES) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
     for intent, by_style in T.items():
         for style, templates in by_style.items():
+            if style not in styles:
+                continue
             for tpl in templates:
                 variants = (
                     [(tpl.format(date=e), {"date_expression": e, **s}) for e, s in DATES[style]]
@@ -242,7 +264,7 @@ def generate() -> list[dict[str, Any]]:
                         seen.add(text)
                         out.append(_record(style, intent, text, slots, "easy"))
     for style, intent, text, slots in HARD:
-        if text not in seen:
+        if style in styles and text not in seen:
             seen.add(text)
             out.append(_record(style, intent, text, slots, "hard"))
     return out

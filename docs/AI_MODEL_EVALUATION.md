@@ -1,7 +1,10 @@
 # AI model evaluation
 
+Language scope (owner decision 2026-12-22): **Hindi, English and Hinglish**. Gujarati is out of scope. The Gujarati columns below are kept as
+historical research; Gujarati support no longer decides model choices.
+
 Phase 0 = desk research of model cards/licences (checked 2026-12-22). **No benchmark numbers yet** — those come in Phase 5
-on our own Hindi/Gujarati/English/code-switched telephone-quality test sets. "~" = estimate, not measured.
+on our own Hindi/English/Hinglish telephone-quality test sets. "~" = estimate, not measured.
 
 ## Licence policy
 - ✅ Allowed in product: MIT, Apache-2.0, BSD, CC-BY (with attribution).
@@ -14,12 +17,12 @@ on our own Hindi/Gujarati/English/code-switched telephone-quality test sets. "~"
 | Model | Gujarati | Licence | Runs on | Role |
 |---|---|---|---|---|
 | ai4bharat/indic-conformer-600m-multilingual | ✅ (22 langs) | MIT (gated) | GPU ~4 GB; CPU batch | **Primary candidate** |
-| ai4bharat/indicconformer_stt_{hi,gu}_hybrid_rnnt_large | ✅ per-language | MIT (gated) | CPU | CPU fallback, first local tests |
+| ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large (Hindi only; id corrected 2026-12-22) | n/a | MIT (gated) | CPU | Hindi CPU fallback |
 | IndicWhisper (Vistaar) | ✅ | MIT | GPU ~5 GB | Benchmark baseline |
 | openai/whisper-large-v3-turbo / small (faster-whisper) | weak | MIT | GPU ~3 GB int8; small on CPU | Hinglish/English baseline |
 | bodhan-ai/indic-transcribe-core (1.2B) | ✅ code-mixed | ⚠️ custom, terms unverified | GPU ~6–8 GB | Benchmark; product only after licence review |
 | facebook/omniASR-CTC-1B | likely | Apache-2.0 | GPU ~4 GB | Commercially safe backup |
-| NVIDIA Parakeet v3 / Canary v2 | ❌ no Hindi/Gujarati | — | — | Rejected |
+| NVIDIA Parakeet v3 / Canary v2 | ❌ no Hindi | — | — | Rejected |
 | Sarvam Saaras | — | API only | — | Rejected (not self-hostable) |
 
 Streaming note: none of the strong Indic ASR models are true streaming. Plan: Silero VAD segments each customer turn
@@ -35,7 +38,7 @@ Streaming note: none of the strong Indic ASR models are true streaming. Plan: Si
 | AI4Bharat Indic-TTS FastPitch+HiFiGAN | ✅ | code MIT, checkpoint licence unverified | CPU real-time | Cheap fallback (robotic) |
 | ai4bharat/IndicF5 | ✅ | MIT (gated) | GPU ~4 GB | Superseded |
 | Coqui XTTS-v2 | ❌ | ❌ non-commercial | — | Rejected |
-| Kokoro-82M | ❌ | Apache | CPU | Rejected (no Gujarati) |
+| Kokoro-82M | ❌ | Apache | CPU | Rejected (Hindi voices graded C) |
 
 **Important honest finding:** Maya 2 Native sounds like the best fit but is GPU-heavy: ~7.7 GB VRAM per concurrent stream
 means one 24 GB GPU ≈ 2–3 simultaneous calls (to be measured). Mitigations to test in Phase 5/9:
@@ -49,9 +52,9 @@ Maya 2's card requires disclosing synthetic speech → our script states "this i
 ## Conversation / NLU LLM candidates
 | Model | Licence | Role |
 |---|---|---|
-| Qwen/Qwen3.5-4B (also 0.8B/2B) | Apache-2.0 | **Default**; JSON intent+slots, thinking mode off; LoRA for Gujarati |
+| Qwen/Qwen3.5-4B (also 0.8B/2B) | Apache-2.0 | **Default**; JSON intent+slots, thinking mode off; LoRA for Hinglish |
 | google/gemma-4-E2B/E4B-it | Apache-2.0 | Strong alternative |
-| Llama 3.2 1B/3B | Llama Community | Not preferred (licence, no Gujarati) |
+| Llama 3.2 1B/3B | Llama Community | Possible (Hindi officially supported); licence terms to review |
 | Phi-4-mini | MIT | Weak Indic fit |
 | Sarvam-1 | ❌ non-commercial | Rejected |
 | Krutrim-2 | ❌ SaaS needs agreement | Rejected |
@@ -91,9 +94,9 @@ Adapter status (`engines.VERIFIED`): mock engines verified; faster-whisper, HF W
 Indic Parler-TTS and Maya 2 Native follow their model cards but are **unverified until a real run**.
 This PC (Ryzen 7 7735HS, 13 GB RAM, no CUDA): `faster-whisper` + CTranslate2 load fine (int8 CPU supported).
 
-Test data plan: FLEURS test splits (CC-BY-4.0, read speech: a baseline, not phone calls) for hi/gu/en; the
+Test data plan: FLEURS test splits (CC-BY-4.0, read speech: a baseline, not phone calls) for hi/en; the
 synthetic NDR sentences for TTS; brand datasets (consented recordings) via their version manifests. There is no
-open code-switched Hindi/Gujarati-English phone-call test set; that gap can only be closed with consented
+open code-switched Hindi-English (Hinglish) phone-call test set; that gap can only be closed with consented
 recordings.
 
 ## Results

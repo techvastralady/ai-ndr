@@ -37,7 +37,7 @@ function CreateCampaign({ onCreated }: { onCreated: () => void }) {
       }}>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <div className="col-span-2"><Label>Name</Label><Input required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
-          <div><Label>Language</Label><Select className="w-full" value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })}><option value="hi">Hindi</option><option value="gu">Gujarati</option><option value="en">English</option></Select></div>
+          <div><Label>Language</Label><Select className="w-full" value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })}><option value="hi">Hindi</option><option value="en">English</option></Select></div>
           <div><Label>Only these reasons (none = all)</Label>
             <Select className="w-full" multiple value={f.reasons} onChange={(e) => setF({ ...f, reasons: Array.from(e.target.selectedOptions).map((o) => o.value) })}>
               {Object.entries(REASON_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}

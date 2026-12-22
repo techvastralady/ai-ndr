@@ -135,8 +135,8 @@ def parse_csv(data: bytes) -> tuple[list[tuple[int, NormalizedNdr]], list[RowErr
         if pin and not (len(pin) == 6 and pin.isdigit()):
             errs.append("pincode must be 6 digits")
         lang = row.get("language") or None
-        if lang and lang not in ("hi", "gu", "en"):
-            errs.append("language must be hi, gu or en")
+        if lang and lang not in ("hi", "en"):
+            errs.append("language must be hi or en (Hinglish counts as hi)")
         if errs or phone is None or when is None:
             bad.append(RowError(row=n, errors=errs or ["invalid row"]))
             continue

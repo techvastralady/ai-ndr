@@ -1,6 +1,6 @@
 # NDR Voice AI
 
-Self-hostable Indian-language (Hindi · Gujarati · English · code-switched) voice AI for e-commerce
+Self-hostable Indian-language (Hindi · English · Hinglish) voice AI for e-commerce
 Non-Delivery Report (NDR) follow-up calls, as a multi-brand SaaS platform.
 
 **Status:** Phase 0 — plan & specification. No paid resources, no real calls, mock integrations only.

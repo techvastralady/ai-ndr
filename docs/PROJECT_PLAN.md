@@ -1,5 +1,8 @@
 # Project plan
 
+Language scope (owner decision 2026-12-22): **Hindi, English and Hinglish**. Gujarati is out of scope. (Applied from Phase 5 onward; earlier phase notes below
+are kept as written.)
+
 Legend: ✅ done · 🔄 in progress · ⏳ pending · ⛔ blocked (needs owner action/approval)
 
 ## Phase 0 — Environment & plan (✅ approved 2026-12-22)
@@ -66,11 +69,14 @@ benchmark has run yet (Phase 5/6).
 **Honest note:** free GPU availability is not guaranteed; quotas change. If unavailable, CPU-only results come first.
 Status 2026-12-22: ✅ metrics, conditions, engine adapters, runner + CLI, report import/registry link, dashboard
 comparison tables, Colab/Kaggle notebooks, FLEURS prep script (no remote code), 15 tests.
+Scope update 2026-12-22: benchmarks run on Hindi + English (FLEURS hi/en) and Hinglish; synthetic intent
+set is now `nlu_ndr_v2.jsonl` (149 items, no Gujarati).
 ⛔ Next: (a) owner approves downloads (#4), (b) CPU run of Whisper small on this PC, (c) owner runs the GPU
 notebooks (needs Google/Kaggle + Hugging Face sign-in and accepting AI4Bharat terms), (d) import, pick defaults.
 
 ## Phase 6 — Conversation engine & intent classification (₹0)
-1. Rule/lexicon NLU + date parser; Hindi/Gujarati/English/Hinglish test sets (≥300 labelled utterances to start).
+1. Rule/lexicon NLU + date parser; Hindi/English/Hinglish test sets (≥300 labelled utterances to start), built on
+   the owner's agent kit (`ai_lab/agent_kit`: reasons N00–N16, 15 outcomes, rules R06–R24, 55 test cases).
 2. Small LLM JSON-mode NLU (quantized, CPU via llama.cpp first); ensemble + confidence.
 3. Dialog state machine for the NDR script; confirmation flow; action audit log.
 4. Optional: LoRA fine-tune notebook for the small LLM on synthetic data.

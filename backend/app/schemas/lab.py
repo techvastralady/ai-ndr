@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from app.schemas.common import ORMModel
 
 Task = Literal["asr", "tts", "nlu"]
-Lang = Literal["hi", "gu", "en"]
+Lang = Literal["hi", "en"]
 SourceType = Literal["synthetic", "licensed_public", "recorded_with_consent", "customer_calls"]
 Scope = Literal["recording", "training", "voice_cloning", "commercial_use"]
 
