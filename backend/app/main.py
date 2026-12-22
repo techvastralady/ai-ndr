@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import api_keys, audit_logs, auth, brands, health, integration, team
+from app.api import api_keys, audit_logs, auth, brands, campaigns, health, integration, integrations, ndr, team
 from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
@@ -50,6 +50,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         api_keys.router,
         audit_logs.router,
         integration.router,
+        ndr.router,
+        campaigns.router,
+        integrations.router,
+        integrations.inbound,
     ):
         app.include_router(r)
     return app

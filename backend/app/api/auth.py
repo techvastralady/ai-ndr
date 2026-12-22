@@ -68,9 +68,7 @@ async def login(
     email = body.email.lower()
     ip = client_ip(request)
     limiter = request.app.state.rate_limiter
-    if not await limiter.hit(
-        f"login:{ip}:{email}", settings.login_rate_limit, settings.login_rate_window_seconds
-    ):
+    if not await limiter.hit(f"login:{ip}:{email}", settings.login_rate_limit, settings.login_rate_window_seconds):
         raise RateLimited(
             "Too many login attempts. Try again later.",
             headers={"Retry-After": str(settings.login_rate_window_seconds)},
@@ -78,11 +76,7 @@ async def login(
 
     await set_tenant(session, None, bypass=True)  # platform-level audit rows
     user = await session.scalar(select(User).where(User.email == email))
-    if (
-        not verify_password(body.password, user.password_hash if user else None)
-        or user is None
-        or not user.is_active
-    ):
+    if not verify_password(body.password, user.password_hash if user else None) or user is None or not user.is_active:
         audit.record(session, "auth.login_failed", ip=ip, details={"email": email})
         await session.commit()
         raise Unauthorized("Invalid email or password")
@@ -98,9 +92,7 @@ async def login(
 
 
 @router.post("/refresh", response_model=TokenResponse)
-async def refresh(
-    request: Request, response: Response, session: SessionDep, settings: SettingsDep
-) -> TokenResponse:
+async def refresh(request: Request, response: Response, session: SessionDep, settings: SettingsDep) -> TokenResponse:
     raw = request.cookies.get(settings.refresh_cookie_name)
     if not raw:
         raise Unauthorized("No refresh token")
@@ -116,9 +108,7 @@ async def refresh(
             .where(RefreshToken.family_id == token.family_id, RefreshToken.revoked_at.is_(None))
             .values(revoked_at=now)
         )
-        audit.record(
-            session, "auth.refresh_reuse_detected", actor_user_id=token.user_id, ip=client_ip(request)
-        )
+        audit.record(session, "auth.refresh_reuse_detected", actor_user_id=token.user_id, ip=client_ip(request))
         await session.commit()
         response.delete_cookie(settings.refresh_cookie_name, path="/auth")
         raise Unauthorized("Refresh token reuse detected; please log in again")
@@ -171,8 +161,7 @@ async def me(user: CurrentUser, session: SessionDep) -> MeResponse:
                 brand_slug=b.slug,
                 role=r,
                 permissions=sorted(
-                    p.value
-                    for p in permissions_for(Role(r) if r else None, is_super_admin=user.is_super_admin)
+                    p.value for p in permissions_for(Role(r) if r else None, is_super_admin=user.is_super_admin)
                 ),
             )
             for b, r in items

@@ -49,6 +49,10 @@ class TenantRepository[M: Base]:
             q = q.order_by(order_by)
         return (await self.session.execute(q)).scalars().all()
 
+    async def first(self, *where: ColumnElement[bool]) -> M | None:
+        result = await self.session.execute(self.query().where(*where).limit(1))
+        return result.scalars().first()
+
     async def count(self, *where: ColumnElement[bool]) -> int:
         q = select(func.count()).select_from(self.query().where(*where).subquery())
         return int((await self.session.execute(q)).scalar_one())

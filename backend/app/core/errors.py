@@ -62,9 +62,7 @@ def _body(request: Request, code: str, message: str, details: Any = None) -> dic
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(request: Request, exc: AppError) -> JSONResponse:
-        return JSONResponse(
-            _body(request, exc.code, exc.message), status_code=exc.status_code, headers=exc.headers
-        )
+        return JSONResponse(_body(request, exc.code, exc.message), status_code=exc.status_code, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
     async def _validation(request: Request, exc: RequestValidationError) -> JSONResponse:

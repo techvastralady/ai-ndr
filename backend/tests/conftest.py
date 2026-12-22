@@ -111,9 +111,7 @@ async def seed(app: FastAPI) -> Seed:
             "agent_a": (a, Role.CALLING_AGENT),
             "analyst_a": (a, Role.ANALYST),
         }
-        mems = {
-            k: Membership(user_id=users[k].id, brand_id=br.id, role=r.value) for k, (br, r) in roles.items()
-        }
+        mems = {k: Membership(user_id=users[k].id, brand_id=br.id, role=r.value) for k, (br, r) in roles.items()}
         s.add_all(mems.values())
         full_a, lk_a, h_a = new_api_key()
         full_b, lk_b, h_b = new_api_key()

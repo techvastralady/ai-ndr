@@ -1,0 +1,26 @@
+order_id,order_number,customer_name,phone,alt_phone,email,language,address_line1,address_line2,city,state,pincode,payment_mode,amount,courier,awb,ndr_reason,ndr_reason_code,ndr_date,attempt
+SYN-000000,#100000,Parth Joshi,+915102721764,,,gu,"158, Sample Society",,Surat,Gujarat,395007,prepaid,1899,mock-express,MK2894488586,"Address incomplete, landmark missing",,2026-12-21,1
+SYN-000001,#100001,Mehul Patel,+915482935044,,,gu,"207, Sample Society",,Surat,Gujarat,395007,cod,498,mock-courier,MK6375207868,Customer asked to deliver kal,,2026-12-21,1
+SYN-000002,#100002,Priya Yadav,+915126563621,,,hi,"218, Sample Society",,Lucknow,Uttar Pradesh,226010,cod,3798,mock-logistics,MK7774981744,COD amount not ready,,2026-12-21,1
+SYN-000003,#100003,Priya Singh,+915527508601,,,hi,"235, Sample Society",,Indore,Madhya Pradesh,452010,cod,3798,mock-logistics,MK9054925374,"Customer ghar pe nahi tha, phone switched off",,2026-12-21,2
+SYN-000004,#100004,Rahul Yadav,+915870203091,,,hi,"160, Sample Society",,Delhi,Delhi,110017,prepaid,799,mock-logistics,MK3879702798,Customer refused delivery - not interested,,2026-12-21,1
+SYN-000005,#100005,Jignesh Parmar,+915688570007,,,gu,"205, Sample Society",,Rajkot,Gujarat,360001,prepaid,498,mock-courier,MK9582277738,ગ્રાહક ઘરે નથી,,2026-12-21,2
+SYN-000006,#100006,Amit Verma,+915314573957,,,hi,"67, Sample Society",,Indore,Madhya Pradesh,452010,cod,698,mock-logistics,MK7397429079,Customer not available at home,,2026-12-21,2
+SYN-000007,#100007,Amit Yadav,+915840165814,,,hi,"184, Sample Society",,Delhi,Delhi,110017,cod,249,mock-logistics,MK5717480361,COD amount not ready,,2026-12-21,2
+SYN-000008,#100008,Dhruvi Parmar,+915308935783,,,gu,"192, Sample Society",,Vadodara,Gujarat,390007,prepaid,2199,mock-express,MK2589690976,COD amount not ready,,2026-12-21,2
+SYN-000009,#100009,Jignesh Patel,+915766873846,,,gu,"12, Sample Society",,Ahmedabad,Gujarat,380015,prepaid,2199,mock-logistics,MK2064454438,Customer said nahi chahiye,,2026-12-22,1
+SYN-000010,#100010,Parth Parmar,+915548586715,,,gu,"172, Sample Society",,Ahmedabad,Gujarat,380015,cod,3798,mock-express,MK2248461747,Customer refused delivery - not interested,,2026-12-21,1
+SYN-000011,#100011,Amit Verma,+915178848440,,,hi,"14, Sample Society",,Indore,Madhya Pradesh,452010,cod,1899,mock-courier,MK5750809102,Office closed,,2026-12-21,1
+SYN-000012,#100012,Hetal Joshi,+915634261374,,,gu,"243, Sample Society",,Ahmedabad,Gujarat,380015,cod,4398,mock-courier,MK4925415044,COD amount not ready,,2026-12-22,1
+SYN-000013,#100013,Ritu Nair,+915528591642,,,en,"9, Sample Society",,Bengaluru,Karnataka,560034,cod,4398,mock-courier,MK9888471207,ગ્રાહક ઘરે નથી,,2026-12-22,1
+SYN-000014,#100014,Anita Kapoor,+915238662776,,,en,"166, Sample Society",,Mumbai,Maharashtra,400053,prepaid,249,mock-express,MK4770194891,ગ્રાહક ઘરે નથી,,2026-12-22,1
+SYN-000015,#100015,Dhruvi Desai,+915287577279,,,gu,"68, Sample Society",,Vadodara,Gujarat,390007,cod,4398,mock-logistics,MK6098979957,"Customer ghar pe nahi tha, phone switched off",,2026-12-21,2
+SYN-000016,#100016,Rohit Gupta,+915976336909,,,hi,"25, Sample Society",,Delhi,Delhi,110017,cod,3798,mock-express,MK8716819276,ગ્રાહક ઘરે નથી,,2026-12-22,1
+SYN-000017,#100017,Neha Singh,+915703445637,,,hi,"176, Sample Society",,Delhi,Delhi,110017,cod,1899,mock-courier,MK5968242608,Customer not available at home,,2026-12-22,1
+SYN-000018,#100018,Sneha Menon,+915208937268,,,en,"201, Sample Society",,Bengaluru,Karnataka,560034,cod,1899,mock-express,MK3386860032,Customer said nahi chahiye,,2026-12-22,2
+SYN-000019,#100019,Hetal Desai,+915412497685,,,gu,"239, Sample Society",,Surat,Gujarat,395007,cod,249,mock-express,MK4596567990,"Customer ghar pe nahi tha, phone switched off",,2026-12-22,1
+SYN-000020,#100020,Hetal Mehta,+915432772643,,,gu,"32, Sample Society",,Surat,Gujarat,395007,cod,698,mock-courier,MK2010285313,Customer not available at home,,2026-12-21,1
+SYN-000021,#100021,Kavita Mishra,+915825762789,,,hi,"225, Sample Society",,Delhi,Delhi,110017,cod,249,mock-courier,MK7282119165,Office closed,,2026-12-21,1
+SYN-000022,#100022,Sneha Kapoor,+915846573366,,,en,"85, Sample Society",,Mumbai,Maharashtra,400053,prepaid,698,mock-courier,MK5396600458,Customer not available at home,,2026-12-21,1
+SYN-000023,#100023,Neha Yadav,+915764614292,,,hi,"32, Sample Society",,Indore,Madhya Pradesh,452010,cod,1598,mock-express,MK1483603032,"Address incomplete, landmark missing",,2026-12-21,1
+SYN-000024,#100024,Kavita Mishra,+915545922943,,,hi,"99, Sample Society",,Lucknow,Uttar Pradesh,226010,cod,498,mock-express,MK5837412281,Customer not available at home,,2026-12-21,2

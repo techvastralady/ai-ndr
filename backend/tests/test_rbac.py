@@ -24,9 +24,7 @@ from tests.conftest import Seed, login
         ("analyst-a@example.com", "GET", "/overview", 200),
     ],
 )
-async def test_role_matrix(
-    client: AsyncClient, seed: Seed, email: str, method: str, path: str, expected: int
-) -> None:
+async def test_role_matrix(client: AsyncClient, seed: Seed, email: str, method: str, path: str, expected: int) -> None:
     h = await login(client, email)
     r = await client.request(method, f"/brands/{seed.brand_a.id}{path}", headers=h)
     assert r.status_code == expected, r.text
@@ -66,9 +64,7 @@ async def test_team_lifecycle_and_last_admin_protection(client: AsyncClient, see
     )
     assert new.status_code == 201
     mid = new.json()["membership_id"]
-    assert (
-        await client.post(base, headers=h, json={"email": "new@example.com", "role": "analyst"})
-    ).status_code == 409
+    assert (await client.post(base, headers=h, json={"email": "new@example.com", "role": "analyst"})).status_code == 409
     r = await client.patch(f"{base}/{mid}", headers=h, json={"role": "ops_manager"})
     assert r.status_code == 200 and r.json()["role"] == "ops_manager"
     # Last brand admin cannot demote/remove themselves.
@@ -98,9 +94,7 @@ async def test_api_key_shown_once_works_and_can_be_revoked(client: AsyncClient, 
     who = await client.get("/integration/v1/whoami", headers={"X-API-Key": created["key"]})
     assert who.status_code == 200 and who.json()["brand_slug"] == "brand-a"
     assert (await client.delete(f"{base}/{created['id']}", headers=h)).status_code == 204
-    assert (
-        await client.get("/integration/v1/whoami", headers={"X-API-Key": created["key"]})
-    ).status_code == 401
+    assert (await client.get("/integration/v1/whoami", headers={"X-API-Key": created["key"]})).status_code == 401
 
 
 async def test_bad_api_keys_rejected(client: AsyncClient, seed: Seed) -> None:

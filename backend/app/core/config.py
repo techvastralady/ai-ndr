@@ -17,9 +17,7 @@ class Profile(StrEnum):
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
 
     app_name: str = "NDR Voice AI"
     app_profile: Profile = Profile.FREE_DEV
@@ -28,6 +26,12 @@ class Settings(BaseSettings):
 
     database_url: str = f"sqlite+aiosqlite:///{(BACKEND_DIR / 'storage' / 'dev.db').as_posix()}"
     redis_url: str | None = None
+
+    # Fernet key for brand integration credentials. Derived from APP_SECRET_KEY in free_dev if unset.
+    credentials_encryption_key: str | None = None
+
+    # Integrations: "mock" forces every adapter into mock mode (no outbound calls to real systems).
+    integrations_mode: str = "mock"
 
     telephony_provider: str = "mock"
     telephony_live_calls_enabled: bool = False
@@ -53,11 +57,11 @@ class Settings(BaseSettings):
     def _guard_unsafe_combinations(self) -> "Settings":
         # Safety rail: live calls are impossible in the free development profile.
         if self.app_profile == Profile.FREE_DEV and self.telephony_live_calls_enabled:
-            raise ValueError(
-                "Live calls cannot be enabled in the free_dev profile (owner approval required)."
-            )
+            raise ValueError("Live calls cannot be enabled in the free_dev profile (owner approval required).")
         if self.app_profile != Profile.FREE_DEV and self.app_secret_key.startswith("dev-insecure"):
             raise ValueError("A real APP_SECRET_KEY is required outside free_dev.")
+        if self.app_profile != Profile.FREE_DEV and not self.credentials_encryption_key:
+            raise ValueError("CREDENTIALS_ENCRYPTION_KEY is required outside free_dev.")
         if self.app_profile != Profile.FREE_DEV and not self.cookie_secure:
             raise ValueError("COOKIE_SECURE must be true outside free_dev.")
         return self

@@ -1,0 +1,14 @@
+{
+  "shippingPackages": [
+    {
+      "saleOrderCode": "UC-SO-7781", "displayOrderCode": "7781", "shippingPackageCode": "SP-7781-1",
+      "trackingNumber": "DL998877", "shippingProvider": "mock-logistics", "status": "UNDELIVERED",
+      "statusDescription": "Consignee refused to accept", "cashOnDelivery": true, "totalPrice": 2199,
+      "deliveryAttempts": 2, "updated": "2026-12-21T09:30:00+05:30",
+      "shippingAddress": {"name": "Rohit Verma", "addressLine1": "22 Sample Nagar", "city": "Jaipur",
+                          "state": "Rajasthan", "pincode": "302017", "phone": "05555502468"},
+      "items": [{"itemSku": "SHOE-9", "itemName": "Running Shoes", "quantity": 1}]
+    },
+    {"saleOrderCode": "UC-SO-7782", "status": "DISPATCHED", "shippingAddress": {"phone": "5555500000"}}
+  ]
+}

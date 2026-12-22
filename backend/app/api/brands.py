@@ -1,13 +1,14 @@
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.api.deps import BrandContext, CurrentUser, SessionDep, SuperAdmin, brand_access, client_ip
 from app.core.errors import Conflict, Forbidden
 from app.core.rbac import Permission
 from app.db.session import set_tenant
-from app.models import Brand, Membership
+from app.models import Brand, CallAttempt, Membership, NdrEvent
+from app.models.enums import CallStatus, Intent, NdrStatus
 from app.schemas.brand import BrandCreate, BrandOut, BrandUpdate, OverviewMetrics
 from app.services import audit
 
@@ -77,7 +78,55 @@ async def update_brand(
 
 @router.get("/{brand_id}/overview", response_model=OverviewMetrics)
 async def overview(
-    ctx: Annotated[BrandContext, Depends(brand_access(Permission.BRAND_VIEW))],
+    ctx: Annotated[BrandContext, Depends(brand_access(Permission.BRAND_VIEW))], session: SessionDep
 ) -> OverviewMetrics:
-    # Real numbers arrive with the NDR engine (Phase 3+). Never show invented figures.
-    return OverviewMetrics(data_available=False)
+    """Computed from stored records only. Metrics we cannot measure yet stay null (shown as a dash)."""
+    b = ctx.brand_id
+
+    async def count(*where: Any) -> int:
+        return int(await session.scalar(select(func.count()).select_from(NdrEvent).where(*where)) or 0)
+
+    total_ndr = await count(NdrEvent.brand_id == b)
+    by_status: dict[str, int] = {
+        k: v
+        for k, v in (
+            await session.execute(
+                select(CallAttempt.status, func.count()).where(CallAttempt.brand_id == b).group_by(CallAttempt.status)
+            )
+        ).all()
+    }
+    by_intent: dict[str, int] = {
+        k: v
+        for k, v in (
+            await session.execute(
+                select(CallAttempt.intent, func.count())
+                .where(CallAttempt.brand_id == b, CallAttempt.intent.is_not(None))
+                .group_by(CallAttempt.intent)
+            )
+        ).all()
+        if k
+    }
+    avg_duration = await session.scalar(
+        select(func.avg(CallAttempt.duration_seconds)).where(
+            CallAttempt.brand_id == b, CallAttempt.status == CallStatus.ANSWERED.value
+        )
+    )
+    resolved = await count(NdrEvent.brand_id == b, NdrEvent.status == NdrStatus.RESOLVED)
+    escalated = await count(NdrEvent.brand_id == b, NdrEvent.status == NdrStatus.ESCALATED)
+    return OverviewMetrics(
+        data_available=total_ndr > 0,
+        total_ndr_orders=total_ndr,
+        calls_attempted=sum(by_status.values()),
+        calls_connected=by_status.get(CallStatus.ANSWERED.value, 0),
+        calls_not_answered=by_status.get(CallStatus.NO_ANSWER.value, 0) + by_status.get(CallStatus.BUSY.value, 0),
+        successful_confirmations=by_intent.get(Intent.CUSTOMER_CONFIRMED_DELIVERY.value, 0),
+        reschedule_requests=by_intent.get(Intent.RESCHEDULE_DELIVERY.value, 0),
+        refusal_cases=by_intent.get(Intent.DELIVERY_REFUSED.value, 0),
+        human_escalations=escalated,
+        average_call_duration_seconds=float(avg_duration) if avg_duration is not None else None,
+        # Intent accuracy needs human-labelled calls (Phase 6); costs need real provider pricing (Phase 8).
+        intent_accuracy=None,
+        cost_per_connected_call_inr=None,
+        cost_per_resolved_ndr_inr=None,
+        recovery_rate=round(resolved / total_ndr, 4) if total_ndr else None,
+    )

@@ -84,9 +84,7 @@ async def test_inactive_user_cannot_log_in_or_use_token(client: AsyncClient, see
     assert r.status_code == 401
 
 
-async def test_change_password_enforces_policy_and_signs_out_sessions(
-    client: AsyncClient, seed: Seed
-) -> None:
+async def test_change_password_enforces_policy_and_signs_out_sessions(client: AsyncClient, seed: Seed) -> None:
     h = await login(client, "agent-a@example.com")
     weak = await client.post(
         "/auth/change-password", headers=h, json={"current_password": PASSWORD, "new_password": "short"}

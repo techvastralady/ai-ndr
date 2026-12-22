@@ -123,11 +123,7 @@ async def api_key_auth(
     # System lookup: brand is unknown until the key is found, so bypass RLS for this one query.
     await set_tenant(session, None, bypass=True)
     key = await session.scalar(select(ApiKey).where(ApiKey.lookup == lookup))
-    if (
-        key is None
-        or key.revoked_at is not None
-        or not constant_time_equals(key.key_hash, sha256_hex(x_api_key or ""))
-    ):
+    if key is None or key.revoked_at is not None or not constant_time_equals(key.key_hash, sha256_hex(x_api_key or "")):
         raise Unauthorized("Invalid API key")
     brand = await session.get(Brand, key.brand_id)
     if brand is None or brand.status != "active":

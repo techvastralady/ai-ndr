@@ -102,9 +102,7 @@ async def change_role(
 
 
 @router.delete("/{membership_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def remove_member(
-    membership_id: uuid.UUID, request: Request, ctx: Manage, session: SessionDep
-) -> Response:
+async def remove_member(membership_id: uuid.UUID, request: Request, ctx: Manage, session: SessionDep) -> Response:
     repo = TenantRepository(session, Membership, ctx.brand_id)
     m = await repo.get_or_404(membership_id)
     if m.role == Role.BRAND_ADMIN and await _admin_count(repo) <= 1:
