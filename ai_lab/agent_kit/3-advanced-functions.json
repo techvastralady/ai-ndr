@@ -1,0 +1,329 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "save_ndr_outcome",
+      "description": "Save the final result. Call once per call, after the customer confirms.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "awb": {
+            "type": "string",
+            "description": "AWB of the parcel, from the call data"
+          },
+          "disposition": {
+            "type": "string",
+            "description": "Final outcome",
+            "enum": [
+              "REATTEMPT_CONFIRMED",
+              "RESCHEDULED",
+              "REATTEMPT_ADDRESS_UPDATED",
+              "REATTEMPT_PHONE_UPDATED",
+              "PREPAID_LINK_SENT",
+              "SELF_PICKUP",
+              "CANCEL_RTO",
+              "ORDER_DENIED",
+              "ALREADY_DELIVERED",
+              "CALLBACK",
+              "HUMAN_TRANSFER",
+              "WRONG_NUMBER",
+              "NO_ANSWER",
+              "NO_RESPONSE"
+            ]
+          },
+          "actual_reason_code": {
+            "type": "string",
+            "description": "Real reason after listening to the customer",
+            "enum": [
+              "N01",
+              "N02",
+              "N03",
+              "N04",
+              "N05",
+              "N06",
+              "N07",
+              "N08",
+              "N09",
+              "N10",
+              "N11",
+              "N12",
+              "N13",
+              "N14",
+              "N15",
+              "N16",
+              "N00"
+            ]
+          },
+          "reattempt_date": {
+            "type": "string",
+            "description": "Agreed date, YYYY-MM-DD. Required for any redelivery"
+          },
+          "time_preference": {
+            "type": "string",
+            "description": "Slot asked for, such as morning or after 6 pm. Not guaranteed"
+          },
+          "receiver_name": {
+            "type": "string",
+            "description": "Who will receive the parcel, if not the customer"
+          },
+          "fake_attempt": {
+            "type": "boolean",
+            "description": "True if the customer says nobody came or called, or they never refused. When true, your system should also open a courier complaint"
+          },
+          "last_attempt_request": {
+            "type": "boolean",
+            "description": "True if attempts were already used up"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Facts in English, under 30 words. Never include OTPs or card details"
+          },
+          "emotion": {
+            "type": "string",
+            "description": "Customer's emotion at the end of the call",
+            "enum": [
+              "Calm",
+              "Hurried",
+              "Angry",
+              "Confused",
+              "Suspicious",
+              "Sad",
+              "Elderly or slow",
+              "Friendly",
+              "Abusive"
+            ]
+          }
+        },
+        "required": [
+          "awb",
+          "disposition",
+          "actual_reason_code",
+          "fake_attempt",
+          "summary"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "update_delivery_details",
+      "description": "Update address, landmark or phone after reading it back and getting a yes. Same pincode only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "awb": {
+            "type": "string",
+            "description": "AWB of the parcel, from the call data"
+          },
+          "house_no": {
+            "type": "string",
+            "description": "House, flat or office number"
+          },
+          "street_area": {
+            "type": "string",
+            "description": "Building, street and area"
+          },
+          "landmark": {
+            "type": "string",
+            "description": "Nearby landmark"
+          },
+          "pincode": {
+            "type": "string",
+            "description": "6-digit pincode",
+            "pattern": "^[1-9][0-9]{5}$"
+          },
+          "phone": {
+            "type": "string",
+            "description": "10-digit mobile number",
+            "pattern": "^[6-9][0-9]{9}$"
+          }
+        },
+        "required": [
+          "awb"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "send_whatsapp",
+      "description": "Send an approved WhatsApp message to the customer's number.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "awb": {
+            "type": "string",
+            "description": "AWB of the parcel, from the call data"
+          },
+          "message_type": {
+            "type": "string",
+            "description": "Which approved template",
+            "enum": [
+              "payment_link",
+              "location_request",
+              "tracking_link",
+              "hub_details"
+            ]
+          }
+        },
+        "required": [
+          "awb",
+          "message_type"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "schedule_callback",
+      "description": "Book another call at the time the customer asked for. Also call save_ndr_outcome with CALLBACK.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "awb": {
+            "type": "string",
+            "description": "AWB of the parcel, from the call data"
+          },
+          "callback_time": {
+            "type": "string",
+            "description": "Local date and time, YYYY-MM-DDTHH:MM, inside calling_window"
+          },
+          "note": {
+            "type": "string",
+            "description": "What to continue with"
+          }
+        },
+        "required": [
+          "awb",
+          "callback_time"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "transfer_to_human",
+      "description": "Connect to a person. First call save_ndr_outcome with HUMAN_TRANSFER.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "awb": {
+            "type": "string",
+            "description": "AWB of the parcel, from the call data"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why",
+            "enum": [
+              "customer_asked",
+              "complaint",
+              "different_pincode",
+              "payment_dispute",
+              "exchange",
+              "damaged_or_lost",
+              "language",
+              "legal",
+              "unknown_question",
+              "system_error"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "description": "What the person needs to know, so the customer need not repeat it"
+          }
+        },
+        "required": [
+          "awb",
+          "reason",
+          "summary"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "mark_do_not_call",
+      "description": "Stop all future calls to this number. Saves the DO_NOT_CALL outcome.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "awb": {
+            "type": "string",
+            "description": "AWB of the parcel, from the call data"
+          }
+        },
+        "required": [
+          "awb"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "end_call",
+      "description": "Hang up after the closing line.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "awb": {
+            "type": "string",
+            "description": "AWB of the parcel, from the call data"
+          }
+        },
+        "required": [
+          "awb"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_call_context",
+      "description": "Read the order, attempts and earlier calls. Use only if the call data was not filled in before the call.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "awb": {
+            "type": "string",
+            "description": "AWB of the parcel, from the call data"
+          }
+        },
+        "required": [
+          "awb"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "check_pincode",
+      "description": "Check whether a pincode is served and whether it matches the order. Use before accepting a changed address.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "awb": {
+            "type": "string",
+            "description": "AWB of the parcel, from the call data"
+          },
+          "pincode": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{5}$",
+            "description": "6-digit pincode"
+          }
+        },
+        "required": [
+          "awb",
+          "pincode"
+        ]
+      }
+    }
+  }
+]
