@@ -30,6 +30,16 @@ downloads) still open.
 Cost: ₹0 (free downloads; free notebook GPUs, not guaranteed). Disk on this PC: ~1.0 GB of ~32 GB free.
 If declined: harness stays tested with mocks only; no real accuracy numbers.
 
+## Open request #5 — demo phone call (owner asked 2026-12-22 to call their own number)
+- **Action:** owner opens a Plivo account (recommended, see TELEPHONY_PROVIDERS.md), completes KYC, rents one Indian
+  number; Claude builds and mock-tests a Plivo adapter; owner approves turning live calls on briefly for numbers the
+  owner confirms.
+- **Why:** the only way to hear the agent on a real phone line.
+- **Costs money:** yes. **Estimate:** ~₹204 + GST if applicable (₹200 number for a month + ~10 one-minute calls at
+  ₹0.38/min), possibly covered by Plivo's ₹1,000 trial credit; to be confirmed in the Plivo console.
+- **If declined:** no real calls; demos stay in the browser simulator.
+- Status: ⏳ waiting for the owner's decision.
+
 ## Standing rules (always require approval)
 GPU purchase · paid cloud/API · payment details · production deploy · DNS · real calls · customer messages ·
 real customer data import · training on customer audio · voice cloning of a real person · deleting important data ·
