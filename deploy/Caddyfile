@@ -1,0 +1,30 @@
+{
+	email {$ACME_EMAIL}
+}
+
+# Dashboard
+{$APP_DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	reverse_proxy frontend:3000
+}
+
+# API, Plivo webhooks and the live-call audio WebSocket (Caddy proxies WebSockets automatically)
+{$API_DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	# /metrics is for the internal Prometheus only
+	@metrics path /metrics
+	respond @metrics 404
+	reverse_proxy backend:8000
+}

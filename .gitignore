@@ -56,3 +56,6 @@ ai_lab/benchmarks/results/*.details.jsonl
 
 # Simulated call recordings (synthetic voices; regenerate with app.voice.demo --record)
 ai_lab/benchmarks/recordings/
+!deploy/.env.production.example
+# Prometheus reads the metrics token from this file on the server
+deploy/monitoring/metrics_token

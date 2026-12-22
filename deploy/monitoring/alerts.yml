@@ -1,0 +1,28 @@
+# Alert rules. Delivering alerts (email/WhatsApp/Slack) needs an Alertmanager receiver: owner decision, see
+# DEPLOYMENT_GUIDE.md. Until then they are visible in the Prometheus UI (Alerts tab).
+groups:
+  - name: ndr
+    rules:
+      - alert: BackendDown
+        expr: up{job="ndr-backend"} == 0
+        for: 2m
+        annotations: {summary: "The API is not answering /metrics"}
+      - alert: HighErrorRate
+        expr: sum(rate(ndr_http_requests_total{status="5xx"}[5m])) / clamp_min(sum(rate(ndr_http_requests_total[5m])), 1e-9) > 0.05
+        for: 10m
+        annotations: {summary: "More than 5% of API requests fail"}
+      - alert: SlowApi
+        expr: histogram_quantile(0.95, sum by (le) (rate(ndr_http_request_seconds_bucket[5m]))) > 2
+        for: 10m
+        annotations: {summary: "95% of API requests take longer than 2 s"}
+      - alert: SchedulerStale
+        expr: time() - ndr_worker_last_tick_timestamp_seconds > 300
+        for: 5m
+        annotations: {summary: "The call scheduler has not run for 5 minutes"}
+      - alert: CallBacklogGrowing
+        expr: ndr_call_tasks_pending > 500 and delta(ndr_call_tasks_pending[1h]) > 100
+        for: 30m
+        annotations: {summary: "Pending calls keep piling up (check calling window, caps, provider)"}
+      - alert: WebhooksFailing
+        expr: increase(ndr_webhook_deliveries_failed[1h]) > 10
+        annotations: {summary: "Outbound webhooks to brands are failing"}

@@ -8,6 +8,8 @@ import uuid
 import structlog
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core.metrics import METRICS
+
 log = structlog.get_logger("access")
 _VALID_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
@@ -38,6 +40,9 @@ class RequestContextMiddleware:
         try:
             await self.app(scope, receive, send_wrapper)
         finally:
+            route = scope.get("route")
+            template = getattr(route, "path", None) or "unmatched"  # template, never the raw path
+            METRICS.observe_request(scope["method"], template, status, time.perf_counter() - start)
             log.info(
                 "request",
                 method=scope["method"],

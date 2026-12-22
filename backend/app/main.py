@@ -1,8 +1,12 @@
 """FastAPI application factory."""
 
+import asyncio
+import contextlib
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import structlog
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -33,6 +37,25 @@ from app.db.session import create_engine, create_session_factory
 from app.lab.storage import LocalStorage
 
 
+async def _scheduler_loop(app: FastAPI) -> None:
+    """The scheduler inside the API process (WORKER_IN_API=true). One failed pass never stops the loop."""
+    from app.core.metrics import METRICS
+    from app.telephony.registry import get_provider
+    from app.worker import run_once
+
+    settings = app.state.settings
+    provider = get_provider(settings)
+    log = structlog.get_logger("scheduler")
+    log.info("scheduler_in_api_started", provider=provider.name, interval=settings.worker_interval_seconds)
+    while True:
+        try:
+            await run_once(app.state.session_factory, settings, provider)
+            METRICS.set("ndr_worker_last_tick_timestamp_seconds", time.time())
+        except Exception:  # noqa: BLE001
+            log.exception("scheduler_pass_failed")
+        await asyncio.sleep(settings.worker_interval_seconds)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level, settings.log_json)
@@ -45,7 +68,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.storage = LocalStorage(settings.storage_dir)
         redis_limiter = RedisRateLimiter(settings.redis_url) if settings.redis_url else None
         app.state.rate_limiter = redis_limiter or InMemoryRateLimiter()
+        worker_task = asyncio.create_task(_scheduler_loop(app)) if settings.worker_in_api else None
         yield
+        if worker_task:
+            worker_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await worker_task
         if redis_limiter:
             await redis_limiter.close()
         await engine.dispose()

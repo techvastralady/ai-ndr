@@ -10,6 +10,7 @@ import argparse
 import asyncio
 import os
 import signal
+import time
 from datetime import UTC, datetime
 
 import structlog
@@ -18,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
+from app.core.metrics import METRICS
 from app.db.session import create_engine, create_session_factory, set_tenant
 from app.models import Campaign
 from app.models.enums import CampaignStatus
@@ -82,8 +84,13 @@ async def main_loop(once: bool) -> None:
     configure_logging(settings.log_level, settings.log_json)
     engine = create_engine(settings)
     factory = create_session_factory(engine)
+    if settings.telephony_provider == "plivo":
+        raise SystemExit(
+            "TELEPHONY_PROVIDER=plivo: run the scheduler inside the API instead (WORKER_IN_API=true), "
+            "because Plivo's webhooks and audio stream reach the API process."
+        )
     provider = get_provider(settings)
-    interval = int(os.environ.get("WORKER_INTERVAL", "30"))
+    interval = int(os.environ.get("WORKER_INTERVAL", str(settings.worker_interval_seconds)))
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
@@ -95,6 +102,7 @@ async def main_loop(once: bool) -> None:
     try:
         while True:
             await run_once(factory, settings, provider)
+            METRICS.set("ndr_worker_last_tick_timestamp_seconds", time.time())
             if once:
                 break
             try:

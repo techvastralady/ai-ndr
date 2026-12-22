@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.0-rc1] — 2026-12-23 — Phase 10: production deployment prepared (nothing deployed)
+- `deploy/`: production Docker Compose for one server (Caddy with free automatic HTTPS and security headers,
+  Postgres with the app on a non-superuser role so row-level security applies, Redis, backend, frontend, optional
+  separate worker and Prometheus), Ubuntu cloud-init (firewall, fail2ban, automatic updates), env template.
+- Backups: `deploy/backup.sh` (database dump + stored files, checksums, AES-256 encryption with a passphrase,
+  retention) and `deploy/restore.sh` (verifies checksums, asks for confirmation). Tested by a new GitHub workflow
+  (`deploy-check.yml`): build, start, check the DB role, back up, delete data, restore, verify.
+- Scheduler can run inside the API (`WORKER_IN_API=true`), required for live Plivo calls; the standalone worker now
+  refuses to run with Plivo instead of hanging on calls it cannot finish.
+- `/metrics` (Prometheus format, token-protected, disabled by default, route templates only, no tenant data) and alert
+  rules (API down, error rate, slow API, scheduler stale, call backlog, failing webhooks).
+- Backend image: migrations as the owner role, app as the restricted role, proxy headers, writable storage volume.
+- Docs: deployment guide for pilot/production, cost plan (≈₹3,000–6,300/month CPU pilot; ≈₹28,600–32,500/month for
+  1,000 NDRs/day with a GPU, estimates), compliance review with blocking gaps. Approval request #6 (pilot server).
+
 ## [0.9.1] — 2026-12-22 — Plivo live-call connection (built, not switched on)
 - Provider comparison (TELEPHONY_PROVIDERS.md): Plivo recommended (₹0.38/min, ₹200/month number, streaming
   included, published KYC). Approval request #5 logged for a demo call (~₹204 + GST if applicable).

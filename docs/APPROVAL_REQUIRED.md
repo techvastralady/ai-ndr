@@ -40,6 +40,15 @@ If declined: harness stays tested with mocks only; no real accuracy numbers.
 - **If declined:** no real calls; demos stay in the browser simulator.
 - Status: ⏳ waiting for the owner's decision.
 
+## Open request #6 — pilot server (Phase 10)
+- **Action:** rent one Ubuntu server in an India region (4 vCPU / 8 GB), point two DNS names at it, deploy
+  `deploy/docker-compose.prod.yml` with mock/simulated calls first.
+- **Why:** a reachable HTTPS address is needed for real calls (Plivo webhooks/audio) and for brands to try the dashboard.
+- **Costs money:** yes. **Estimate:** ~₹1,600–4,600/month + GST (published price range), plus a domain if you don't
+  have one. GPU not included (separate decision after measuring on a free notebook GPU).
+- **If declined:** everything keeps running on this PC only; real calls need a tunnel to this PC instead.
+- Status: ⏳ waiting for the owner's decision.
+
 ## Standing rules (always require approval)
 GPU purchase · paid cloud/API · payment details · production deploy · DNS · real calls · customer messages ·
 real customer data import · training on customer audio · voice cloning of a real person · deleting important data ·

@@ -1,0 +1,65 @@
+name: Deploy check
+
+# Exercises the production compose file on a CI machine: restricted DB role, migrations, health,
+# and a full backup -> data loss -> restore cycle. Never deploys anything anywhere.
+on:
+  push:
+    branches: [main]
+    paths: ["deploy/**", "backend/Dockerfile", "backend/alembic/**", ".github/workflows/deploy-check.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup-restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Throw-away CI environment file
+        run: |
+          cat > deploy/.env.ci <<EOF
+          APP_PROFILE=pilot
+          APP_DOMAIN=app.example.invalid
+          API_DOMAIN=api.example.invalid
+          ACME_EMAIL=ci@example.invalid
+          APP_SECRET_KEY=$(openssl rand -hex 32)
+          CREDENTIALS_ENCRYPTION_KEY=$(python3 -c "import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode())")
+          POSTGRES_PASSWORD=$(openssl rand -hex 16)
+          POSTGRES_APP_PASSWORD=$(openssl rand -hex 16)
+          BACKUP_DIR=$RUNNER_TEMP/backups
+          BACKUP_PASSPHRASE=$(openssl rand -hex 16)
+          EOF
+      - name: Compose file is valid
+        run: docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.ci config --quiet
+      - name: Start database, cache and API (no proxy, no frontend)
+        run: |
+          C="docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.ci"
+          $C up -d --build postgres redis backend
+          for i in $(seq 1 60); do
+            $C exec -T backend python -c "import urllib.request;urllib.request.urlopen('http://localhost:8000/health/ready')" && break
+            sleep 3
+          done
+          $C exec -T backend python -c "import urllib.request,json;print(json.load(urllib.request.urlopen('http://localhost:8000/health/ready')))"
+      - name: The app connects as the non-superuser role (row-level security enforced)
+        run: |
+          C="docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.ci"
+          test "$($C exec -T postgres psql -U ndr -d ndr -tAc "select rolsuper::text || rolbypassrls::text from pg_roles where rolname='ndr_app'")" = "falsefalse"
+          $C exec -T postgres psql -U ndr -d ndr -tAc "select count(*) from pg_stat_activity where usename='ndr_app'" | grep -qv '^0$'
+      - name: Create data, back up, lose it, restore
+        run: |
+          C="docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.ci"
+          $C exec -T -e NDR_ADMIN_PASSWORD=ci-only-password-123 backend python -m app.cli create-superadmin --email ops@example.com
+          $C exec -T backend sh -c 'mkdir -p /app/storage/blobs && echo hello > /app/storage/blobs/probe.txt'
+          ENV_FILE=deploy/.env.ci deploy/backup.sh
+          BACKUP=$(ls -1 $RUNNER_TEMP/backups/ndr-*.tar.gz.gpg | tail -1)
+          $C exec -T postgres psql -U ndr -d ndr -c "delete from users"
+          $C exec -T backend rm /app/storage/blobs/probe.txt
+          ENV_FILE=deploy/.env.ci RESTORE_CONFIRM=yes deploy/restore.sh "$BACKUP"
+          test "$($C exec -T postgres psql -U ndr -d ndr -tAc "select count(*) from users where email='ops@example.com'")" = "1"
+          $C exec -T backend cat /app/storage/blobs/probe.txt | grep -q hello
+          echo "backup + restore verified"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.ci logs --tail 200

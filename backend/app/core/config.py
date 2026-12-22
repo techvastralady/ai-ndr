@@ -43,6 +43,12 @@ class Settings(BaseSettings):
     # Training on real customer call audio needs explicit owner approval (APPROVAL_REQUIRED.md). Default off.
     allow_customer_audio_training: bool = False
 
+    # Run the scheduler inside the API process (required for live Plivo calls: their webhooks reach this process).
+    worker_in_api: bool = False
+    worker_interval_seconds: int = 30
+    # Bearer token for GET /metrics (Prometheus). Unset = the endpoint is disabled.
+    metrics_token: SecretStr | None = None
+
     telephony_provider: str = "mock"  # mock | simulated | plivo
     telephony_live_calls_enabled: bool = False
     # Numbers that may be dialled for real (E.164, comma-separated in .env). Empty = no real number may be called

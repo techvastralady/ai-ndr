@@ -1,0 +1,124 @@
+# Production / pilot on ONE Linux server (Profile B/C). Nothing here runs until the owner approves a server.
+# Usage on the server, from the repo root:
+#   cp deploy/.env.production.example deploy/.env.production   # fill in real values (never commit it)
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.production up -d --build
+# Monitoring (optional, free): add `--profile monitoring`.
+name: ndr-voice-ai-prod
+
+x-backend-env: &backend-env
+  APP_PROFILE: ${APP_PROFILE:-pilot}
+  APP_SECRET_KEY: ${APP_SECRET_KEY:?set APP_SECRET_KEY}
+  CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:?set CREDENTIALS_ENCRYPTION_KEY}
+  COOKIE_SECURE: "true"
+  # The app connects as a NON-superuser role so PostgreSQL row-level security is enforced (superusers bypass it).
+  DATABASE_URL: postgresql+asyncpg://ndr_app:${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD}@postgres:5432/ndr
+  # Migrations run as the owner role, which may change the schema.
+  MIGRATION_DATABASE_URL: postgresql+asyncpg://ndr:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/ndr
+  REDIS_URL: redis://redis:6379/0
+  CORS_ORIGINS: '["https://${APP_DOMAIN:?set APP_DOMAIN}"]'
+  LOG_JSON: "true"
+  AGENT_KIT_DIR: /app/agent_kit
+  STORAGE_DIR: /app/storage/blobs
+  TELEPHONY_PROVIDER: ${TELEPHONY_PROVIDER:-mock}
+  TELEPHONY_LIVE_CALLS_ENABLED: ${TELEPHONY_LIVE_CALLS_ENABLED:-false}
+  TELEPHONY_ALLOWED_NUMBERS: ${TELEPHONY_ALLOWED_NUMBERS:-}
+  PLIVO_AUTH_ID: ${PLIVO_AUTH_ID:-}
+  PLIVO_AUTH_TOKEN: ${PLIVO_AUTH_TOKEN:-}
+  PLIVO_FROM_NUMBER: ${PLIVO_FROM_NUMBER:-}
+  PUBLIC_BASE_URL: https://${API_DOMAIN:?set API_DOMAIN}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
+  INTEGRATIONS_MODE: ${INTEGRATIONS_MODE:-mock}
+
+services:
+  caddy:  # HTTPS with free automatic Let's Encrypt certificates; the only service exposed to the internet
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [backend, frontend]
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ndr
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ndr
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ndr"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  backend:  # API + (when WORKER_IN_API=true) the scheduler. One process: live-call webhooks must reach it.
+    build: ../backend
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      WORKER_IN_API: ${WORKER_IN_API:-false}
+    volumes:
+      - ../ai_lab/agent_kit:/app/agent_kit:ro
+      - blobs:/app/storage
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:  # scheduler + outbound webhooks for mock/simulated calls. Not used when WORKER_IN_API=true.
+    build: ../backend
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    environment: *backend-env
+    volumes:
+      - ../ai_lab/agent_kit:/app/agent_kit:ro
+      - blobs:/app/storage
+    depends_on:
+      backend: { condition: service_started }
+    profiles: ["separate-worker"]
+
+  frontend:
+    build:
+      context: ../frontend
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN}
+    restart: unless-stopped
+    depends_on: [backend]
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    environment:
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./monitoring/metrics_token:/etc/prometheus/metrics_token:ro
+      - promdata:/prometheus
+
+volumes:
+  pgdata:
+  redisdata:
+  blobs:
+  caddy_data:
+  caddy_config:
+  promdata:

@@ -1,33 +1,50 @@
-# India compliance checklist (must be reviewed before ANY live call)
+# India compliance review (Phase 10, 2026-12-23)
 
-This is an engineering checklist, not legal advice. A qualified Indian telecom/privacy advisor should review before launch.
+Engineering review, **not legal advice**. A qualified Indian telecom/privacy lawyer must sign off before calling real
+customers. Sources are listed at the end; several are secondary summaries, so the official texts (TRAI TCCCPR as
+amended in 2025; DPDP Act 2023 and DPDP Rules 2025, G.S.R. 846(E)) must be checked.
 
-## Telecom (TRAI)
-- [ ] Calls classified as **service/transactional** (about an existing order), never promotional. Product enforces: no
-      offers/upsell content in NDR scripts.
-- [ ] Calling entity and each brand registered as required on the provider's DLT / header platform for service calls.
-- [ ] Calls originate only from provider-allocated service number series (e.g. 160-series where mandated) through a
-      licensed provider route. No SIM boxes, personal SIMs or grey routes.
-- [ ] Calling hours enforced per brand (default 09:00–21:00 IST, configurable stricter).
-- [ ] Customer preference / DND handling as applicable to service calls; internal opt-out list always honoured.
-- [ ] Brand identity stated in the first sentence of every call.
+## Telecom (TRAI TCCCPR, 2025 amendments)
+| Requirement | Product today | Owner / pilot action |
+|---|---|---|
+| Service/transactional calls only; no promotion or upselling on NDR calls | ✅ scripts are delivery-only; kit replies contain no offers except a brand-configured prepaid option | lawyer to confirm the prepaid-offer line is allowed on a service call (else set "NONE") |
+| Automated service calls from the series allotted to them (160-series); promotional robocalls only 140-series | ❌ depends on the provider's number | ask Plivo for a 160-series (or other allotted) number before any customer call |
+| Say at the start that the call is automated | ✅ "AI assistant" in the first sentence; the agent answers "are you a robot?" honestly | — |
+| Tell the originating operator in advance about auto-dialled/robo calls and their purpose | ❌ outside the product | done via the provider during onboarding |
+| DLT registration of the business/headers/templates as applicable | ❌ outside the product | provider onboarding |
+| Calling hours | ✅ hard 09:00–21:00 in campaigns, settings and test calls | — |
+| Opt-out honoured | ✅ "call mat karna" → opt-out list, never called again | — |
+| No SIM boxes / grey routes | ✅ licensed provider only (Plivo) | — |
 
-## Data protection (DPDP Act 2023 & Rules)
-- [ ] Purpose limitation: customer data used only to resolve the delivery for which it was shared.
-- [ ] Lawful basis / notice: brand confirms its privacy notice covers delivery-follow-up calls (stored as consent evidence).
-- [ ] Recording disclosure at call start if recording is enabled; recording off by default.
-- [ ] Retention policy per brand (default: recordings 30 days, transcripts 90 days, outcomes 1 year) with automatic purge.
-- [ ] Data-processing agreement between platform (processor) and each brand (fiduciary).
-- [ ] Data subject requests: export/delete a customer's data on request.
-- [ ] Breach response procedure documented.
-- [ ] **No training on customer recordings** without explicit authorization recorded in the dataset's consent record.
+## Data protection (DPDP Act 2023 + Rules; most obligations apply from ~May 2027)
+| Requirement | Product today | Gap / action |
+|---|---|---|
+| Purpose limitation (use data only for the delivery) | ✅ data used only for NDR calls; tenant isolation enforced in the database | — |
+| Notice/consent covers follow-up calls | ⚠️ brands must confirm their privacy notice covers it | add to brand onboarding contract |
+| Processor agreement platform ↔ brand | ❌ | template agreement before pilot |
+| Recording disclosed if enabled | ✅ recordings off; agent answers per the brand's "Calls are recorded" setting | — |
+| Retention limits with automatic deletion | ❌ **not built**: transcripts and outcomes are kept indefinitely | build a per-brand retention purge before pilot |
+| Data principal requests (access/erase a customer's data) | ❌ **not built** as a feature | build export/erase by phone number before pilot |
+| Security safeguards | ✅ encryption in transit (HTTPS), encrypted integration credentials, RLS, RBAC, audit log, masked phones for analysts, signed webhooks | encrypt backups (`BACKUP_PASSPHRASE`) |
+| Breach intimation to the Board (detailed report within 72 h per summaries) and to affected people | ❌ no written procedure | write an incident runbook before pilot |
+| No training on customer audio without authorisation | ✅ `ALLOW_CUSTOMER_AUDIO_TRAINING=false`, consent records required | — |
+| Data location | ✅ India-region server recommended (Plivo routes Indian calls in-region) | choose an India region |
 
-## Records the product keeps
-Consent evidence · call purpose · brand identity · timestamps · opt-outs · retention policy · access audit logs.
+## Before the first real customer call (blocking)
+1. Lawyer sign-off on this table. 2. Provider number series confirmed for service calls + operator intimation + DLT.
+3. Build retention purge and customer data export/erase. 4. Processor agreement + brand notice confirmation.
+5. Incident (breach) runbook. The demo call to the owner's own number is not blocked by these.
+
+## Sources
+[TRAI amendment summary (rootle.ai)](https://rootle.ai/blog/the-february-2025-trai-amendment-voice-ai-compliance/) ·
+[TCCCPR 2025 amendments (Sigma Chambers)](https://www.sigmachambers.in/post/2025-tcccpr-amendments-a-renewed-push-by-trai-for-order-in-commercial-communications-1) ·
+[DPDP Rules 2025 (Wikipedia)](https://en.wikipedia.org/wiki/Digital_Personal_Data_Protection_Rules,_2025) ·
+[DPDP Rules phased timeline (Corpus Juris)](https://www.corpusjurislegal.com/resources/legal-updates/dpdp-rules-notification-2026) ·
+[DPDP compliance guide (Scrut)](https://www.scrut.io/post/dpdp-rules).
 
 ## Sign-off
 | Item | Reviewer | Date |
 |---|---|---|
-| Telephony route & registration | | |
-| Privacy notice & DPA | | |
-| Recording & retention | | |
+| Telephony route, number series, operator intimation, DLT | | |
+| Privacy notice, processor agreement, retention | | |
+| Recording, incident runbook | | |

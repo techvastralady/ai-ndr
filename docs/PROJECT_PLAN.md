@@ -113,7 +113,12 @@ ASR and PostgreSQL under load still to measure (GPU/notebook downloads need appr
 Load tests with N concurrent synthetic calls; measure ASR/TTS/E2E latency, CPU/RAM/GPU, error rate, backlog.
 Publish measured capacity per hardware profile — no unmeasured claims.
 
-## Phase 10 — Production deployment & cost plan (⛔ needs approvals)
+## Phase 10 — Production deployment & cost plan (⛔ needs approvals) — ✅ prepared, nothing deployed
+Status (2026-12-23): `deploy/` (production compose, Caddy HTTPS, restricted DB role, server setup script, encrypted
+backups + restore, Prometheus + alert rules), scheduler inside the API for live calls, `/metrics`, a CI workflow
+that tests backup/restore on the production compose file, updated deployment guide, cost plan (measured + published
+prices) and compliance review. Blocking before real customers: lawyer sign-off, 160-series number + DLT, retention
+purge and customer data export/erase (not built), processor agreement, incident runbook. Approvals open: #4, #5, #6.
 Deployment guide, IaC, backup/restore, monitoring. Telephony provider selection + compliance review.
 Nothing paid is activated without explicit approval logged in APPROVAL_REQUIRED.md.
 
