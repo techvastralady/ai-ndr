@@ -1058,7 +1058,7 @@ Agent: Main dohrati hoon. Nau aath, saat saat, paanch paanch, ek do, teen chaar.
 Customer: Haan sahi hai.
 Agent: Parcel kal, 23 December ko bhej doon?
 Customer: Haan bhej do beta.
-[Function] update_delivery_details {"phone":"9877551234"}
+[Function] update_delivery_details {"phone":"5555501234"}
 [Function] save_ndr_outcome {"disposition":"REATTEMPT_PHONE_UPDATED","actual_reason_code":"N02","reattempt_date":"2026-12-23","receiver_name":"Son","fake_attempt":false,"summary":"Rider should call son's number."}
 Agent: Ho gaya ji. Rider aapke bete ko call karega. Namaste.
 

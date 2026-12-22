@@ -1103,7 +1103,7 @@ INSERT INTO conversation_turns (conversation_id, turn_no, speaker, line) VALUES
 (9, 6, 'customer', 'Haan sahi hai.'),
 (9, 7, 'agent', 'Parcel kal, 23 December ko bhej doon?'),
 (9, 8, 'customer', 'Haan bhej do beta.'),
-(9, 9, 'function', 'update_delivery_details {"phone":"9877551234"}'),
+(9, 9, 'function', 'update_delivery_details {"phone":"5555501234"}'),
 (9, 10, 'function', 'save_ndr_outcome {"disposition":"REATTEMPT_PHONE_UPDATED","actual_reason_code":"N02","reattempt_date":"2026-12-23","receiver_name":"Son","fake_attempt":false,"summary":"Rider should call son''s number."}'),
 (9, 11, 'agent', 'Ho gaya ji. Rider aapke bete ko call karega. Namaste.'),
 (10, 1, 'agent', 'Address thoda incomplete hai. Aapka house number kya hai?'),
