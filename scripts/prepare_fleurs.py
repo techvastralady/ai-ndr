@@ -17,10 +17,9 @@ Licence: CC-BY-4.0 (https://huggingface.co/datasets/google/fleurs). Attribution:
 
 import argparse
 import csv
-import io
+import struct
 import json
 import tarfile
-import wave
 from pathlib import Path
 
 CONFIGS = {"hi": "hi_in", "en": "en_us"}
@@ -35,6 +34,20 @@ def read_tsv(path: Path) -> dict[str, dict[str, str]]:
             if len(r) >= 4:
                 rows[r[1]] = {"id": r[0], "raw": r[2], "norm": r[3]}
     return rows
+
+
+def wav_duration(data: bytes) -> float:
+    """Duration from RIFF headers; works for PCM and 32-bit float WAV (FLEURS uses float, which `wave` rejects)."""
+    pos, byte_rate, data_size = 12, 0, 0
+    while pos + 8 <= len(data):
+        cid, size = data[pos : pos + 4], struct.unpack("<I", data[pos + 4 : pos + 8])[0]
+        if cid == b"fmt ":
+            byte_rate = struct.unpack("<I", data[pos + 16 : pos + 20])[0]
+        elif cid == b"data":
+            data_size = min(size, len(data) - pos - 8)
+            break
+        pos += 8 + size + (size & 1)
+    return data_size / byte_rate if byte_rate else 0.0
 
 
 def main() -> None:
@@ -76,8 +89,7 @@ def main() -> None:
                 data = f.read()
                 out_name = f"{lang}_{name}"
                 (a.out / "audio" / out_name).write_bytes(data)
-                with wave.open(io.BytesIO(data), "rb") as w:
-                    duration = w.getnframes() / w.getframerate()
+                duration = wav_duration(data)
                 rows.append(
                     {
                         "id": f"{lang}-{meta[name]['id']}-{n}",

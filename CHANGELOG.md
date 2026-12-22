@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.6.0] — 2026-12-22 — Phase 6: conversation engine on the owner's agent kit
+- `app/agent`: the owner's kit (`ai_lab/agent_kit`) is loaded straight from its SQL file (17 reasons, 149 intents,
+  368 phrases, rules, traps, settings, 55 test cases, 20 conversations). The kit stays the source of truth;
+  Docker mounts it read-only (`AGENT_KIT_DIR`).
+- NLU without any model download: Devanagari → Hinglish transliteration, spelling normalisation, weighted phrase
+  matching, safety detectors (OTP/card, legal, abuse, do-not-call, human, emergency), high-precision patterns,
+  last-clause-wins (kit trap 6), listening sounds are not consent (trap 7), tense-aware Hindi/English date parser,
+  slots (date, time slot, pincode, phone incl. spoken digits, house number, landmark, moved city, amount).
+- Dialog engine: kit call steps (identity → reason → listen → solve → confirm → save → close) and rules R06–R24:
+  confirm before saving, save retried once then transfer/callback (R23), Sunday → Monday (R18), courier hold limit
+  (R17), last attempt = request only (R07), anger/unclear/turn-limit handling, human hours, no placeholder or blank
+  value is ever spoken. The agent says "request saved", never "rescheduled".
+- Tools: the kit's 9 functions with a validating executor; `apply_call_result` writes outcomes to the database
+  (delivery request via the courier adapter — resolved only on confirmation — opt-out, escalation, callback).
+  WhatsApp is recorded only, never sent.
+- Migration 0006: call_attempts outcome fields (outcome, actual reason, fake attempt, emotion, reattempt date, time
+  slot, receiver, summary, last-attempt request); ndr_events.reason_code (N-code, set at ingest).
+- Evaluation (`python -m app.agent.evaluation`): kit test cases 54/54 (1 needs a phone line, Phase 7), kit
+  conversations 20/20, held-out sets 40/40 and 30/30 — **but the first untuned runs of the held-out sets were
+  31/40 and 22/30; that is the realistic estimate.** Text only, no speech recognition.
+- Call simulator API (`/brands/{id}/agent/...`, sandbox) and dashboard page: chat with the agent, see its notes and
+  tool calls, evaluation card.
+- Benchmark harness: engine smoke test fails fast; a broken-from-the-start engine is a separate test.
+
 ## [0.5.1] — 2026-12-22 — Scope change: Hindi, English, Hinglish
 - Owner decision: Gujarati is out of scope. Language lists, API validation (brands, campaigns, datasets, CSV import),
   benchmark CLI/notebooks/FLEURS prep and dashboard options are now Hindi + English (Hinglish = "hi").

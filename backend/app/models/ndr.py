@@ -98,6 +98,7 @@ class NdrEvent(IdMixin, TimestampMixin, Base):
     resolution_intent: Mapped[str | None] = mapped_column(String(40))  # Intent
     resolution_note: Mapped[str | None] = mapped_column(String(500))
     preferred_date: Mapped[date | None] = mapped_column(Date)
+    reason_code: Mapped[str | None] = mapped_column(String(4))  # agent kit N-code (N00-N16)
 
     order: Mapped[Order] = relationship(lazy="joined")
 
@@ -174,6 +175,16 @@ class CallAttempt(IdMixin, Base):
     confidence: Mapped[float | None] = mapped_column()
     duration_seconds: Mapped[int] = mapped_column(Integer, default=0)
     transcript: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    # Saved by the conversation agent (save_ndr_outcome). outcome = kit outcome, e.g. RESCHEDULED.
+    outcome: Mapped[str | None] = mapped_column(String(40))
+    actual_reason_code: Mapped[str | None] = mapped_column(String(4))
+    fake_attempt: Mapped[bool] = mapped_column(Boolean, default=False)
+    emotion: Mapped[str | None] = mapped_column(String(20))
+    reattempt_date: Mapped[date | None] = mapped_column(Date)
+    time_preference: Mapped[str | None] = mapped_column(String(20))
+    receiver_name: Mapped[str | None] = mapped_column(String(100))
+    summary: Mapped[str | None] = mapped_column(String(300))
+    last_attempt_request: Mapped[bool] = mapped_column(Boolean, default=False)
     started_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
     ended_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 

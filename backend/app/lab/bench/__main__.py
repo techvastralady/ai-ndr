@@ -18,6 +18,7 @@ from pathlib import Path
 from app.lab.bench.conditions import CONDITIONS
 from app.lab.bench.engines import ASR_ENGINES, TTS_ENGINES
 from app.lab.bench.runner import load_manifest, run_asr, run_tts
+from app.lab.storage import fs_path
 
 
 def _options(pairs: list[str]) -> dict[str, str]:
@@ -48,7 +49,8 @@ def main(argv: list[str] | None = None) -> int:
     header, items = load_manifest(a.manifest, a.audio_root)
     if a.language:
         items = [i for i in items if i.language == a.language]
-    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out = a.out.resolve()
+    fs_path(a.out.parent).mkdir(parents=True, exist_ok=True)
     if a.task == "asr":
         if a.engine not in ASR_ENGINES:
             ap.error(f"unknown ASR engine; choose from {', '.join(ASR_ENGINES)}")
@@ -68,7 +70,7 @@ def main(argv: list[str] | None = None) -> int:
         report = run_tts(
             tts, items, judge=judge, limit=a.limit, out_dir=a.out.parent / a.out.stem, voice=a.voice, dataset=header
         )
-    a.out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    fs_path(a.out).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Report written to {a.out}")
     return 0
 

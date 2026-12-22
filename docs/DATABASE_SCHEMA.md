@@ -36,6 +36,11 @@ manifest hash, headline metrics, hardware, full report JSON + SHA-256.
 ## Data migration 0005
 Gujarati out of scope: 'gu' language values in brands / campaigns / customers become 'hi'.
 
+## Implemented (migration 0006)
+call_attempts + outcome, actual_reason_code (N00–N16), fake_attempt, emotion, reattempt_date, time_preference,
+receiver_name, summary, last_attempt_request (written by `apply_call_result`). ndr_events + reason_code (the kit's
+N-code, set at ingest from the courier remark map, falling back to our normalised reason).
+
 ## Planned
 
 Global: `brands`, `users`, `memberships(user_id, brand_id, role)`, `api_keys`, `audit_logs`, `model_registry`, `languages`.

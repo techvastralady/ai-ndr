@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agent.reasons import reason_code_for
 from app.integrations.schemas import NormalizedNdr
 from app.models import Campaign, Customer, NdrEvent, OptOut, Order, Shipment
 from app.models.enums import CampaignStatus
@@ -95,6 +96,7 @@ async def ingest_ndrs(
                 reason=item.reason.value,
                 courier_reason_code=item.courier_reason_code,
                 reason_text=item.reason_text,
+                reason_code=reason_code_for(item.reason, item.reason_text or item.courier_reason_code),
                 attempt_number=item.attempt_number,
                 occurred_at=item.occurred_at,
             )

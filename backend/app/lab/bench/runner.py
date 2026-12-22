@@ -20,6 +20,7 @@ from typing import Any
 from app.lab.bench import conditions as cond
 from app.lab.bench.engines import ASREngine, TTSEngine
 from app.lab.bench.metrics import EditCounts, MemorySampler, char_counts, latency_summary, summarize, word_counts
+from app.lab.storage import fs_path
 
 REPORT_VERSION = 1
 
@@ -132,6 +133,7 @@ def run_asr(
         load_start = time.perf_counter()
         engine.load()
         load_s = time.perf_counter() - load_start
+        _smoke_test(engine, items[0])
         for c in conditions:
             words: dict[str, list[EditCounts]] = defaultdict(list)
             chars: dict[str, list[EditCounts]] = defaultdict(list)
@@ -180,7 +182,28 @@ def run_asr(
                 "audio_seconds": round(sum(durations), 2),
             }
     if details_path:
-        details_path.write_text("\n".join(json.dumps(d, ensure_ascii=False) for d in details) + "\n", encoding="utf-8")
+        try:
+            _write_details(details_path, details)
+        except OSError as exc:  # never lose the summary because the details file failed
+            print(f"warning: details file not written ({exc})")
+    return _report_asr(engine, dataset, started, t0, load_s, sampler, results)
+
+
+def _write_details(details_path: Path, details: list[dict[str, Any]]) -> None:
+    fs_path(details_path.resolve()).write_text(
+        "\n".join(json.dumps(d, ensure_ascii=False) for d in details) + "\n", encoding="utf-8"
+    )
+
+
+def _report_asr(
+    engine: ASREngine,
+    dataset: dict[str, Any] | None,
+    started: datetime,
+    t0: float,
+    load_s: float,
+    sampler: MemorySampler,
+    results: dict[str, Any],
+) -> dict[str, Any]:
     return _report(
         "asr",
         engine.info(),
@@ -192,6 +215,16 @@ def run_asr(
         sampler.peak_mb,
         {"conditions": results},
     )
+
+
+def _smoke_test(engine: ASREngine, item: Item) -> None:
+    """Fail fast with the real error instead of recording hundreds of identical failures."""
+    if engine.is_mock or item.audio is None:
+        return
+    try:
+        engine.transcribe(cond.render(item.audio, "clean"), item.language)
+    except Exception as exc:
+        raise RuntimeError(f"{engine.name} could not transcribe a test file: {type(exc).__name__}: {exc}") from exc
 
 
 def run_tts(
@@ -213,7 +246,7 @@ def run_tts(
     started = datetime.now(UTC)
     t0 = time.perf_counter()
     if out_dir:
-        (out_dir / "audio").mkdir(parents=True, exist_ok=True)
+        fs_path((out_dir / "audio").resolve()).mkdir(parents=True, exist_ok=True)
     by_lang: dict[str, dict[str, list[Any]]] = defaultdict(lambda: defaultdict(list))
     sheet = ["id,language,text,file,naturalness_1_to_5,pronunciation_ok_yes_no,notes"]
     with sampler.measure():
@@ -234,7 +267,7 @@ def run_tts(
                 g["ttfa"].append(ttfa)
             if out_dir:
                 name = f"{it.language}_{uuid.uuid5(uuid.NAMESPACE_URL, it.id).hex[:10]}.wav"
-                (out_dir / "audio" / name).write_bytes(wav)
+                fs_path((out_dir / "audio" / name).resolve()).write_bytes(wav)
                 text_csv = it.text.replace('"', '""')
                 sheet.append(f'{it.id},{it.language},"{text_csv}",audio/{name},,,')
             if judge:
@@ -256,7 +289,7 @@ def run_tts(
             "intelligibility_cer_telephone": summarize(g["cer_telephone"]).rate() if judge else None,
         }
     if out_dir:
-        (out_dir / "listening_test.csv").write_text("\n".join(sheet) + "\n", encoding="utf-8")
+        fs_path((out_dir / "listening_test.csv").resolve()).write_text("\n".join(sheet) + "\n", encoding="utf-8")
     extra = {
         "languages": languages,
         "judge": judge.info() if judge else None,

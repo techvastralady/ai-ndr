@@ -100,7 +100,13 @@ Swapping a telephony provider, courier, OMS, ASR model or TTS model means writin
   confirm or escalate, explicit "agent"/"insaan se baat" → human transfer.
 - Output: `CallOutcome {intent, slots (date, address_change, reason), confidence, confirmed, transcript, escalated}`.
 
-### 2.6 Conversation intelligence (`voice_engine/nlu/`, `ai_lab/conversation/`)
+### 2.6 Conversation intelligence (`backend/app/agent/`)
+Built in Phase 6 on the owner's agent kit (`ai_lab/agent_kit`, loaded from its SQL; never copied into code):
+`kit.py` (loader) → `nlu.py` (what did the customer mean: intent, date, slots, emotion, language) → `engine.py`
+(the call script as a state machine with the kit's rules) → `tools.py`/`platform_tools.py` (the kit's 9 functions:
+checked during the call, applied to the database afterwards by `apply_call_result`). The engine never writes to
+the database itself, so the same engine runs in tests, the sandbox simulator and (Phase 7) real calls.
+Original plan, kept for the later LLM layer:
 - Layer 1: fast rule/regex + lexicon matcher for common Hindi/Hinglish phrases ("kal bhej dena", "parso aana") and a
   date parser for relative dates (aaj/kal/parso/somvaar…).
 - Layer 2: small open-weight LLM (≤4B, quantized) prompted to return JSON matching a Pydantic schema; later LoRA

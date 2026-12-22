@@ -186,8 +186,14 @@ class FasterWhisper(ASREngine):
         )
 
     def transcribe(self, wav: bytes, language: str | None) -> str:
+        import numpy as np
+
+        # Pass decoded samples directly: avoids faster-whisper's PyAV decoder (version mismatches break it).
+        samples, rate = _wav_to_float(wav)
+        if rate != 16000:
+            raise ValueError(f"expected 16 kHz audio from the benchmark conditions, got {rate}")
         segments, _ = self.model.transcribe(
-            io.BytesIO(wav),
+            np.asarray(samples, dtype=np.float32),
             language=language if language in LANG_NAMES else None,
             beam_size=int(self.options.get("beam_size", 1)),
             vad_filter=False,

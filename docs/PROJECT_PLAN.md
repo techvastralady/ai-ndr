@@ -74,13 +74,17 @@ set is now `nlu_ndr_v2.jsonl` (149 items, no Gujarati).
 ⛔ Next: (a) owner approves downloads (#4), (b) CPU run of Whisper small on this PC, (c) owner runs the GPU
 notebooks (needs Google/Kaggle + Hugging Face sign-in and accepting AI4Bharat terms), (d) import, pick defaults.
 
-## Phase 6 — Conversation engine & intent classification (₹0)
+## Phase 6 — Conversation engine & intent classification (₹0) — ✅ rules engine done · LLM layer later
+Status (2026-12-22): kit-driven NLU + dialog engine + tools + outcomes in DB + evaluation + sandbox simulator.
+Text-only quality on unseen wording ≈ 3 in 4 calls (blind first runs 31/40, 22/30). The small-LLM layer (item 2)
+is deferred: it needs a model download (approval) and is only worth it once real transcripts show where rules fail.
 1. Rule/lexicon NLU + date parser; Hindi/English/Hinglish test sets (≥300 labelled utterances to start), built on
    the owner's agent kit (`ai_lab/agent_kit`: reasons N00–N16, 15 outcomes, rules R06–R24, 55 test cases).
 2. Small LLM JSON-mode NLU (quantized, CPU via llama.cpp first); ensemble + confidence.
 3. Dialog state machine for the NDR script; confirmation flow; action audit log.
 4. Optional: LoRA fine-tune notebook for the small LLM on synthetic data.
-**Done when:** intent accuracy measured per language on held-out set and recorded.
+**Done when:** intent accuracy measured per language on held-out set and recorded. (Outcome accuracy recorded in
+AI_MODEL_EVALUATION.md; per-language split: Hinglish/Hindi 35+26 cases, English 5+4 — English needs more cases.)
 
 ## Phase 7 — Voice pipeline + mock telephony (₹0)
 1. Pipecat pipeline with our ASR/TTS/NLU services; VAD, barge-in, silence and duration guards.

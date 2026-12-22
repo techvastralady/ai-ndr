@@ -141,7 +141,23 @@ def test_asr_run_groups_and_details(tmp_path: Path) -> None:
 
 
 class ExplodingASR(ASREngine):
+    """Passes the start-up smoke test, then crashes on every clip."""
+
     name = "exploding"
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.calls = 0
+
+    def transcribe(self, wav: bytes, language: str | None) -> str:
+        self.calls += 1
+        if self.calls == 1:
+            return "ok"
+        raise RuntimeError("model crashed")
+
+
+class BrokenASR(ASREngine):
+    name = "broken"
 
     def transcribe(self, wav: bytes, language: str | None) -> str:
         raise RuntimeError("model crashed")
@@ -153,6 +169,13 @@ def test_failing_items_are_counted_not_fatal(tmp_path: Path) -> None:
     rep = run_asr(ExplodingASR(), items, ["clean"])
     assert rep["conditions"]["clean"]["failures"] == 3
     assert rep["conditions"]["clean"]["groups"]["overall"]["wer"]["rate"] == 1.0  # everything deleted
+
+
+@needs_ffmpeg
+def test_engine_broken_from_the_start_fails_fast(tmp_path: Path) -> None:
+    _, items = load_manifest(make_manifest(tmp_path))
+    with pytest.raises(RuntimeError, match="could not transcribe a test file"):
+        run_asr(BrokenASR(), items, ["clean"])
 
 
 @needs_ffmpeg

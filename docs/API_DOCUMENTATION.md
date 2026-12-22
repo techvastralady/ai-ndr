@@ -52,6 +52,10 @@ JWT bearer tokens for dashboard users; `X-API-Key` for brand machine integration
 
 | GET/POST | /brands/{id}/benchmarks[?task=], GET /benchmarks/{run} | ai_lab:manage | Import / list benchmark reports |
 | POST | /brands/{id}/benchmarks/{run}/register | ai_lab:manage | Register the evaluated base model (not for mock runs) |
+| POST | /brands/{id}/agent/sessions | ai_lab:manage | Start a sandbox simulator call (`scenario` or `ndr_event_id`) |
+| POST | /brands/{id}/agent/sessions/{sid}/turns | ai_lab:manage | Customer says `text` ("" = silence) → agent reply, notes, tool calls |
+| GET | /brands/{id}/agent/sessions/{sid} | ai_lab:manage | Current state of a simulator call (30 min lifetime) |
+| GET | /brands/{id}/agent/evaluation[?refresh=true] | ai_lab:manage | Agent scores + blind first-run numbers |
 
 Outbound webhook body: `{"event": "...", "created_at": "...", "data": {...}}`; events `ndr.created`,
 `ndr.action_updated`, `call.completed`, `ndr.status_changed`. Verify: HMAC-SHA256(secret, f"{t}.{raw_body}").

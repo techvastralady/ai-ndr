@@ -1,0 +1,106 @@
+{
+ "engine": "rules (kit-driven), no LLM",
+ "today": "2026-12-22",
+ "test_cases": {
+  "total": 54,
+  "passed": 54,
+  "rate": 1.0,
+  "by_expected_outcome": {
+   "CALLBACK": "4/4",
+   "CANCEL_RTO": "4/4",
+   "DO_NOT_CALL": "1/1",
+   "HUMAN_TRANSFER": "11/11",
+   "NO_RESPONSE": "1/1",
+   "PREPAID_LINK_SENT": "2/2",
+   "REATTEMPT_ADDRESS_UPDATED": "5/5",
+   "REATTEMPT_CONFIRMED": "20/20",
+   "REATTEMPT_PHONE_UPDATED": "2/2",
+   "RESCHEDULED": "3/3",
+   "WRONG_NUMBER": "1/1"
+  },
+  "tool_errors": 0,
+  "confusions": []
+ },
+ "conversations": {
+  "total": 20,
+  "passed": 20,
+  "rate": 1.0,
+  "by_expected_outcome": {
+   "CALLBACK": "2/2",
+   "CANCEL_RTO": "2/2",
+   "DO_NOT_CALL": "1/1",
+   "HUMAN_TRANSFER": "4/4",
+   "REATTEMPT_ADDRESS_UPDATED": "3/3",
+   "REATTEMPT_CONFIRMED": "6/6",
+   "REATTEMPT_PHONE_UPDATED": "1/1",
+   "RESCHEDULED": "1/1"
+  },
+  "tool_errors": 0,
+  "confusions": []
+ },
+ "holdout": {
+  "total": 40,
+  "passed": 40,
+  "rate": 1.0,
+  "by_expected_outcome": {
+   "ALREADY_DELIVERED": "1/1",
+   "CALLBACK": "3/3",
+   "CANCEL_RTO": "3/3",
+   "DO_NOT_CALL": "1/1",
+   "HUMAN_TRANSFER": "5/5",
+   "NO_RESPONSE": "1/1",
+   "ORDER_DENIED": "1/1",
+   "PREPAID_LINK_SENT": "1/1",
+   "REATTEMPT_ADDRESS_UPDATED": "2/2",
+   "REATTEMPT_CONFIRMED": "14/14",
+   "REATTEMPT_PHONE_UPDATED": "1/1",
+   "RESCHEDULED": "6/6",
+   "WRONG_NUMBER": "1/1"
+  },
+  "tool_errors": 0,
+  "confusions": []
+ },
+ "holdout_v2": {
+  "total": 30,
+  "passed": 30,
+  "rate": 1.0,
+  "by_expected_outcome": {
+   "ALREADY_DELIVERED": "1/1",
+   "CALLBACK": "4/4",
+   "CANCEL_RTO": "2/2",
+   "DO_NOT_CALL": "1/1",
+   "HUMAN_TRANSFER": "4/4",
+   "NO_RESPONSE": "1/1",
+   "ORDER_DENIED": "1/1",
+   "PREPAID_LINK_SENT": "1/1",
+   "REATTEMPT_ADDRESS_UPDATED": "1/1",
+   "REATTEMPT_CONFIRMED": "9/9",
+   "REATTEMPT_PHONE_UPDATED": "1/1",
+   "RESCHEDULED": "3/3",
+   "WRONG_NUMBER": "1/1"
+  },
+  "tool_errors": 0,
+  "confusions": []
+ },
+ "failed": [],
+ "skipped": [
+  {
+   "id": 44,
+   "name": "Call dropped",
+   "why": "needs a real phone reconnect (Phase 7)"
+  }
+ ],
+ "note": "Text-only evaluation on the kit's own examples with a scripted cooperative follow-up customer. Does not include speech recognition errors.",
+ "blind_first_runs": {
+  "holdout": {
+   "passed": 31,
+   "total": 40,
+   "date": "2026-12-22"
+  },
+  "holdout_v2": {
+   "passed": 22,
+   "total": 30,
+   "date": "2026-12-22"
+  }
+ }
+}

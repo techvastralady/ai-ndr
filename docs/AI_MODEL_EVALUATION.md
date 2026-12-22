@@ -99,6 +99,24 @@ synthetic NDR sentences for TTS; brand datasets (consented recordings) via their
 open code-switched Hindi-English (Hinglish) phone-call test set; that gap can only be closed with consented
 recordings.
 
+## Conversation agent (Phase 6, 2026-12-22)
+Engine: rules driven by the owner's agent kit, no LLM, no download. Command: `python -m app.agent.evaluation --out
+ai_lab/benchmarks/results/agent_eval.json`. Metric: the call's final outcome (one of the kit's 15) equals the
+expected one; every tool call must also pass argument validation (0 invalid so far).
+
+| Set | What it is | First run (untuned) | Now |
+|---|---|---|---|
+| Kit test cases | owner's 55 (1 skipped: needs a phone reconnect) | 42/55 | 54/54 |
+| Kit conversations | owner's 20 example calls, customer lines replayed | 10/20 | 20/20 |
+| Held-out set 1 | 40 new scenarios written before running | **31/40 (78%)** | 40/40 |
+| Held-out set 2 | 30 more, written after set 1 was fixed | **22/30 (73%)** | 30/30 |
+
+Read honestly: everything in the "Now" column was used to fix the engine, so those numbers will not hold on new
+wording. The bold blind first runs are the best estimate we have (~75% of calls end with the right outcome, text
+only). Real calls add speech-recognition errors on top (see the ASR results). Next: collect real (approved,
+consented) transcripts, add a third blind set, and consider the small-LLM fallback only for the turns rules miss.
+Per language: most cases are Hinglish/Hindi; English has only 9 held-out cases, too few for a separate number.
+
 ## Results
 No real model has been benchmarked yet. Downloads of model weights and FLEURS audio are waiting for owner
 approval (APPROVAL_REQUIRED.md #4). Results will be added here with hardware, dataset hash and date.

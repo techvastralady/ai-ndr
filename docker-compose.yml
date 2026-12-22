@@ -33,6 +33,9 @@ services:
       TELEPHONY_PROVIDER: mock
       TELEPHONY_LIVE_CALLS_ENABLED: "false"
       LOG_JSON: "true"
+      AGENT_KIT_DIR: /app/agent_kit
+    volumes:
+      - ./ai_lab/agent_kit:/app/agent_kit:ro  # the owner's conversation kit (source of truth), read-only
     ports: ["8000:8000"]
     depends_on:
       postgres: { condition: service_healthy }

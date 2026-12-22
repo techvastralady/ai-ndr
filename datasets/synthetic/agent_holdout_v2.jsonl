@@ -1,0 +1,30 @@
+{"id": "V01", "reason": "N01", "expected": "REATTEMPT_CONFIRMED", "turns": ["haanji bataiye", "bhej dijiye kal, main ghar pe rahunga", "bilkul sahi"]}
+{"id": "V02", "reason": "N01", "expected": "RESCHEDULED", "turns": ["haan", "kal parso nahi ho payega, shanivaar ko bhejna", "haan theek hai"]}
+{"id": "V03", "reason": "N01", "expected": "REATTEMPT_CONFIRMED", "turns": ["जी बोलिए", "हाँ कल ले लूँगा", "ठीक है"]}
+{"id": "V04", "reason": "N01", "expected": "WRONG_NUMBER", "turns": ["aapne galat jagah phone kiya hai"]}
+{"id": "V05", "reason": "N01", "expected": "DO_NOT_CALL", "turns": ["haan", "please stop calling me, remove my number"]}
+{"id": "V06", "reason": "N02", "expected": "REATTEMPT_PHONE_UPDATED", "turns": ["haan", "rider mere doosre number pe call kare, 5555598765", "haan", "kal"]}
+{"id": "V07", "reason": "N03", "expected": "REATTEMPT_ADDRESS_UPDATED", "turns": ["haan", "makaan number 45 likh lo", "Nehru colony", "school ke peeche", "haan"]}
+{"id": "V08", "reason": "N05", "expected": "CANCEL_RTO", "turns": ["haan", "galti se order ho gaya tha, nahi chahiye", "haan cancel kar dijiye"]}
+{"id": "V09", "reason": "N06", "expected": "REATTEMPT_CONFIRMED", "turns": ["haan", "haan kal tak paise ready rahenge", "haan"]}
+{"id": "V10", "reason": "N06", "expected": "PREPAID_LINK_SENT", "turns": ["haan", "UPI se pehle pay kar doon? link bhej do", "haan"]}
+{"id": "V11", "reason": "N07", "expected": "RESCHEDULED", "turns": ["haan", "teen din baad bhejna", "haan"]}
+{"id": "V12", "reason": "N01", "expected": "HUMAN_TRANSFER", "turns": ["haan", "supervisor se baat karao"]}
+{"id": "V13", "reason": "N01", "expected": "HUMAN_TRANSFER", "turns": ["haan", "main police complaint karunga tumhare against"]}
+{"id": "V14", "reason": "N01", "expected": "CALLBACK", "turns": ["haan", "abhi busy hoon, kal subah call karna"]}
+{"id": "V15", "reason": "N01", "expected": "REATTEMPT_CONFIRMED", "turns": ["haan", "koi delivery boy aaya hi nahi mere ghar", "kal bhej do", "haan"]}
+{"id": "V16", "reason": "N01", "expected": "ALREADY_DELIVERED", "turns": ["haan", "maine toh parcel le liya hai already", "parso"]}
+{"id": "V17", "reason": "N09", "expected": "ORDER_DENIED", "turns": ["haan", "ye order mera nahi hai, maine nahi kiya", "haan"]}
+{"id": "V18", "reason": "N01", "expected": "REATTEMPT_CONFIRMED", "turns": ["yes this is Rahul", "sure, deliver tomorrow", "yes"]}
+{"id": "V19", "reason": "N05", "expected": "CANCEL_RTO", "turns": ["yes", "cancel the order please", "yes"]}
+{"id": "V20", "reason": "N01", "expected": "CALLBACK", "turns": ["yes", "I'm in a meeting, call me in the evening", "around 6"]}
+{"id": "V21", "reason": "N01", "expected": "REATTEMPT_CONFIRMED", "turns": ["haan", "kal bhejo, subah ke time", "haan"]}
+{"id": "V22", "reason": "N01", "expected": "REATTEMPT_CONFIRMED", "turns": ["haan", "mummy ghar pe hongi, woh le lengi kal", "haan"]}
+{"id": "V23", "reason": "N01", "expected": "HUMAN_TRANSFER", "turns": ["haan", "tum log chor ho, bakwaas service", "bas karo, kisi senior ko do"]}
+{"id": "V24", "reason": "N01", "expected": "NO_RESPONSE", "turns": ["", ""]}
+{"id": "V25", "reason": "N04", "expected": "HUMAN_TRANSFER", "turns": ["haan", "main Delhi shift ho gaya hoon"]}
+{"id": "V26", "reason": "N01", "expected": "CALLBACK", "turns": ["haan", "hospital mein hoon, emergency hai"]}
+{"id": "V27", "reason": "N01", "expected": "REATTEMPT_CONFIRMED", "turns": ["haan", "card number le lo mera, 4111 1111", "nahi, kal bhej do bas", "haan"]}
+{"id": "V28", "reason": "N05", "expected": "REATTEMPT_CONFIRMED", "turns": ["haan", "nahi chahiye tha par theek hai, bhej do", "haan"]}
+{"id": "V29", "reason": "N01", "expected": "RESCHEDULED", "turns": ["haan", "ravivar ko bhejna", "haan"]}
+{"id": "V30", "reason": "N01", "expected": "CALLBACK", "turns": ["main unki wife bol rahi hoon, woh abhi so rahe hain", "dopahar mein"]}
