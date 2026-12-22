@@ -12,13 +12,14 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agent.kit import get_kit
 from app.agent.platform_tools import apply_call_result
 from app.agent.reasons import reason_code_for
 from app.core.config import Settings
 from app.core.phone import mask_phone
 from app.models import Brand, CallAttempt, CallTask, Campaign, Customer, NdrEvent, OptOut
 from app.models.enums import ActionType, CallStatus, CampaignStatus, Intent, NdrStatus, TaskStatus
-from app.services import actions, audit, webhooks_out
+from app.services import actions, audit, brand_settings, webhooks_out
 from app.telephony.base import CallRequest, CallResult, LiveCallsBlocked, TelephonyProvider
 from app.telephony.registry import assert_call_allowed
 from app.tenancy.repository import TenantRepository
@@ -190,11 +191,17 @@ async def _process_task(
         report.skipped += 1
         return
 
+    bs = await brand_settings.get_or_create(session, brand.id)
+    agent_settings = brand_settings.effective_agent_settings(brand, bs, get_kit().settings)
+    enabled = brand_settings.enabled_languages(brand, bs)
+    language = customer.preferred_language or campaign.language
+    if language not in enabled:
+        language = brand.default_language if brand.default_language in enabled else enabled[0]
     request = CallRequest(
         brand_id=brand.id,
         ndr_event_id=ndr.id,
         to_phone=customer.phone,
-        language=customer.preferred_language or campaign.language,
+        language=language,
         attempt_number=task.attempt_count + 1,
         context={
             "brand_name": brand.name,
@@ -210,6 +217,9 @@ async def _process_task(
             "ndr_attempt": ndr.attempt_number,
             "today": now.astimezone(tz).date().isoformat(),
             "local_time": now.astimezone(tz).replace(tzinfo=None).isoformat(),
+            "agent_settings": agent_settings,
+            "hold_days": brand_settings.hold_days(agent_settings),
+            "max_attempts": brand_settings.max_attempts(agent_settings),
         },
     )
     try:

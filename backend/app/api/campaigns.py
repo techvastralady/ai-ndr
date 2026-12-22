@@ -20,7 +20,7 @@ from app.schemas.ndr import (
     TaskOut,
     TickOut,
 )
-from app.services import audit, scheduler
+from app.services import audit, brand_settings, scheduler
 from app.telephony.registry import get_provider
 from app.tenancy.repository import TenantRepository
 
@@ -68,10 +68,15 @@ async def list_campaigns(ctx: View, session: SessionDep) -> list[CampaignWithSta
 
 @router.post("", response_model=CampaignOut, status_code=status.HTTP_201_CREATED)
 async def create_campaign(body: CampaignCreate, request: Request, ctx: Manage, session: SessionDep) -> Campaign:
-    _check_window(body.window_start, body.window_end)
-    c = TenantRepository(session, Campaign, ctx.brand_id).add(
-        Campaign(**body.model_dump(mode="json"), created_by=ctx.user.id)
-    )
+    bs = await brand_settings.get_or_create(session, ctx.brand_id)
+    data = body.model_dump(mode="json")
+    window = (bs.agent or {}).get("calling_window")
+    if window and not ({"window_start", "window_end"} & body.model_fields_set):
+        data["window_start"], data["window_end"] = window.split("-")  # the brand's default calling window
+    if data.get("language") and data["language"] not in brand_settings.enabled_languages(ctx.brand, bs):
+        raise AppError("That language is not enabled for this brand (Languages page)")
+    _check_window(data["window_start"], data["window_end"])
+    c = TenantRepository(session, Campaign, ctx.brand_id).add(Campaign(**data, created_by=ctx.user.id))
     await session.flush()
     audit.record(
         session,

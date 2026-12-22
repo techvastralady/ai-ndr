@@ -1,5 +1,7 @@
-import { ComingSoon } from "@/components/ComingSoon";
+"use client";
+
+import { UsagePage } from "@/components/settings/Analytics";
 
 export default function Page() {
-  return <ComingSoon href="/usage" />;
+  return <UsagePage />;
 }

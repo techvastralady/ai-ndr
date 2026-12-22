@@ -41,6 +41,10 @@ call_attempts + outcome, actual_reason_code (N00–N16), fake_attempt, emotion, 
 receiver_name, summary, last_attempt_request (written by `apply_call_result`). ndr_events + reason_code (the kit's
 N-code, set at ingest from the courier remark map, falling back to our normalised reason).
 
+## Implemented (migration 0007)
+brand_settings (RLS, one row per brand): agent (overrides of the kit settings), voice, languages {enabled}, rates
+(brand-entered ₹ prices for estimates), version (optimistic locking), updated_by.
+
 ## Planned
 
 Global: `brands`, `users`, `memberships(user_id, brand_id, role)`, `api_keys`, `audit_logs`, `model_registry`, `languages`.

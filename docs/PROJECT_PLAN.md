@@ -98,7 +98,12 @@ tested with real speech: no Hindi voice on this PC and Whisper small is poor at 
 3. Text-mode "call simulator" in the dashboard to talk to the bot by typing or browser microphone.
 **Done when:** a simulated call produces a correct CallOutcome and audit trail end-to-end.
 
-## Phase 8 — Multi-brand management & analytics (₹0)
+## Phase 8 — Multi-brand management & analytics (₹0) — ✅ done
+Status (2026-12-22): per-brand call script values (the owner's kit settings, validated, versioned, audited), voice
+choice (only mock / Windows dev voices are installed; open Hindi TTS needs approval), enabled languages, default
+calling window for new campaigns, courier hold days and attempts used by the agent. Usage analytics (attempts,
+answer rate, billed minutes per day) and cost analytics (actual ₹0 while everything is simulated; estimates only
+from rates the brand enters). Team management, audit log UI and system health were built in Phase 2.
 Brand scripts/voices/languages/schedules, team management, usage + cost analytics, audit log UI, system health.
 
 ## Phase 9 — End-to-end & performance tests (₹0 locally; GPU numbers need notebook or approved pilot)

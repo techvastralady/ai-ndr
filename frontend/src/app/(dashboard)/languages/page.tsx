@@ -1,5 +1,7 @@
-import { ComingSoon } from "@/components/ComingSoon";
+"use client";
+
+import { LanguagesPage } from "@/components/settings/BrandSettings";
 
 export default function Page() {
-  return <ComingSoon href="/languages" />;
+  return <LanguagesPage />;
 }

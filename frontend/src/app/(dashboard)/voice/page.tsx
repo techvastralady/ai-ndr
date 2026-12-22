@@ -1,5 +1,7 @@
-import { ComingSoon } from "@/components/ComingSoon";
+"use client";
+
+import { VoicePage } from "@/components/settings/BrandSettings";
 
 export default function Page() {
-  return <ComingSoon href="/voice" />;
+  return <VoicePage />;
 }

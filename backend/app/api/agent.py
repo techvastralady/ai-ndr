@@ -28,6 +28,7 @@ from app.api.deps import BrandContext, SessionDep, brand_access
 from app.core.errors import AppError, NotFound
 from app.core.rbac import Permission
 from app.models import Brand, NdrEvent
+from app.services import brand_settings
 from app.tenancy.repository import TenantRepository
 
 router = APIRouter(prefix="/brands/{brand_id}/agent", tags=["conversation agent"])
@@ -154,20 +155,26 @@ async def start_session(body: StartIn, ctx: Lab, session: SessionDep) -> dict[st
             product_name=str((o.items or [{}])[0].get("name", ""))[:60] if o.items else "",
         )
         awb = o.order_number
+    bs = await brand_settings.get_or_create(session, brand.id)
+    await session.commit()
+    eff = brand_settings.effective_agent_settings(brand, bs, get_kit().settings)
+    if ctx_kw["language"] == "English" and "en" not in brand_settings.enabled_languages(brand, bs):
+        ctx_kw["language"] = "Hinglish"  # English is not enabled for this brand
+    ctx_kw["max_attempts"] = brand_settings.max_attempts(eff)
     today = now.date()
     cc = CallContext(
         awb=awb,
         city="",
         today=today,
         earliest_date=today + timedelta(days=1),
-        latest_date=today + timedelta(days=4),
+        latest_date=today + timedelta(days=1 + brand_settings.hold_days(eff)),
         **ctx_kw,
     )
     eng = DialogEngine(
         get_kit(),
         cc,
         ValidatingToolExecutor(today),
-        settings={"brand_name": brand.name},
+        settings=eff,
         now=now,
         identity_confirmed=sc.identity_confirmed,
     )

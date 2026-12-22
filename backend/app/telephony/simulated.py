@@ -86,10 +86,11 @@ def context_from_request(req: CallRequest) -> CallContext:
         pincode=str(c.get("pincode") or ""),
         city=str(c.get("city") or ""),
         attempt_count=int(c.get("ndr_attempt") or 1),
+        max_attempts=int(c.get("max_attempts") or 3),
         language="English" if req.language == "en" else "Hinglish",
         today=today,
         earliest_date=today + timedelta(days=1),
-        latest_date=today + timedelta(days=4),
+        latest_date=today + timedelta(days=1 + int(c.get("hold_days") or 3)),
     )
 
 
@@ -129,7 +130,10 @@ class SimulatedVoiceProvider:
             get_kit(),
             ctx,
             ValidatingToolExecutor(ctx.today),
-            settings={"brand_name": str(request.context.get("brand_name") or "")},
+            settings={
+                **dict(request.context.get("agent_settings") or {}),
+                "brand_name": str(request.context.get("brand_name") or ""),
+            },
             now=local_now,
         )
         log = SpeechLog()

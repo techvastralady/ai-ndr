@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import (
     agent,
+    agent_settings,
     api_keys,
     audit_logs,
     auth,
@@ -77,6 +78,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         benchmarks.router,
         agent.router,
         calls.router,
+        agent_settings.router,
     ):
         app.include_router(r)
     return app

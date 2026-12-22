@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.8.0] — 2026-12-22 — Phase 8: brand settings, usage and cost analytics
+- Migration 0007: `brand_settings` (RLS): per-brand values for the owner's kit settings (agent name, support and
+  transfer numbers, human hours, calling window, attempts, hold days, Sunday delivery, open box, UPI, prepaid offer,
+  return/refund/cancel policies, call recording), voice choice, enabled languages, cost rates. Validated per field
+  (Indian/toll-free numbers, 09:00-21:00 calling window, no "ADD ..." placeholders), versioned against lost updates,
+  audited.
+- The agent uses them everywhere it runs (simulator, scheduler, simulated calls): the brand's agent name and values
+  are spoken, hold days limit the dates offered, last-attempt rule uses the brand's attempts, calls only in enabled
+  languages; new campaigns take the brand's calling window. Missing values are listed; the agent still never reads a
+  placeholder.
+- Usage analytics (per day in the brand timezone, never counting future-dated calls) and cost analytics (actual ₹0
+  while all calls are mock/simulated; estimates only from rates the brand enters, with their source note).
+- Dashboard: Call Script, Voice Configuration (installed vs not-yet-approved engines), Languages, Usage Analytics,
+  Cost Analytics.
+
 ## [0.7.0] — 2026-12-22 — Phase 7: voice pipeline and simulated calls
 - `app/voice`: 16 kHz frame pipeline with G.711 μ-law phone-line simulation, energy VAD, ASR/TTS interfaces
   (OracleASR/MockTTS test doubles, guarded WhisperASR, Windows SAPI voices), `VoiceCall` with barge-in, silence and

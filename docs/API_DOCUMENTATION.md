@@ -59,6 +59,10 @@ JWT bearer tokens for dashboard users; `X-API-Key` for brand machine integration
 | GET | /brands/{id}/calls/summary | calls:view | Outcome counts, customer vs courier reason codes, fake attempts |
 | GET | /brands/{id}/agent/sessions/{sid} | ai_lab:manage | Current state of a simulator call (30 min lifetime) |
 | GET | /brands/{id}/agent/evaluation[?refresh=true] | ai_lab:manage | Agent scores + blind first-run numbers |
+| GET | /brands/{id}/agent-settings | brand:view | Script values (kit default, brand value, missing), voice, languages, rates |
+| PUT | /brands/{id}/agent-settings | settings:manage | Update any of `agent` (null = kit default), `voice`, `languages`, `rates`; send `version` to avoid overwriting |
+| GET | /brands/{id}/usage?days= | reports:view | Attempts, answered, billed minutes per day (brand timezone, today included, never future) |
+| GET | /brands/{id}/costs?days= | reports:view | Actual spend (₹0 when all calls are simulated) and an estimate from the brand's own rates |
 
 Outbound webhook body: `{"event": "...", "created_at": "...", "data": {...}}`; events `ndr.created`,
 `ndr.action_updated`, `call.completed`, `ndr.status_changed`. Verify: HMAC-SHA256(secret, f"{t}.{raw_body}").

@@ -29,8 +29,9 @@ export const NAV: NavGroup[] = [
     title: "Configuration",
     items: [
       { href: "/brands", label: "Brand Management", permission: "brand:view" },
-      { href: "/voice", label: "Voice Configuration", permission: "settings:manage", phase: 8 },
-      { href: "/languages", label: "Languages", permission: "settings:manage", phase: 8 },
+      { href: "/script", label: "Call Script", permission: "brand:view" },
+      { href: "/voice", label: "Voice Configuration", permission: "brand:view" },
+      { href: "/languages", label: "Languages", permission: "brand:view" },
       { href: "/telephony", label: "Telephony Settings", permission: "settings:manage", phase: 10 },
       { href: "/webhooks", label: "Webhook Settings", permission: "orders:view" },
       { href: "/team", label: "Team Management", permission: "team:view" },
@@ -39,8 +40,8 @@ export const NAV: NavGroup[] = [
   {
     title: "Insights & Admin",
     items: [
-      { href: "/usage", label: "Usage Analytics", permission: "reports:view", phase: 8 },
-      { href: "/costs", label: "Cost Analytics", permission: "reports:view", phase: 8 },
+      { href: "/usage", label: "Usage Analytics", permission: "reports:view" },
+      { href: "/costs", label: "Cost Analytics", permission: "reports:view" },
       { href: "/audit-logs", label: "Audit Logs", permission: "audit:view" },
       { href: "/system-health", label: "System Health", superAdmin: true },
       { href: "/settings", label: "Settings" },

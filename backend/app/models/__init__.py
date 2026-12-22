@@ -27,10 +27,12 @@ from app.models.ndr import (
     WebhookDelivery,
     WebhookEndpoint,
 )
+from app.models.settings import BrandSettings
 from app.models.user import Membership, RefreshToken, User
 
 __all__ = [
     "BenchmarkRun",
+    "BrandSettings",
     "CatalogModel",
     "ConsentRecord",
     "Dataset",
@@ -81,4 +83,5 @@ RLS_TABLES = (
     "dataset_versions",
     "model_versions",
     "benchmark_runs",
+    "brand_settings",
 )
