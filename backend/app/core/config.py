@@ -33,6 +33,15 @@ class Settings(BaseSettings):
     # Integrations: "mock" forces every adapter into mock mode (no outbound calls to real systems).
     integrations_mode: str = "mock"
 
+    # AI Training Lab
+    storage_dir: Path = BACKEND_DIR / "storage" / "blobs"
+    max_upload_mb: int = 25
+    brand_storage_quota_mb: int = 2048
+    lab_min_seconds: float = 0.3
+    lab_max_seconds: float = 60.0
+    # Training on real customer call audio needs explicit owner approval (APPROVAL_REQUIRED.md). Default off.
+    allow_customer_audio_training: bool = False
+
     telephony_provider: str = "mock"
     telephony_live_calls_enabled: bool = False
 

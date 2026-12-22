@@ -3,6 +3,7 @@
 from app.models.api_key import ApiKey
 from app.models.audit import AuditLog
 from app.models.brand import Brand
+from app.models.lab import CatalogModel, ConsentRecord, Dataset, DatasetItem, DatasetVersion, ModelVersion
 from app.models.ndr import (
     CallAttempt,
     CallTask,
@@ -21,6 +22,12 @@ from app.models.ndr import (
 from app.models.user import Membership, RefreshToken, User
 
 __all__ = [
+    "CatalogModel",
+    "ConsentRecord",
+    "Dataset",
+    "DatasetItem",
+    "DatasetVersion",
+    "ModelVersion",
     "ApiKey",
     "AuditLog",
     "Brand",
@@ -59,4 +66,9 @@ RLS_TABLES = (
     "webhook_endpoints",
     "webhook_deliveries",
     "import_jobs",
+    "datasets",
+    "dataset_items",
+    "consent_records",
+    "dataset_versions",
+    "model_versions",
 )

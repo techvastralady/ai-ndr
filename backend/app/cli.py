@@ -106,6 +106,18 @@ async def seed_demo() -> None:
         print(f"Shared demo password (shown once): {password}")
 
 
+async def seed_models() -> None:
+    from app.services.lab import seed_catalog
+
+    settings = get_settings()
+    engine = create_engine(settings)
+    async with create_session_factory(engine)() as s:
+        added = await seed_catalog(s)
+        await s.commit()
+    await engine.dispose()
+    print(f"Model catalogue up to date ({added} new entries)")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="python -m app.cli")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -117,6 +129,7 @@ def main() -> None:
     args = p.parse_args()
     if args.cmd == "migrate":
         migrate()
+        asyncio.run(seed_models())
     elif args.cmd == "create-superadmin":
         asyncio.run(create_superadmin(args.email, args.name))
     else:

@@ -1,5 +1,6 @@
 import os
 import uuid
+from pathlib import Path
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
@@ -28,12 +29,13 @@ IS_POSTGRES = _test_db_url().startswith("postgresql")
 
 
 @pytest.fixture
-def settings() -> Settings:
+def settings(tmp_path: Path) -> Settings:
     # CI sets TEST_DATABASE_URL / TEST_REDIS_URL to real Postgres/Redis; locally we use in-memory SQLite.
     return Settings(
         _env_file=None,
         database_url=_test_db_url(),
         redis_url=os.environ.get("TEST_REDIS_URL") or None,
+        storage_dir=tmp_path / "blobs",
     )
 
 

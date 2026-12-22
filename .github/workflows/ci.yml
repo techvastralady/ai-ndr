@@ -41,6 +41,8 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: backend/pyproject.toml
+      - name: Install ffmpeg (audio validation)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
@@ -51,6 +53,10 @@ jobs:
         env:
           DATABASE_URL: postgresql+asyncpg://ndr:ndr_ci_only@localhost:5432/ndr
         run: alembic upgrade head
+      - name: Migrations match models (Postgres)
+        env:
+          DATABASE_URL: postgresql+asyncpg://ndr:ndr_ci_only@localhost:5432/ndr
+        run: alembic check
       - name: Create non-superuser app role (superusers bypass row-level security)
         env:
           PGPASSWORD: ndr_ci_only
