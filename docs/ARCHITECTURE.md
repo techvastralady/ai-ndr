@@ -48,8 +48,9 @@ Swapping a telephony provider, courier, OMS, ASR model or TTS model means writin
 ### 2.1 Backend (`backend/`)
 - Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0 (async), Alembic migrations.
 - DB: PostgreSQL in CI/Docker/prod; SQLite for zero-install local dev and fast unit tests.
-- Queue: **arq** (Redis-based, async, simple) in CI/prod; an in-process queue implementation behind the same
-  interface for local dev without Redis. (Celery rejected: heavier, weaker asyncio story.)
+- Queue (decided Phase 3): the **database is the queue** (`call_tasks` with `FOR UPDATE SKIP LOCKED` on PostgreSQL),
+  driven by `python -m app.worker`. At ~1,000 attempts/day this is reliable, restart-safe and needs no extra service.
+  Redis stays optional (rate limits now; real-time pub/sub later). arq/Celery were not needed.
 - Auth: email + password (argon2 hashing), JWT access + refresh tokens, API keys per brand for machine integrations.
 - RBAC roles: `super_admin`, `brand_admin`, `ops_manager`, `calling_agent`, `analyst`.
 - WebSocket: live call status and campaign progress to the dashboard.

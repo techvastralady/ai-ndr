@@ -33,12 +33,17 @@ it is first needed.
 **Done when:** isolation tests pass ✅ (local + CI Postgres); log in to the dashboard locally ✅ (checked in browser as
 brand admin and analyst).
 
-## Phase 3 — NDR orders, queue, mock integrations (₹0)
+## Phase 3 — NDR orders, queue, mock integrations (₹0) — ✅ done 2026-12-22
 1. Common order schema: Order, Customer, Shipment, NdrEvent, DeliveryAction, ActionResult.
 2. Adapters: mock, CSV import, generic REST + signed webhooks; Shopify + Unicommerce adapters against mocks.
 3. NDR queue, campaign model, scheduler (calling hours per brand/timezone, retry policy, concurrency caps, opt-out/DND list).
 4. Dashboard: Orders, NDR Queue, Call Campaigns, Webhook Settings.
-**Done when:** a synthetic CSV of NDRs flows into a scheduled campaign with retries — all mocked.
+**Done when:** a synthetic CSV of NDRs flows into a scheduled campaign with retries — all mocked. ✅ Verified in tests
+and in the browser (25-row synthetic CSV + 10 mock-source NDRs → campaign → simulated calls → retries/actions).
+Delivered: common schema; adapters mock / CSV / generic REST / courier / Shopify / Unicommerce (fixture-tested, live
+mode blocked); Fernet-encrypted credentials; signed inbound + outbound webhooks; DB-backed scheduler with hard
+09:00–21:00 window, retries, concurrency + daily caps, opt-outs; worker (`python -m app.worker`); 4 dashboard pages.
+Not yet: live Shopify/Unicommerce API clients (need sandbox + approval); real calls (Phase 7).
 
 ## Phase 4 — AI Training Lab & dataset manager (₹0)
 1. Dataset upload, validation (ffprobe/soundfile), duplicate detection, consent/licence records, versioned manifests.

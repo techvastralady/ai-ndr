@@ -26,4 +26,20 @@ JWT bearer tokens for dashboard users; `X-API-Key` for brand machine integration
 | GET | /admin/audit-logs | super admin | All audit events |
 | GET | /integration/v1/whoami | X-API-Key | Which brand a key belongs to |
 
+| GET | /brands/{id}/orders, /orders/{order_id} | orders:view | Orders (phones masked for analysts) |
+| GET | /brands/{id}/ndr-events, /ndr-events/{ndr_id} | orders:view | NDRs with calls and actions |
+| POST | /brands/{id}/ndr-events/{ndr_id}/actions | orders:manage | reattempt / reschedule / update_address / update_phone / cancel / rto |
+| GET/POST | /brands/{id}/imports/template.csv, /imports/csv | orders:view / orders:manage | CSV template and import report |
+| GET/POST/DELETE | /brands/{id}/opt-outs | orders:view / orders:manage / settings:manage | Do-not-call list |
+| GET/POST/PATCH | /brands/{id}/campaigns, /{cid}/activate, /pause, /archive | calls:view / campaigns:manage | Campaigns |
+| GET | /brands/{id}/campaigns/{cid}/tasks | calls:view | Call queue |
+| POST | /brands/{id}/campaigns/{cid}/run-now | campaigns:manage | One scheduler pass (`ignore_window` only with mock) |
+| GET/POST/PATCH/DELETE | /brands/{id}/integrations | settings:manage | Credentials write-only; live mode blocked |
+| POST | /brands/{id}/integrations/{iid}/sync | orders:manage | Pull NDRs (mock: synthetic) |
+| POST | /webhooks/inbound/{integration_id} | signature only | Courier/OMS → us. `X-NDR-Signature: t=..,v1=hmac` (Shopify: `X-Shopify-Hmac-Sha256`) |
+| GET/POST/DELETE | /brands/{id}/webhook-endpoints, GET /webhook-deliveries | settings:manage | Us → brand systems, signed |
+
+Outbound webhook body: `{"event": "...", "created_at": "...", "data": {...}}`; events `ndr.created`,
+`ndr.action_updated`, `call.completed`, `ndr.status_changed`. Verify: HMAC-SHA256(secret, f"{t}.{raw_body}").
+
 Errors always look like `{"error": {"code", "message", "request_id"}}`. A brand you do not belong to returns 404.

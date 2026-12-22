@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0] — 2026-12-22 — Phase 3
+- Common order/NDR schema; 13 new tenant tables, all with PostgreSQL RLS (coverage test in CI).
+- Integrations (mock-first): synthetic source, CSV import (row-level errors), generic REST, courier webhook with
+  reason-code map, Shopify (HMAC verify + order mapping), Unicommerce (shipping-package mapping). Live mode blocked.
+- Credentials encrypted at rest (Fernet); inbound/outbound webhooks HMAC-signed with 5-min replay window; outbound
+  retries with backoff; non-localhost delivery held in mock mode.
+- Scheduler: DB-backed queue, calling windows (hard 09:00–21:00, brand timezone), retries moved into next window,
+  concurrency and daily caps, opt-out list, mock telephony provider, `python -m app.worker`.
+- Delivery actions only "confirmed" when an adapter confirms; refusals are not counted as recovery.
+- Overview metrics computed from records; intent accuracy and costs stay empty until measurable.
+- Fixed: SQLite returned timezone-less datetimes (UTC shown as local time) → UTCDateTime type.
+- Dashboard: Orders, NDR Queue (CSV import, detail, actions), Call Campaigns, Webhook Settings (integrations,
+  outbound endpoints, deliveries, do-not-call list). 128 backend tests.
+
 ## [0.2.0] — 2026-12-22 — Phase 2
 - Auth: argon2id, JWT access tokens (memory only in browser), rotating httpOnly refresh cookie with reuse detection,
   logout, password change (signs out other sessions), login rate limiting.

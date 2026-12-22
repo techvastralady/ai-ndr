@@ -7,12 +7,13 @@ from app.api.deps import BrandContext, CurrentUser, SessionDep, SuperAdmin, bran
 from app.core.errors import Conflict, Forbidden
 from app.core.rbac import Permission
 from app.db.session import set_tenant
-from app.models import Brand, CallAttempt, Membership, NdrEvent
-from app.models.enums import CallStatus, Intent, NdrStatus
+from app.models import Brand, CallAttempt, DeliveryAction, Membership, NdrEvent
+from app.models.enums import ActionStatus, ActionType, CallStatus, Intent, NdrStatus
 from app.schemas.brand import BrandCreate, BrandOut, BrandUpdate, OverviewMetrics
 from app.services import audit
 
 router = APIRouter(prefix="/brands", tags=["brands"])
+RECOVERY_ACTIONS = [ActionType.REATTEMPT, ActionType.RESCHEDULE, ActionType.UPDATE_ADDRESS, ActionType.UPDATE_PHONE]
 
 
 @router.get("", response_model=list[BrandOut])
@@ -111,7 +112,17 @@ async def overview(
             CallAttempt.brand_id == b, CallAttempt.status == CallStatus.ANSWERED.value
         )
     )
-    resolved = await count(NdrEvent.brand_id == b, NdrEvent.status == NdrStatus.RESOLVED)
+    # Recovery = the courier/OMS CONFIRMED a delivery-saving action (not refusals, not mere call outcomes).
+    recovered = int(
+        await session.scalar(
+            select(func.count(func.distinct(DeliveryAction.ndr_event_id))).where(
+                DeliveryAction.brand_id == b,
+                DeliveryAction.status == ActionStatus.CONFIRMED,
+                DeliveryAction.action_type.in_(RECOVERY_ACTIONS),
+            )
+        )
+        or 0
+    )
     escalated = await count(NdrEvent.brand_id == b, NdrEvent.status == NdrStatus.ESCALATED)
     return OverviewMetrics(
         data_available=total_ndr > 0,
@@ -128,5 +139,5 @@ async def overview(
         intent_accuracy=None,
         cost_per_connected_call_inr=None,
         cost_per_resolved_ndr_inr=None,
-        recovery_rate=round(resolved / total_ndr, 4) if total_ndr else None,
+        recovery_rate=round(recovered / total_ndr, 4) if total_ndr else None,
     )

@@ -2,8 +2,10 @@
 
 Status 2026-12-22 (Phase 2): implemented and tested — argon2id, JWT + rotating refresh cookie with reuse detection,
 RBAC, tenant repository + PostgreSQL RLS, hashed API keys, login rate limit, audit log, uniform errors, gitleaks in CI.
-Pending: credential encryption (Phase 3, with integrations), webhook HMAC (Phase 3), retention jobs, backups,
-pip-audit/npm audit in CI.
+Phase 3 added: Fernet credential encryption (key required outside free_dev), HMAC webhooks with replay window,
+write-only credentials, masked phones for read-only roles, outbound delivery held in mock mode, inbound webhook
+returns identical 404s before signature check.
+Pending: retention jobs, backups, pip-audit/npm audit in CI.
 
 Known trade-offs: the browser keeps the access token in memory only (15 min) and the refresh token in an httpOnly,
 SameSite=Lax cookie scoped to /auth. In pilot/production COOKIE_SECURE must be true (enforced by settings).

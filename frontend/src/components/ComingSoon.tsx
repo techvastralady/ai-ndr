@@ -2,9 +2,6 @@ import { PageHeader } from "@/components/ui";
 import { ALL_ITEMS } from "@/lib/nav";
 
 const NOTES: Record<string, string> = {
-  "/orders": "Common order schema with Shopify, Unicommerce, courier, CSV and REST adapters (mock first).",
-  "/ndr-queue": "NDR events waiting for a call, with retry status and calling-hour rules.",
-  "/campaigns": "Scheduled calling campaigns with concurrency caps, retries and opt-out handling.",
   "/calls": "Every call attempt with transcript, outcome and audit trail.",
   "/responses": "Structured customer intents (reschedule, refusal, address issue…) and confirmations.",
   "/ai-lab": "Entry point for datasets, training jobs (Colab/Kaggle notebooks) and evaluations.",
@@ -16,7 +13,6 @@ const NOTES: Record<string, string> = {
   "/voice": "Per-brand voice selection and pre-rendered prompt audio.",
   "/languages": "Hindi, Gujarati, English and code-switching settings per brand.",
   "/telephony": "Provider-independent telephony. Mock provider only until a real provider is approved.",
-  "/webhooks": "Signed inbound/outbound webhooks for order systems and couriers.",
   "/usage": "Calls, minutes and outcomes over time.",
   "/costs": "Cost per connected call and per resolved NDR, from measured usage only.",
 };

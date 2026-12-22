@@ -9,7 +9,6 @@ from sqlalchemy import (
     JSON,
     Boolean,
     Date,
-    DateTime,
     ForeignKey,
     Index,
     Integer,
@@ -20,7 +19,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, IdMixin, TimestampMixin
+from app.db.base import Base, IdMixin, TimestampMixin, UTCDateTime
 
 
 def brand_fk() -> Mapped[uuid.UUID]:
@@ -59,7 +58,7 @@ class Order(IdMixin, TimestampMixin, Base):
     state: Mapped[str] = mapped_column(String(100), default="")
     pincode: Mapped[str] = mapped_column(String(10), default="")
     items: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
-    placed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    placed_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 
     customer: Mapped[Customer] = relationship(lazy="joined")
 
@@ -94,7 +93,7 @@ class NdrEvent(IdMixin, TimestampMixin, Base):
     courier_reason_code: Mapped[str | None] = mapped_column(String(60))
     reason_text: Mapped[str | None] = mapped_column(String(500))
     attempt_number: Mapped[int] = mapped_column(Integer, default=1)
-    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    occurred_at: Mapped[datetime] = mapped_column(UTCDateTime())
     status: Mapped[str] = mapped_column(String(20), default="new")  # NdrStatus
     resolution_intent: Mapped[str | None] = mapped_column(String(40))  # Intent
     resolution_note: Mapped[str | None] = mapped_column(String(500))
@@ -118,7 +117,7 @@ class DeliveryAction(IdMixin, TimestampMixin, Base):
     result_message: Mapped[str | None] = mapped_column(String(500))
     requested_by_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     requested_via: Mapped[str] = mapped_column(String(20), default="dashboard")  # dashboard | call | api
-    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    confirmed_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 
 
 class Campaign(IdMixin, TimestampMixin, Base):
@@ -154,8 +153,8 @@ class CallTask(IdMixin, TimestampMixin, Base):
     ndr_event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("ndr_events.id", ondelete="CASCADE"), index=True)
     status: Mapped[str] = mapped_column(String(20), default="pending")  # TaskStatus
     attempt_count: Mapped[int] = mapped_column(Integer, default=0)
-    next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    next_attempt_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    locked_until: Mapped[datetime | None] = mapped_column(UTCDateTime())
     last_call_status: Mapped[str | None] = mapped_column(String(20))
     note: Mapped[str | None] = mapped_column(String(300))
 
@@ -175,8 +174,8 @@ class CallAttempt(IdMixin, Base):
     confidence: Mapped[float | None] = mapped_column()
     duration_seconds: Mapped[int] = mapped_column(Integer, default=0)
     transcript: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
-    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
-    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
+    ended_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 
 
 class OptOut(IdMixin, TimestampMixin, Base):
@@ -200,7 +199,7 @@ class IntegrationConfig(IdMixin, TimestampMixin, Base):
     settings: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)  # non-secret config
     credentials_encrypted: Mapped[str | None] = mapped_column(Text)  # Fernet, never returned by the API
     inbound_secret_encrypted: Mapped[str | None] = mapped_column(Text)
-    last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_sync_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 
 
 class WebhookEndpoint(IdMixin, TimestampMixin, Base):
@@ -226,8 +225,8 @@ class WebhookDelivery(IdMixin, Base):
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     last_status_code: Mapped[int | None] = mapped_column(Integer)
     last_error: Mapped[str | None] = mapped_column(String(300))
-    next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    next_attempt_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime())
 
 
 class ImportJob(IdMixin, Base):
@@ -242,4 +241,4 @@ class ImportJob(IdMixin, Base):
     error_count: Mapped[int] = mapped_column(Integer, default=0)
     errors: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime())

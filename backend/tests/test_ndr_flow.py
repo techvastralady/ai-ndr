@@ -142,7 +142,7 @@ async def test_retries_then_exhausted(app: FastAPI, client: AsyncClient, seed: S
     assert (await tick(app, a, cid, p, MON_11)).claimed == 0  # not due yet
     [task] = (await client.get(f"/brands/{a}/campaigns/{cid}/tasks", headers=h)).json()
     assert task["attempt_count"] == 1 and task["status"] == "pending"
-    assert datetime.fromisoformat(task["next_attempt_at"]).replace(tzinfo=UTC) == MON_11 + timedelta(hours=2)
+    assert datetime.fromisoformat(task["next_attempt_at"]) == MON_11 + timedelta(hours=2)
     await tick(app, a, cid, p, MON_11 + timedelta(hours=2))
     r = await tick(app, a, cid, p, MON_11 + timedelta(hours=4))
     assert r.exhausted == 1
@@ -163,7 +163,7 @@ async def test_retry_moves_into_next_calling_window(app: FastAPI, client: AsyncC
     await tick(app, a, cid, p, late)
     [task] = (await client.get(f"/brands/{a}/campaigns/{cid}/tasks", headers=h)).json()
     expected = at(7, 10)  # following Monday 10:00 (no Sunday calls)
-    assert datetime.fromisoformat(task["next_attempt_at"]).replace(tzinfo=UTC) == expected
+    assert datetime.fromisoformat(task["next_attempt_at"]) == expected
 
 
 async def test_no_calls_outside_window(app: FastAPI, client: AsyncClient, seed: Seed) -> None:
@@ -470,3 +470,25 @@ async def test_worker_processes_each_brand_in_its_own_scope(app: FastAPI, client
         ndr_brand = {n.id: n.brand_id for n in (await s.execute(select(NdrEvent))).scalars()}
     assert len(attempts) == 5 and all(ndr_brand[x.ndr_event_id] == x.brand_id for x in attempts)
     assert {c.brand_id for c in provider.calls} == {seed.brand_a.id, seed.brand_b.id}
+
+
+async def test_api_timestamps_always_carry_a_timezone(client: AsyncClient, seed: Seed) -> None:
+    h = await login(client, "admin-a@example.com")
+    await import_csv(client, h, seed.brand_a.id, csv_rows(1))
+    [n] = (await client.get(f"/brands/{seed.brand_a.id}/ndr-events", headers=h)).json()
+    assert datetime.fromisoformat(n["occurred_at"]).tzinfo is not None
+    [o] = (await client.get(f"/brands/{seed.brand_a.id}/orders", headers=h)).json()
+    assert o["created_at"].endswith(("Z", "+00:00"))
+
+
+async def test_refusals_do_not_count_as_recovery(app: FastAPI, client: AsyncClient, seed: Seed) -> None:
+    h = await login(client, "admin-a@example.com")
+    a = seed.brand_a.id
+    await import_csv(client, h, a, csv_rows(1))
+    cid = await make_campaign(client, h, a)
+    p = MockTelephonyProvider(
+        script={"+915555500000": [CallResult(CallStatus.ANSWERED, intent=Intent.DELIVERY_REFUSED)]}
+    )
+    await tick(app, a, cid, p, MON_11)
+    ov = (await client.get(f"/brands/{a}/overview", headers=h)).json()
+    assert ov["refusal_cases"] == 1 and ov["recovery_rate"] == 0.0

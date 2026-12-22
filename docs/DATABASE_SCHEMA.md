@@ -14,6 +14,14 @@ RLS rule: row visible only if `brand_id = current_setting('app.brand_id')` or `a
 (set per transaction by `app.db.session.set_tenant`). Superusers bypass RLS, so production must connect as a
 normal role.
 
+## Implemented (migration 0002, all RLS-protected)
+customers (unique brand+phone, is_synthetic) · orders (unique brand+source+external_id) · shipments (unique
+brand+courier+awb) · ndr_events (dedupe_key, reason, status, integration_id) · delivery_actions (status confirmed only
+from adapter) · campaigns (window, days, attempts, retry, concurrency, daily cap) · call_tasks (queue) ·
+call_attempts (masked phone, intent, transcript) · opt_outs · integration_configs (credentials + inbound secret
+encrypted) · webhook_endpoints · webhook_deliveries · import_jobs.
+All timestamps use `UTCDateTime` (always UTC-aware, also on SQLite).
+
 ## Planned
 
 Global: `brands`, `users`, `memberships(user_id, brand_id, role)`, `api_keys`, `audit_logs`, `model_registry`, `languages`.
