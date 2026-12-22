@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.1] — 2026-12-22 — First real ASR benchmark
+- Whisper small (faster-whisper int8, CPU, this PC) on FLEURS test, 100 Hindi + 100 English clips, 3 conditions,
+  0 failures. English usable (WER 6% clean, 10% phone line, 16% phone + noise); Hindi not usable (WER 59–69%).
+  One noisy Hindi clip looped for ~115 min: live use needs a decode guard. Details in AI_MODEL_EVALUATION.md.
+- Report imported into the dashboard (ASR Models → benchmark runs) and linked to the catalogue entry.
+
 ## [0.6.0] — 2026-12-22 — Phase 6: conversation engine on the owner's agent kit
 - `app/agent`: the owner's kit (`ai_lab/agent_kit`) is loaded straight from its SQL file (17 reasons, 149 intents,
   368 phrases, rules, traps, settings, 55 test cases, 20 conversations). The kit stays the source of truth;

@@ -118,8 +118,34 @@ consented) transcripts, add a third blind set, and consider the small-LLM fallba
 Per language: most cases are Hinglish/Hindi; English has only 9 held-out cases, too few for a separate number.
 
 ## Results
-No real model has been benchmarked yet. Downloads of model weights and FLEURS audio are waiting for owner
-approval (APPROVAL_REQUIRED.md #4). Results will be added here with hardware, dataset hash and date.
+
+### ASR #1 — Whisper small (faster-whisper, int8, CPU) — 2026-12-22
+- Model `Systran/faster-whisper-small` (MIT). Hardware: this PC, Ryzen 7 7735HS, 8 threads, 13 GB RAM, no GPU.
+- Data: FLEURS test (CC-BY-4.0), 100 Hindi + 100 English read-speech clips, manifest SHA-256
+  `ff77ed3d04116022272e53df3b83927231cebd62bc63ea55d193697396236fb0`. 600 transcriptions, **0 failures**.
+- Report: `ai_lab/benchmarks/results/asr_fw_small_cpu.json` (per-clip details in `.details.jsonl`, not in git).
+
+| Condition | Hindi WER / CER | English WER / CER | p50 / p95 latency per clip | RTF |
+|---|---|---|---|---|
+| Clean | 59.1% / 30.4% | 6.3% / 3.1% | 3.1 s / 28.6 s | 0.58 |
+| Phone line (8 kHz μ-law) | 61.9% / 33.3% | 10.3% / 5.7% | 2.6 s / 34.0 s | 0.58 |
+| Phone line + noise (SNR 10 dB) | 68.8% / 39.1% | 15.7% / 9.0% | 2.7 s / 43.8 s | 3.74* |
+
+\* one noisy Hindi clip looped ("hallucination": repeated text mixing English/Urdu/Turkish) for ~115 minutes,
+which alone made the run take 3 hours. Peak RAM 1.05 GB; model load 3.3 s.
+
+What it means in plain words:
+- **English: usable.** About 1 word in 10 wrong on a phone line, 1 in 6 with background noise.
+- **Hindi: not usable.** More than half the words are wrong. Most errors are spellings (nukta, matras, split
+  words like "ग्रीन लेंड़"), so meaning partly survives (CER 30%), but dates and numbers are not reliable.
+- **Speed:** a typical 10 s clip takes ~3 s on this PC for ONE call at a time; it is not streaming. Fine for
+  offline tests, not proof of real-time capacity (no capacity claim is made).
+- **Safety:** live use needs a decode guard (max tokens per second of audio, no conditioning on previous text,
+  hard timeout) so a looping clip can never block a call.
+
+Next: benchmark an Indic-specialised model for Hindi (IndicConformer Hindi, verified id
+`ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large`) and Whisper large-v3-turbo on a free notebook GPU —
+both need owner approval for the download (APPROVAL_REQUIRED.md #4).
 
 ## Sources
 Model cards on huggingface.co for each listed repo id; github.com/pipecat-ai/pipecat; github.com/snakers4/silero-vad;

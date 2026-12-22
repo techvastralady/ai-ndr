@@ -16,6 +16,9 @@ Format per request: action · why · cost? · expected INR · if declined · dec
 | `ALLOW_CUSTOMER_AUDIO_TRAINING` | false | Approval + documented legal basis and customer consent |
 
 ## Open request #4 — model and dataset downloads for Phase 5 benchmarks
+Status: rows 1–2 (Whisper small + FLEURS hi/en, this PC) ✅ approved 2026-12-22 and done. Rows 3–6 (notebook GPU
+downloads) still open.
+
 | What | Source | Licence | Size | Where |
 |---|---|---|---|---|
 | faster-whisper-small (Whisper small, CTranslate2) | huggingface.co/Systran/faster-whisper-small | MIT | 0.49 GB | this PC (CPU) |
@@ -37,3 +40,5 @@ irreversible infra changes.
 |---|---|---|
 | 2026-12-22 | Approve Phase 0 plan and start Phase 1 | ✅ Approved by owner in chat |
 | 2026-12-22 | Push code to GitHub | ✅ Owner provided https://github.com/techvastralady/ai-ndr (note: repo is currently PUBLIC) |
+| 2026-12-22 | Download faster-whisper-small + FLEURS hi/en test clips to this PC; start Phase 6 | ✅ Approved by owner in chat ("Approve the downloads, start Phase 6") |
+| 2026-12-22 | Push Phase 6 to GitHub | ✅ Approved by owner in chat ("Push to GitHub") |

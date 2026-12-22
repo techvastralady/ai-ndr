@@ -50,3 +50,6 @@ Thumbs.db
 .vscode/
 .idea/
 gitleaks-report.json
+
+# Per-clip benchmark transcripts (large; regenerate with the bench command)
+ai_lab/benchmarks/results/*.details.jsonl

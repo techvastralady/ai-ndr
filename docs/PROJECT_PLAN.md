@@ -61,7 +61,7 @@ with commercial-use propagation, 234-item synthetic intent set, 6 dashboard page
 Known limits: synthetic text not yet reviewed by native speakers and skewed to RESCHEDULE (105/234); no training or
 benchmark has run yet (Phase 5/6).
 
-## Phase 5 — ASR/TTS benchmarking (₹0 using free notebooks; CPU locally) — 🔄 harness ✅ · real runs ⛔ awaiting download approval
+## Phase 5 — ASR/TTS benchmarking (₹0 using free notebooks; CPU locally) — 🔄 harness ✅ · Whisper small CPU run ✅ (Hindi not usable) · GPU/Indic runs ⛔ awaiting approval
 1. Benchmark harness: WER/CER per language, code-switch subset, noise-augmented subset (8 kHz telephone simulation),
    latency + RAM/VRAM.
 2. Run candidates on CPU locally (small models) and GPU in Colab/Kaggle notebooks.

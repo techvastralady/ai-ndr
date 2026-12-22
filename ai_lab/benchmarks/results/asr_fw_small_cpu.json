@@ -1,0 +1,229 @@
+{
+  "report_version": 1,
+  "run_id": "786026ae-bf5c-4e6a-b45c-151bd1419d6d",
+  "task": "asr",
+  "is_mock": false,
+  "engine": {
+    "engine": "faster-whisper",
+    "model_id": "Systran/faster-whisper-small",
+    "device": "cpu",
+    "verified": false,
+    "options": {
+      "cpu_threads": "8"
+    }
+  },
+  "dataset": {
+    "dataset_name": "fleurs-test",
+    "version": 1,
+    "license": "cc-by-4.0",
+    "source_type": "licensed_public",
+    "manifest_sha256": "ff77ed3d04116022272e53df3b83927231cebd62bc63ea55d193697396236fb0",
+    "item_count": 200
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "cpu_cores": 8,
+    "cpu_threads": 16,
+    "ram_gb": 13.3
+  },
+  "started_at": "2026-12-22T13:00:18.498510+00:00",
+  "duration_s": 10869.68,
+  "model_load_s": 3.29,
+  "peak_ram_mb": 1049.5,
+  "conditions": {
+    "clean": {
+      "n": 200,
+      "failures": 0,
+      "groups": {
+        "lang:en": {
+          "wer": {
+            "rate": 0.0634,
+            "substitutions": 93,
+            "deletions": 21,
+            "insertions": 22,
+            "reference_length": 2146
+          },
+          "cer": {
+            "rate": 0.0312,
+            "substitutions": 92,
+            "deletions": 132,
+            "insertions": 98,
+            "reference_length": 10307
+          },
+          "n": 100
+        },
+        "lang:hi": {
+          "wer": {
+            "rate": 0.591,
+            "substitutions": 1269,
+            "deletions": 140,
+            "insertions": 134,
+            "reference_length": 2611
+          },
+          "cer": {
+            "rate": 0.3041,
+            "substitutions": 1743,
+            "deletions": 1065,
+            "insertions": 429,
+            "reference_length": 10644
+          },
+          "n": 100
+        },
+        "overall": {
+          "wer": {
+            "rate": 0.353,
+            "substitutions": 1362,
+            "deletions": 161,
+            "insertions": 156,
+            "reference_length": 4757
+          },
+          "cer": {
+            "rate": 0.1699,
+            "substitutions": 1835,
+            "deletions": 1197,
+            "insertions": 527,
+            "reference_length": 20951
+          },
+          "n": 200
+        }
+      },
+      "latency": {
+        "p50_s": 3.0982,
+        "p95_s": 28.5714,
+        "max_s": 84.1351,
+        "rtf": 0.579
+      },
+      "audio_seconds": 2172.06
+    },
+    "telephone": {
+      "n": 200,
+      "failures": 0,
+      "groups": {
+        "lang:en": {
+          "wer": {
+            "rate": 0.103,
+            "substitutions": 152,
+            "deletions": 30,
+            "insertions": 39,
+            "reference_length": 2146
+          },
+          "cer": {
+            "rate": 0.0571,
+            "substitutions": 224,
+            "deletions": 220,
+            "insertions": 145,
+            "reference_length": 10307
+          },
+          "n": 100
+        },
+        "lang:hi": {
+          "wer": {
+            "rate": 0.6189,
+            "substitutions": 1315,
+            "deletions": 168,
+            "insertions": 133,
+            "reference_length": 2611
+          },
+          "cer": {
+            "rate": 0.3328,
+            "substitutions": 1971,
+            "deletions": 1091,
+            "insertions": 480,
+            "reference_length": 10644
+          },
+          "n": 100
+        },
+        "overall": {
+          "wer": {
+            "rate": 0.3862,
+            "substitutions": 1467,
+            "deletions": 198,
+            "insertions": 172,
+            "reference_length": 4757
+          },
+          "cer": {
+            "rate": 0.1972,
+            "substitutions": 2195,
+            "deletions": 1311,
+            "insertions": 625,
+            "reference_length": 20951
+          },
+          "n": 200
+        }
+      },
+      "latency": {
+        "p50_s": 2.6308,
+        "p95_s": 34.0471,
+        "max_s": 90.4571,
+        "rtf": 0.5797
+      },
+      "audio_seconds": 2172.06
+    },
+    "telephone_snr10": {
+      "n": 200,
+      "failures": 0,
+      "groups": {
+        "lang:en": {
+          "wer": {
+            "rate": 0.1566,
+            "substitutions": 242,
+            "deletions": 43,
+            "insertions": 51,
+            "reference_length": 2146
+          },
+          "cer": {
+            "rate": 0.0902,
+            "substitutions": 455,
+            "deletions": 300,
+            "insertions": 175,
+            "reference_length": 10307
+          },
+          "n": 100
+        },
+        "lang:hi": {
+          "wer": {
+            "rate": 0.6875,
+            "substitutions": 1504,
+            "deletions": 186,
+            "insertions": 105,
+            "reference_length": 2611
+          },
+          "cer": {
+            "rate": 0.3911,
+            "substitutions": 2549,
+            "deletions": 1051,
+            "insertions": 563,
+            "reference_length": 10644
+          },
+          "n": 100
+        },
+        "overall": {
+          "wer": {
+            "rate": 0.448,
+            "substitutions": 1746,
+            "deletions": 229,
+            "insertions": 156,
+            "reference_length": 4757
+          },
+          "cer": {
+            "rate": 0.2431,
+            "substitutions": 3004,
+            "deletions": 1351,
+            "insertions": 738,
+            "reference_length": 20951
+          },
+          "n": 200
+        }
+      },
+      "latency": {
+        "p50_s": 2.6615,
+        "p95_s": 43.8257,
+        "max_s": 6899.9798,
+        "rtf": 3.7391
+      },
+      "audio_seconds": 2172.06
+    }
+  }
+}
