@@ -1,4 +1,12 @@
 # API documentation
 
-The API is self-documenting via OpenAPI at `/docs` once the backend runs (Phase 2). This file will list resource groups,
-auth methods (JWT for dashboard, `X-API-Key` for brand integrations), webhook formats and signature verification.
+Interactive OpenAPI docs: http://localhost:8000/docs (Swagger) and `/redoc` when the backend runs.
+
+## Auth (Phase 2)
+JWT bearer tokens for dashboard users; `X-API-Key` for brand machine integrations; HMAC-signed webhooks.
+
+## Endpoints so far
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | /health/live | none | Process is up |
+| GET | /health/ready | none | DB (and Redis if configured) reachable; shows profile and telephony mode. 503 if degraded |

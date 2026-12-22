@@ -1,0 +1,50 @@
+# Profile A (free development). Everything runs locally; no paid services.
+# Usage: docker compose up --build   (requires Docker Desktop)
+name: ndr-voice-ai
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ndr
+      POSTGRES_PASSWORD: ndr_dev_only   # local dev only; never reuse
+      POSTGRES_DB: ndr
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ndr"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      APP_PROFILE: free_dev
+      DATABASE_URL: postgresql+asyncpg://ndr:ndr_dev_only@postgres:5432/ndr
+      REDIS_URL: redis://redis:6379/0
+      TELEPHONY_PROVIDER: mock
+      TELEPHONY_LIVE_CALLS_ENABLED: "false"
+      LOG_JSON: "true"
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports: ["3000:3000"]
+    depends_on: [backend]
+
+volumes:
+  pgdata:

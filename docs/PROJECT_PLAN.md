@@ -2,18 +2,22 @@
 
 Legend: ✅ done · 🔄 in progress · ⏳ pending · ⛔ blocked (needs owner action/approval)
 
-## Phase 0 — Environment & plan (🔄 awaiting owner approval)
+## Phase 0 — Environment & plan (✅ approved 2026-12-22)
 - ✅ Inspect local machine, tools, GitHub access
 - ✅ Research model licences / telephony / free GPU (see AI_MODEL_EVALUATION.md)
 - ✅ Repo skeleton, CLAUDE.md rules, docs set, approval log
-- ⏳ Owner approves plan → Phase 1
+- ✅ Owner approved plan → Phase 1
 
-## Phase 1 — Foundations (₹0)
-1. Python project setup (`backend/pyproject.toml`, ruff, pytest, mypy), Node project (`frontend/`).
-2. GitHub Actions CI: lint + tests on SQLite, then on Postgres + Redis service containers.
-3. Docker Compose file for Postgres/Redis/API/worker/frontend (usable once Docker is installed; CI validates it builds).
-4. Finalize DATABASE_SCHEMA.md and API_DOCUMENTATION.md skeleton (OpenAPI generated from code).
-**Done when:** `pytest` passes locally and in CI; compose config validated in CI.
+## Phase 1 — Foundations (₹0) — ✅ done locally · ⛔ CI run waits for a GitHub repo
+1. ✅ Python project (`backend/pyproject.toml`, ruff, pytest, mypy strict), settings with safety rails, structured
+   logging, async SQLAlchemy, Alembic, `/health/live` + `/health/ready`, CORS.
+2. ✅ Next.js 16 + TypeScript + Tailwind 4 shell showing live backend health.
+3. ✅ Dockerfiles (non-root) + `docker-compose.yml` (Postgres, Redis, backend, frontend).
+4. ✅ GitHub Actions CI: lint/types/tests on SQLite, migrations + tests on Postgres/Redis, frontend build, Docker
+   build, gitleaks secret scan. Written and YAML-validated; **not yet run** (no GitHub repo).
+5. ✅ Docs: CLAUDE.md commands, DEPLOYMENT_GUIDE profile A, API doc skeleton.
+**Done when:** `pytest` passes locally ✅ and in CI ⛔; compose validated in CI ⛔. Worker queue deferred to Phase 3 where
+it is first needed.
 
 ## Phase 2 — Backend core, auth, frontend shell (₹0)
 1. Settings/profile loader, structured logging, error handling.

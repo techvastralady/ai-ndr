@@ -37,6 +37,16 @@ customer data → do not query them for development; use mocks and synthetic dat
   are exercised in GitHub Actions CI (free service containers) and Docker Compose once Docker is available.
 - GPU work (fine-tuning, GPU benchmarks) happens in free Colab/Kaggle notebooks under `ai_lab/notebooks/`.
 
-## Commands (fill in as they are created)
-- Backend tests: `cd backend && python -m pytest`
-- Frontend: `cd frontend && npm run dev`
+- Windows MAX_PATH: the session folder path is very long, so pip cannot install inside it. The backend venv lives at
+  `C:/Users/admin/.venvs/ndr-backend` (outside the repo). Windows Smart App Control blocks mypy's compiled build, so mypy is
+  installed with `pip install --no-binary mypy mypy` locally.
+
+## Commands
+Backend (from `backend/`, `PY=C:/Users/admin/.venvs/ndr-backend/Scripts/python.exe`):
+- Install: `$PY -m pip install -e ".[dev]"` (then reinstall mypy with `--no-binary mypy` on this PC)
+- Tests: `$PY -m pytest -q` · Lint: `$PY -m ruff check . && $PY -m ruff format --check .` · Types: `$PY -m mypy app`
+- Run: `$PY -m uvicorn app.main:app --reload --port 8000` · Migrations: `$PY -m alembic upgrade head`
+Frontend (from `frontend/`): `npm run dev` · `npm run lint` · `npx tsc --noEmit` · `npm run build`
+Next.js is v16: read `frontend/AGENTS.md` and `node_modules/next/dist/docs/` before writing Next code.
+Full stack with Docker: `docker compose up --build` (from repo root).
+CI: `.github/workflows/ci.yml` runs all of the above plus Postgres/Redis tests, Docker builds and gitleaks.
