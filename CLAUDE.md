@@ -61,6 +61,7 @@ Backend (from `backend/`, `PY=C:/Users/admin/.venvs/ndr-backend/Scripts/python.e
   blind first-run score of any NEW held-out set before fixing what it finds.
 - Voice: `$PY -m app.voice.demo` (mock audio) or `--real` (Windows English voices + Whisper; add `--record DIR` for
   WAVs). Set `TELEPHONY_PROVIDER=simulated` to run full voice calls from the worker. No Hindi voice is installed here.
+- Load tests: `$PY -m app.lab.loadtest day --ndrs 1000` (platform) and `asr --concurrency 1,2,4` (Whisper, Windows).
 - Worker (scheduler + webhooks): `$PY -m app.worker` (`--once` for one pass)
 - Admin: `$PY -m app.cli create-superadmin --email you@x.com` · Demo data (free_dev): `$PY -m app.cli seed-demo`
 - New tenant-owned table: add `brand_id`, list it in `RLS_TABLES` (app/models/__init__.py) AND enable RLS in its

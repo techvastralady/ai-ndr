@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0] — 2026-12-22 — Phase 9 (CPU part): load tests
+- `python -m app.lab.loadtest day`: a simulated calling day through the real scheduler, agent, courier mock and
+  database. 1,000 NDRs → 1,670 attempts, 0 errors, 58.5 ms CPU per attempt, 103 MB peak memory.
+- `python -m app.lab.loadtest asr`: Whisper small on CPU with 1/2/4/8 parallel calls: delay 1.8 / 2.9 / 5.2 / 9.7 s,
+  throughput flat at ~0.6–0.8 sentences/s.
+- PERFORMANCE.md: measured results plus a clearly labelled estimate: this PC could push 1,000 NDRs/day through
+  (~2 lines needed) but with 3.5–4.5 s silences before replies, too slow for natural calls.
+
 ## [0.8.0] — 2026-12-22 — Phase 8: brand settings, usage and cost analytics
 - Migration 0007: `brand_settings` (RLS): per-brand values for the owner's kit settings (agent name, support and
   transfer numbers, human hours, calling window, attempts, hold days, Sunday delivery, open box, UPI, prepaid offer,

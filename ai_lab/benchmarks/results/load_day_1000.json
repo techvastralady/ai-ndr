@@ -1,0 +1,62 @@
+{
+ "test": "simulated calling day",
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "cpu_threads": 16
+ },
+ "database": "SQLite (throw-away file)",
+ "ndrs_ingested": 1000,
+ "ndrs_in_db": 1000,
+ "enrolled": 1000,
+ "ingest_seconds": 8.51,
+ "calling_window": "10:00-19:00 IST",
+ "tick_minutes": 2,
+ "ticks": 270,
+ "attempts": 1670,
+ "answered": 1034,
+ "answer_rate": 0.619,
+ "outcomes": {
+  "RESCHEDULED": 332,
+  "REATTEMPT_CONFIRMED": 257,
+  "REATTEMPT_ADDRESS_UPDATED": 108,
+  "CALLBACK": 104,
+  "CANCEL_RTO": 88,
+  "HUMAN_TRANSFER": 65,
+  "DO_NOT_CALL": 42,
+  "NO_RESPONSE": 38
+ },
+ "attempts_per_hour_ist": {
+  "10": 1000,
+  "11": 0,
+  "12": 402,
+  "13": 55,
+  "14": 156,
+  "15": 52,
+  "16": 5,
+  "17": 0,
+  "18": 0
+ },
+ "ndr_status_end_of_day": {
+  "cancelled": 42,
+  "escalated": 153,
+  "resolved": 697,
+  "unreachable": 108
+ },
+ "task_status_end_of_day": {
+  "completed": 892,
+  "exhausted": 108
+ },
+ "errors": 0,
+ "error_samples": [],
+ "processing": {
+  "wall_seconds": 97.7,
+  "cpu_seconds": 93.3,
+  "ms_per_attempt": 58.5,
+  "slowest_tick_ms": 3535.5,
+  "peak_rss_mb": 102.7,
+  "db_size_mb": 6.59
+ },
+ "note": "Mock audio + oracle ASR: measures the platform, not speech engines. Simulated time: a 9-hour day runs in the wall time shown; it does not model call durations overlapping in real time.",
+ "measured_at": "2026-12-22T17:06:34.910011+00:00"
+}

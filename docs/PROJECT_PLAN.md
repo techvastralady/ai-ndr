@@ -106,7 +106,10 @@ answer rate, billed minutes per day) and cost analytics (actual ₹0 while every
 from rates the brand enters). Team management, audit log UI and system health were built in Phase 2.
 Brand scripts/voices/languages/schedules, team management, usage + cost analytics, audit log UI, system health.
 
-## Phase 9 — End-to-end & performance tests (₹0 locally; GPU numbers need notebook or approved pilot)
+## Phase 9 — End-to-end & performance tests (₹0 locally; GPU numbers need notebook or approved pilot) — 🔄 CPU part ✅
+Status (2026-12-22): simulated 1,000-NDR day (1,670 attempts, 0 errors, 58 ms CPU/attempt) and Whisper concurrency
+on this CPU (1 call: 1.8 s; 2: 2.9 s; 4: 5.2 s) measured; capacity estimate in PERFORMANCE.md. GPU numbers, Hindi
+ASR and PostgreSQL under load still to measure (GPU/notebook downloads need approval).
 Load tests with N concurrent synthetic calls; measure ASR/TTS/E2E latency, CPU/RAM/GPU, error rate, backlog.
 Publish measured capacity per hardware profile — no unmeasured claims.
 
