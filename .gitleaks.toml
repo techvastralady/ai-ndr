@@ -1,0 +1,13 @@
+# gitleaks configuration: default rules + allowlist for documented, non-secret placeholders.
+# Only add values here that are obviously fake (dev/CI-only or "change-me" placeholders).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholder and dev/CI-only values"
+regexes = [
+  '''change-me[\w-]*''',
+  '''dev-insecure-key-change-me''',
+  '''ndr_dev_only''',
+  '''ndr_ci_only''',
+]

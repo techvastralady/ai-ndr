@@ -48,3 +48,4 @@ models_cache/
 Thumbs.db
 .vscode/
 .idea/
+gitleaks-report.json

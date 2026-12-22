@@ -46,7 +46,7 @@ Backend (from `backend/`, `PY=C:/Users/admin/.venvs/ndr-backend/Scripts/python.e
 - Install: `$PY -m pip install -e ".[dev]"` (then reinstall mypy with `--no-binary mypy` on this PC)
 - Tests: `$PY -m pytest -q` · Lint: `$PY -m ruff check . && $PY -m ruff format --check .` · Types: `$PY -m mypy app`
 - Run: `$PY -m uvicorn app.main:app --reload --port 8000` · Migrations: `$PY -m alembic upgrade head`
-Frontend (from `frontend/`): `npm run dev` · `npm run lint` · `npx tsc --noEmit` · `npm run build`
+Frontend (from `frontend/`): `npm run dev` · `npm run lint` · `npm run typecheck` · `npm run build`
 Next.js is v16: read `frontend/AGENTS.md` and `node_modules/next/dist/docs/` before writing Next code.
 Full stack with Docker: `docker compose up --build` (from repo root).
 CI: `.github/workflows/ci.yml` runs all of the above plus Postgres/Redis tests, Docker builds and gitleaks.
