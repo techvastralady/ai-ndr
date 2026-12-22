@@ -3,9 +3,10 @@
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
-from pydantic import Field, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
@@ -42,8 +43,17 @@ class Settings(BaseSettings):
     # Training on real customer call audio needs explicit owner approval (APPROVAL_REQUIRED.md). Default off.
     allow_customer_audio_training: bool = False
 
-    telephony_provider: str = "mock"
+    telephony_provider: str = "mock"  # mock | simulated | plivo
     telephony_live_calls_enabled: bool = False
+    # Numbers that may be dialled for real (E.164, comma-separated in .env). Empty = no real number may be called
+    # outside the production profile.
+    telephony_allowed_numbers: Annotated[list[str], NoDecode] = []
+    # Plivo (only used when telephony_provider=plivo). Secrets come from the environment, never from code or git.
+    plivo_auth_id: str | None = None
+    plivo_auth_token: SecretStr | None = None
+    plivo_from_number: str | None = None  # the Plivo-rented Indian number used as caller ID
+    # Public HTTPS address where Plivo reaches this server (webhooks + audio WebSocket), e.g. a tunnel URL.
+    public_base_url: str | None = None
 
     cors_origins: list[str] = ["http://localhost:3000"]
 
@@ -62,6 +72,21 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     log_json: bool = False
 
+    @field_validator("telephony_allowed_numbers", mode="before")
+    @classmethod
+    def _split_numbers(cls, v: object) -> list[str]:
+        from app.core.phone import normalize_phone
+
+        items = v.split(",") if isinstance(v, str) else list(v or [])  # type: ignore[call-overload]
+        out = []
+        for raw in items:
+            if str(raw).strip():
+                n = normalize_phone(str(raw))
+                if not n:
+                    raise ValueError(f"TELEPHONY_ALLOWED_NUMBERS: not a phone number: {raw}")
+                out.append(n)
+        return out
+
     @model_validator(mode="after")
     def _guard_unsafe_combinations(self) -> "Settings":
         # Safety rail: live calls are impossible in the free development profile.
@@ -73,6 +98,23 @@ class Settings(BaseSettings):
             raise ValueError("CREDENTIALS_ENCRYPTION_KEY is required outside free_dev.")
         if self.app_profile != Profile.FREE_DEV and not self.cookie_secure:
             raise ValueError("COOKIE_SECURE must be true outside free_dev.")
+        if self.telephony_provider == "plivo" and self.telephony_live_calls_enabled:
+            missing = [
+                n
+                for n, v in (
+                    ("PLIVO_AUTH_ID", self.plivo_auth_id),
+                    ("PLIVO_AUTH_TOKEN", self.plivo_auth_token),
+                    ("PLIVO_FROM_NUMBER", self.plivo_from_number),
+                    ("PUBLIC_BASE_URL", self.public_base_url),
+                )
+                if not v
+            ]
+            if missing:
+                raise ValueError(f"Plivo live calls need: {', '.join(missing)}")
+            if not str(self.public_base_url).startswith("https://"):
+                raise ValueError("PUBLIC_BASE_URL must be https:// (Plivo needs TLS for webhooks and audio)")
+            if self.app_profile != Profile.PRODUCTION and not self.telephony_allowed_numbers:
+                raise ValueError("Set TELEPHONY_ALLOWED_NUMBERS: outside production only listed numbers may be called")
         return self
 
     @property

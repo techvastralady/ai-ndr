@@ -218,6 +218,7 @@ async def _process_task(
             "today": now.astimezone(tz).date().isoformat(),
             "local_time": now.astimezone(tz).replace(tzinfo=None).isoformat(),
             "agent_settings": agent_settings,
+            "voice": dict(bs.voice or {}),
             "hold_days": brand_settings.hold_days(agent_settings),
             "max_attempts": brand_settings.max_attempts(agent_settings),
         },

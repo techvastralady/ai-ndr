@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.1] — 2026-12-22 — Plivo live-call connection (built, not switched on)
+- Provider comparison (TELEPHONY_PROVIDERS.md): Plivo recommended (₹0.38/min, ₹200/month number, streaming
+  included, published KYC). Approval request #5 logged for a demo call (~₹204 + GST if applicable).
+- Plivo client (Create Call, V3 signatures, `<Stream>` XML), live provider and audio bridge (8 kHz μ-law ⇄ voice
+  pipeline, barge-in clears Plivo's queue, call ends after the agent's last words), signed webhooks and WebSocket,
+  owner test-call endpoint.
+- New gates: allow-listed numbers only outside production, https public URL and credentials required, real voice
+  required, 09:00–21:00, audit trail. Live calls remain impossible in `free_dev`.
+- Tested only with fakes (no request to Plivo, no call placed).
+
 ## [0.9.0] — 2026-12-22 — Phase 9 (CPU part): load tests
 - `python -m app.lab.loadtest day`: a simulated calling day through the real scheduler, agent, courier mock and
   database. 1,000 NDRs → 1,670 attempts, 0 errors, 58.5 ms CPU per attempt, 103 MB peak memory.

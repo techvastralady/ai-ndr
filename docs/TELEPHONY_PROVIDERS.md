@@ -54,6 +54,28 @@ Indian number, and calls into India must use a foreign caller ID.
    `TELEPHONY_LIVE_CALLS_ENABLED` on for a short test, to numbers the owner confirms consent for.
 5. Expect a weak demo until speech models improve: Hindi recognition is poor and replies take ~3–4 s (PERFORMANCE.md).
 
+## The Plivo connection in this app (built 2026-12-22, tested with fakes only)
+- `app/telephony/plivo.py`: Create Call API, V3 webhook signatures, `<Stream>` XML (two-way 8 kHz μ-law).
+- `app/telephony/live.py`: `PlivoProvider` (places the call, waits for it to end), `StreamBridge` (phone audio ⇄ our
+  voice pipeline; clears Plivo's queued audio when the caller interrupts; ends the call after the last words).
+- `app/api/telephony_plivo.py`: answer/hangup webhooks and the audio WebSocket (one-time token in the URL + Plivo
+  signature, unsigned requests get 404), and the owner test call:
+  `POST /brands/{id}/calls/test {"to": "+91..."}` then `GET /brands/{id}/calls/test/{test_id}`.
+- Gates before any real call: Plivo selected and `TELEPHONY_LIVE_CALLS_ENABLED=true` (impossible in `free_dev`),
+  credentials + https public URL present, number in `TELEPHONY_ALLOWED_NUMBERS`, valid Indian mobile, 09:00–21:00
+  brand time, a real voice configured for the brand (the mock voice would sound like noise), `settings:manage` role,
+  audit log entries for request and result.
+- Known limits: the scheduler's background worker cannot place Plivo calls yet (webhooks must reach the same
+  process); the only real voice on the dev PC is Windows' English voice; Hindi recognition is poor.
+
+### How the demo call would run (after approval #5)
+1. Owner: Plivo account, KYC, rent an Indian number, note Auth ID/Token.
+2. Owner: start a tunnel to the backend (e.g. a free HTTPS tunnel) and note its https URL.
+3. Owner: in `backend/.env` set `APP_PROFILE=pilot` (+ its required secrets), `TELEPHONY_PROVIDER=plivo`,
+   `TELEPHONY_LIVE_CALLS_ENABLED=true`, the Plivo values, `PUBLIC_BASE_URL`, `TELEPHONY_ALLOWED_NUMBERS=<your number>`.
+4. Brand admin: Voice Configuration → "Windows built-in voices"; Languages → English (best recognition today).
+5. Brand admin: `POST /brands/{id}/calls/test` with your number; answer the phone; then read the transcript via GET.
+
 ## Sources
 Official: [Plivo India voice pricing](https://www.plivo.com/voice/pricing/in/) ·
 [Plivo Pipecat page (rates, KYC)](https://www.plivo.com/pipecat/) ·

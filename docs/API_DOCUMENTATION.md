@@ -63,6 +63,9 @@ JWT bearer tokens for dashboard users; `X-API-Key` for brand machine integration
 | PUT | /brands/{id}/agent-settings | settings:manage | Update any of `agent` (null = kit default), `voice`, `languages`, `rates`; send `version` to avoid overwriting |
 | GET | /brands/{id}/usage?days= | reports:view | Attempts, answered, billed minutes per day (brand timezone, today included, never future) |
 | GET | /brands/{id}/costs?days= | reports:view | Actual spend (₹0 when all calls are simulated) and an estimate from the brand's own rates |
+| POST | /brands/{id}/calls/test | settings:manage | Owner test call to an allow-listed number (live calls must be enabled and approved) |
+| GET | /brands/{id}/calls/test/{test_id} | settings:manage | Status, outcome and transcript of a test call |
+| POST | /telephony/plivo/answer/{token}, /hangup/{token}; WS /telephony/plivo/stream/{token} | Plivo signature | Called by Plivo only |
 
 Outbound webhook body: `{"event": "...", "created_at": "...", "data": {...}}`; events `ndr.created`,
 `ndr.action_updated`, `call.completed`, `ndr.status_changed`. Verify: HMAC-SHA256(secret, f"{t}.{raw_body}").

@@ -10,5 +10,5 @@ regexes = [
   '''dev-insecure-key-change-me''',
   '''ndr_dev_only''',
   '''ndr_ci_only''',
-  '''ndr_app_ci_only''',
+  '''ndr_app_ci_only|test-auth-token-not-real''',
 ]

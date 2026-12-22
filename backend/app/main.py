@@ -22,6 +22,7 @@ from app.api import (
     lab,
     ndr,
     team,
+    telephony_plivo,
 )
 from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
@@ -79,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         agent.router,
         calls.router,
         agent_settings.router,
+        telephony_plivo.router,
     ):
         app.include_router(r)
     return app
