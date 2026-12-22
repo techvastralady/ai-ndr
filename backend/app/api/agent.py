@@ -4,16 +4,19 @@ Sandbox means the agent's tools are checked and recorded but NOTHING is applied:
 no WhatsApp, no call. Sessions live in this process's memory for 30 minutes (dev tool; one worker is enough).
 """
 
+import asyncio
 import secrets
+import tempfile
 import threading
 import time as _time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Annotated, Any
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, File, UploadFile, status
 from pydantic import BaseModel, Field
 
 from app.agent.engine import CallContext, DialogEngine
@@ -22,7 +25,7 @@ from app.agent.kit import get_kit
 from app.agent.platform_tools import ValidatingToolExecutor
 from app.agent.reasons import reason_code_for
 from app.api.deps import BrandContext, SessionDep, brand_access
-from app.core.errors import NotFound
+from app.core.errors import AppError, NotFound
 from app.core.rbac import Permission
 from app.models import Brand, NdrEvent
 from app.tenancy.repository import TenantRepository
@@ -179,6 +182,66 @@ async def send_turn(session_id: str, body: TurnIn, ctx: Lab) -> dict[str, Any]:
     sim = STORE.get(ctx.brand_id, session_id)
     turn = sim.engine.turn(body.text)
     return _out(session_id, sim, turn.as_dict())
+
+
+_ASR: Any = None
+_ASR_LOCK = threading.Lock()
+MAX_AUDIO_BYTES = 3 * 1024 * 1024
+
+
+def _speech_recognizer() -> Any:
+    """The local Whisper model (already-approved weights), loaded once. Needs the optional 'bench' extra."""
+    global _ASR
+    with _ASR_LOCK:
+        if _ASR is None:
+            try:
+                from app.voice.services import WhisperASR
+
+                asr = WhisperASR()
+                asr.load()
+            except ImportError as exc:
+                raise AppError(
+                    "Speech recognition is not installed on this server (pip install -e '.[bench]')"
+                ) from exc
+            _ASR = asr
+        return _ASR
+
+
+def _transcribe_upload(data: bytes, suffix: str, language: str) -> tuple[str, float, str | None]:
+    import numpy as np
+
+    from app.lab.audio import decode_pcm16k
+    from app.voice.audio import Audio
+
+    with tempfile.TemporaryDirectory() as d:  # the recording is deleted as soon as it is transcribed
+        path = Path(d) / f"rec{suffix}"
+        path.write_bytes(data)
+        pcm = decode_pcm16k(path, max_seconds=20)
+    if not pcm:
+        raise AppError("Could not read that recording")
+    res = _speech_recognizer().transcribe(Audio(np.frombuffer(pcm, dtype=np.int16).copy()), language)
+    return res.text, res.latency_s, res.note
+
+
+@router.post("/sessions/{session_id}/audio")
+async def send_audio(session_id: str, ctx: Lab, file: Annotated[UploadFile, File()]) -> dict[str, Any]:
+    """Speak instead of typing: the recording is transcribed by the local Whisper model, then sent as a turn.
+
+    Nothing is stored. Hindi recognition by this model is poor (see AI_MODEL_EVALUATION.md); English works."""
+    sim = STORE.get(ctx.brand_id, session_id)
+    data = await file.read(MAX_AUDIO_BYTES + 1)
+    if len(data) > MAX_AUDIO_BYTES:
+        raise AppError("Recording too long (max ~20 seconds)")
+    suffix = Path(file.filename or "rec.webm").suffix[:6] or ".webm"
+    lang = "en" if sim.engine.lang == "English" else "hi"
+    text, latency, note = await asyncio.to_thread(_transcribe_upload, data, suffix, lang)
+    turn = sim.engine.turn(text)
+    return {
+        **_out(session_id, sim, turn.as_dict()),
+        "heard": text,
+        "asr_latency_s": round(latency, 2),
+        "asr_note": note,
+    }
 
 
 @router.get("/sessions/{session_id}")

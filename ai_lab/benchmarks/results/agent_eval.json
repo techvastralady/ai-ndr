@@ -82,6 +82,28 @@
   "tool_errors": 0,
   "confusions": []
  },
+ "holdout_punctuated": {
+  "total": 70,
+  "passed": 70,
+  "rate": 1.0,
+  "by_expected_outcome": {
+   "ALREADY_DELIVERED": "2/2",
+   "CALLBACK": "7/7",
+   "CANCEL_RTO": "5/5",
+   "DO_NOT_CALL": "2/2",
+   "HUMAN_TRANSFER": "9/9",
+   "NO_RESPONSE": "2/2",
+   "ORDER_DENIED": "2/2",
+   "PREPAID_LINK_SENT": "2/2",
+   "REATTEMPT_ADDRESS_UPDATED": "3/3",
+   "REATTEMPT_CONFIRMED": "23/23",
+   "REATTEMPT_PHONE_UPDATED": "2/2",
+   "RESCHEDULED": "9/9",
+   "WRONG_NUMBER": "2/2"
+  },
+  "tool_errors": 0,
+  "confusions": []
+ },
  "failed": [],
  "skipped": [
   {

@@ -86,7 +86,13 @@ is deferred: it needs a model download (approval) and is only worth it once real
 **Done when:** intent accuracy measured per language on held-out set and recorded. (Outcome accuracy recorded in
 AI_MODEL_EVALUATION.md; per-language split: Hinglish/Hindi 35+26 cases, English 5+4 — English needs more cases.)
 
-## Phase 7 — Voice pipeline + mock telephony (₹0)
+## Phase 7 — Voice pipeline + mock telephony (₹0) — ✅ done (simulated; no real phone line)
+Status (2026-12-22): own frame-based voice pipeline (`backend/app/voice`): VAD, barge-in, silence/duration guards,
+honest dead-air accounting; simulated customers + `simulated` telephony provider run through the scheduler; outcome +
+audit trail end to end (test). Real audio on this PC (Windows English voices + Whisper small): 5/5 calls correct,
+customer waits ~2.9–3.7 s after speaking (too slow; see PERFORMANCE.md). Call History, Customer Responses, simulator
+microphone + spoken replies. Pipecat deferred to the live-telephony step (see ARCHITECTURE 2.5). Hindi audio is not
+tested with real speech: no Hindi voice on this PC and Whisper small is poor at Hindi.
 1. Pipecat pipeline with our ASR/TTS/NLU services; VAD, barge-in, silence and duration guards.
 2. MockTelephonyProvider streaming synthetic customer audio; full call end-to-end locally.
 3. Text-mode "call simulator" in the dashboard to talk to the bot by typing or browser microphone.

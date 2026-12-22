@@ -247,3 +247,8 @@ def analyse_audio(path: Path, *, min_seconds: float = 0.3, max_seconds: float = 
 
     r.status = "invalid" if r.issues else ("warning" if r.warnings else "valid")
     return r
+
+
+def decode_pcm16k(path: Path, max_seconds: float = 30.0) -> bytes | None:
+    """Any audio file ffmpeg understands (webm/ogg/mp3/wav) -> 16 kHz mono int16 PCM bytes, or None."""
+    return _decode(path, max_seconds)

@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Protocol
 
+from app.agent.tools import ToolCall
 from app.models.enums import CallStatus, Intent
 
 
@@ -26,8 +27,12 @@ class CallResult:
     confidence: float | None = None
     preferred_date: date | None = None
     duration_seconds: int = 0
-    transcript: list[dict[str, str]] = field(default_factory=list)
+    transcript: list[dict[str, Any]] = field(default_factory=list)
     opted_out: bool = False
+    # Set by voice providers that ran the conversation agent: its tool calls are applied by apply_call_result.
+    agent_calls: list[ToolCall] | None = None
+    outcome: str | None = None
+    events: list[dict[str, Any]] = field(default_factory=list)
 
 
 class LiveCallsBlocked(RuntimeError):

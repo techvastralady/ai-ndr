@@ -13,6 +13,7 @@ from app.api import (
     auth,
     benchmarks,
     brands,
+    calls,
     campaigns,
     health,
     integration,
@@ -75,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lab.catalog_router,
         benchmarks.router,
         agent.router,
+        calls.router,
     ):
         app.include_router(r)
     return app

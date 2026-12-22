@@ -53,3 +53,6 @@ gitleaks-report.json
 
 # Per-clip benchmark transcripts (large; regenerate with the bench command)
 ai_lab/benchmarks/results/*.details.jsonl
+
+# Simulated call recordings (synthetic voices; regenerate with app.voice.demo --record)
+ai_lab/benchmarks/recordings/

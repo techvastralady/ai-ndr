@@ -123,11 +123,93 @@ export function CallSimulator() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [speak, setSpeak] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [heard, setHeard] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const spokenCount = useRef(0);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [sim]);
+
+  // Voices installed on this computer only (localService): the text never leaves it.
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
+    const load = () => setVoices(window.speechSynthesis.getVoices().filter((v) => v.localService));
+    window.speechSynthesis.addEventListener("voiceschanged", load);
+    const t = window.setTimeout(load, 0);
+    return () => {
+      window.clearTimeout(t);
+      window.speechSynthesis.removeEventListener("voiceschanged", load);
+    };
+  }, []);
+  const simLanguage = sim?.language ?? language;
+  const want = simLanguage === "English" ? ["en-in", "en"] : ["hi-in", "hi", "en-in", "en"];
+  const voice = want.map((w) => voices.find((v) => v.lang.toLowerCase().startsWith(w))).find(Boolean) ?? null;
+  const voiceNote = !voice
+    ? "No voice is installed on this computer, so replies are not read aloud."
+    : simLanguage !== "English" && !voice.lang.toLowerCase().startsWith("hi")
+      ? `No Hindi voice on this computer: reading Hinglish with ${voice.name}, so it will sound off.`
+      : `Voice: ${voice.name}`;
+
+  useEffect(() => {
+    if (!sim) return;
+    const agentLines = sim.transcript.filter((l) => l.speaker === "agent");
+    const fresh = agentLines.slice(spokenCount.current);
+    spokenCount.current = agentLines.length;
+    if (!speak || !voice || fresh.length === 0) return;
+    for (const l of fresh) {
+      const u = new SpeechSynthesisUtterance(l.text);
+      u.voice = voice;
+      u.lang = voice.lang;
+      window.speechSynthesis.speak(u);
+    }
+  }, [sim, speak, voice]);
+
+  async function toggleRecording() {
+    if (!sim) return;
+    if (recording && recorder.current) {
+      recorder.current.stop();
+      return;
+    }
+    setError(null);
+    setHeard(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        setRecording(false);
+        const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+        const form = new FormData();
+        form.append("file", blob, rec.mimeType.includes("ogg") ? "rec.ogg" : "rec.webm");
+        setBusy(true);
+        try {
+          const r = await api<SimState & { heard: string; asr_latency_s: number }>(
+            `/brands/${brandId}/agent/sessions/${sim.session_id}/audio`,
+            { method: "POST", body: form },
+          );
+          setHeard(`Heard: "${r.heard || "(nothing)"}" in ${r.asr_latency_s}s`);
+          setSim(r);
+        } catch (err) {
+          setError(err);
+        } finally {
+          setBusy(false);
+        }
+      };
+      recorder.current = rec;
+      rec.start();
+      setRecording(true);
+      window.setTimeout(() => rec.state === "recording" && rec.stop(), 15000); // keep turns short
+    } catch (err) {
+      setError(err);
+    }
+  }
 
   async function start() {
     setError(null);
@@ -137,6 +219,8 @@ export function CallSimulator() {
         method: "POST",
         body: { scenario: { reason_code: reason, payment_mode: payment, language, customer_name: name || "Rahul" } },
       });
+      spokenCount.current = 0;
+      window.speechSynthesis?.cancel();
       setSim(s);
     } catch (err) {
       setError(err);
@@ -236,7 +320,21 @@ export function CallSimulator() {
               />
               <Button type="submit" disabled={sim.done || busy}>Say</Button>
               <Button type="button" disabled={sim.done || busy} onClick={() => void send("")}>Stay silent</Button>
+              <Button type="button" disabled={sim.done || (busy && !recording)} onClick={() => void toggleRecording()}>
+                {recording ? "Stop" : "Speak"}
+              </Button>
             </form>
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-zinc-500">
+              <label className="flex items-center gap-1">
+                <input type="checkbox" checked={speak} onChange={(e) => setSpeak(e.target.checked)} /> Read agent replies aloud
+              </label>
+              {speak && voiceNote && <span>{voiceNote}</span>}
+              {heard && <span>{heard}</span>}
+              <span>
+                &quot;Speak&quot; records up to 15 s and transcribes it on the server with the local Whisper model (nothing is
+                stored). Hindi recognition is poor with this model; English works.
+              </span>
+            </div>
           </div>
           <div className="space-y-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">

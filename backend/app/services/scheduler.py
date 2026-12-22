@@ -12,6 +12,8 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agent.platform_tools import apply_call_result
+from app.agent.reasons import reason_code_for
 from app.core.config import Settings
 from app.core.phone import mask_phone
 from app.models import Brand, CallAttempt, CallTask, Campaign, Customer, NdrEvent, OptOut
@@ -198,7 +200,16 @@ async def _process_task(
             "brand_name": brand.name,
             "order_number": ndr.order.order_number,
             "reason": ndr.reason,
+            "reason_code": ndr.reason_code or reason_code_for(ndr.reason, ndr.reason_text),
             "payment_mode": ndr.order.payment_mode,
+            "amount": str(ndr.order.amount),
+            "customer_name": customer.name,
+            "address_short": (ndr.order.address_line2 or ndr.order.address_line1 or "")[:60],
+            "pincode": ndr.order.pincode,
+            "city": ndr.order.city,
+            "ndr_attempt": ndr.attempt_number,
+            "today": now.astimezone(tz).date().isoformat(),
+            "local_time": now.astimezone(tz).replace(tzinfo=None).isoformat(),
         },
     )
     try:
@@ -229,26 +240,35 @@ async def record_outcome(
     task.attempt_count += 1
     task.last_call_status = result.status.value
     task.locked_until = None
-    session.add(
-        CallAttempt(
-            brand_id=task.brand_id,
-            call_task_id=task.id,
-            ndr_event_id=ndr.id,
-            attempt_number=task.attempt_count,
-            provider=provider_name,
-            provider_call_id=result.provider_call_id,
-            to_phone_masked=mask_phone(customer.phone),
-            status=result.status.value,
-            intent=result.intent.value if result.intent else None,
-            confidence=result.confidence,
-            duration_seconds=result.duration_seconds,
-            transcript=result.transcript,
-            started_at=now,
-            ended_at=now + timedelta(seconds=result.duration_seconds),
-        )
+    attempt = CallAttempt(
+        brand_id=task.brand_id,
+        call_task_id=task.id,
+        ndr_event_id=ndr.id,
+        attempt_number=task.attempt_count,
+        provider=provider_name,
+        provider_call_id=result.provider_call_id,
+        to_phone_masked=mask_phone(customer.phone),
+        status=result.status.value,
+        intent=result.intent.value if result.intent else None,
+        confidence=result.confidence,
+        duration_seconds=result.duration_seconds,
+        transcript=result.transcript,
+        started_at=now,
+        ended_at=now + timedelta(seconds=result.duration_seconds),
     )
+    session.add(attempt)
 
-    if result.opted_out:
+    if result.agent_calls is not None and result.status == CallStatus.ANSWERED:
+        # The conversation agent ran: apply exactly what it saved (delivery request, opt-out, escalation...).
+        report.answered += 1
+        applied = await apply_call_result(session, settings, ndr, result.agent_calls, attempt=attempt)
+        if applied.retry:
+            _schedule_retry(
+                campaign, task, ndr, now, tz, report, delay_minutes=180 if applied.outcome == "CALLBACK" else None
+            )
+        else:
+            task.status = TaskStatus.COMPLETED
+    elif result.opted_out:
         TenantRepository(session, OptOut, task.brand_id).add(
             OptOut(phone=customer.phone, source="call", reason="Asked not to be called")
         )

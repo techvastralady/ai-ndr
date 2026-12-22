@@ -1,0 +1,195 @@
+"""Speech services behind small interfaces, so mock and real engines are interchangeable.
+
+ASR:  OracleASR (test double that knows what the simulated customer said) · WhisperASR (faster-whisper, guarded).
+TTS:  MockTTS (speech-like noise, right duration) · SapiTTS (Windows built-in voices, English only on this PC).
+No engine here downloads anything by itself except WhisperASR, whose weights are already approved and cached.
+"""
+
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Protocol
+
+import numpy as np
+
+from app.voice.audio import SR, Audio, read_wav, speech_like
+
+
+@dataclass
+class ASRResult:
+    text: str
+    latency_s: float
+    language: str | None = None
+    note: str | None = None  # e.g. "timeout", "too_short", "loop_guard"
+
+
+class ASR(Protocol):
+    name: str
+
+    def transcribe(
+        self, audio: Audio, language: str | None, *, window_ms: tuple[int, int] | None = None
+    ) -> ASRResult: ...
+
+
+class TTS(Protocol):
+    name: str
+
+    def synthesize(self, text: str, language: str) -> Audio: ...
+
+
+# ---------------------------------------------------------------- test doubles
+@dataclass
+class SpeechLog:
+    """What the simulated customer said and when (ms on the call clock). Shared with OracleASR."""
+
+    entries: list[tuple[int, int, str]] = field(default_factory=list)
+
+    def said(self, t0: int, t1: int, text: str) -> None:
+        self.entries.append((t0, t1, text))
+
+    def between(self, t0: int, t1: int) -> str:
+        return " ".join(txt for a, b, txt in self.entries if a < t1 and b > t0 and txt).strip()
+
+
+class OracleASR:
+    """Returns exactly what the simulated customer said in that time window.
+
+    Tests the PIPELINE (turn-taking, barge-in, guards, saving) separately from recognition quality, which the
+    benchmark measures. Optional word error injection makes it imperfect on purpose."""
+
+    name = "oracle"
+
+    def __init__(self, log: SpeechLog, *, drop_every: int = 0, latency_s: float = 0.0) -> None:
+        self.log, self.drop_every, self.latency_s = log, drop_every, latency_s
+
+    def transcribe(self, audio: Audio, language: str | None, *, window_ms: tuple[int, int] | None = None) -> ASRResult:
+        text = self.log.between(*window_ms) if window_ms else ""
+        if self.drop_every and text:
+            words = text.split()
+            text = " ".join(w for i, w in enumerate(words, 1) if i % self.drop_every)
+        return ASRResult(text, self.latency_s, language)
+
+
+class MockTTS:
+    name = "mock"
+
+    def __init__(self, words_per_s: float = 2.8, seed: int = 0) -> None:
+        self.words_per_s, self.seed = words_per_s, seed
+
+    def synthesize(self, text: str, language: str) -> Audio:
+        words = max(1, len(text.split()))
+        seed = self.seed + int(hashlib.sha256(text.encode()).hexdigest()[:6], 16)
+        return Audio(speech_like(words / self.words_per_s, seed=seed), SR)
+
+
+# ---------------------------------------------------------------- real engines
+class WhisperASR:
+    """faster-whisper with guards so one bad clip can never stall a call.
+
+    Phase 6 benchmark: one noisy Hindi clip looped for ~115 minutes with default decoding. Guards here:
+    greedy decoding, no temperature fallback, no conditioning on previous text, a token budget proportional to
+    the clip length, and skipping clips that are too short or too long."""
+
+    name = "faster-whisper"
+
+    def __init__(
+        self,
+        model_id: str = "Systran/faster-whisper-small",
+        *,
+        cpu_threads: int = 8,
+        tokens_per_second: float = 6.0,
+        max_clip_s: float = 20.0,
+    ) -> None:
+        self.model_id, self.cpu_threads = model_id, cpu_threads
+        self.tokens_per_second, self.max_clip_s = tokens_per_second, max_clip_s
+        self._model: Any = None
+        self._lock = threading.Lock()
+
+    def load(self) -> None:
+        if self._model is None:
+            from faster_whisper import WhisperModel
+
+            self._model = WhisperModel(self.model_id, device="cpu", compute_type="int8", cpu_threads=self.cpu_threads)
+
+    def transcribe(self, audio: Audio, language: str | None, *, window_ms: tuple[int, int] | None = None) -> ASRResult:
+        t0 = time.perf_counter()
+        secs = audio.seconds
+        if secs < 0.3:
+            return ASRResult("", 0.0, language, "too_short")
+        if secs > self.max_clip_s:
+            audio = Audio(audio.pcm[: int(self.max_clip_s * audio.sr)], audio.sr)
+            secs = self.max_clip_s
+        self.load()
+        x = audio.pcm.astype(np.float32) / 32768.0
+        budget = int(10 + self.tokens_per_second * secs)
+        with self._lock:  # CTranslate2 model is used by one call at a time here
+            segments, info = self._model.transcribe(
+                x,
+                language=language,
+                beam_size=1,
+                temperature=0.0,
+                condition_on_previous_text=False,
+                without_timestamps=True,
+                max_new_tokens=min(budget, 440),
+                vad_filter=False,
+            )
+            text = " ".join(s.text.strip() for s in segments).strip()
+        words = text.split()
+        note = None
+        if len(words) > 8 and len(set(words)) < len(words) / 3:  # repetition loop: do not trust it
+            text, note = "", "loop_guard"
+        return ASRResult(text, time.perf_counter() - t0, getattr(info, "language", language), note)
+
+
+class SapiTTS:
+    """Windows' built-in voices through PowerShell (no install). This PC has English voices only (David, Zira):
+    Hindi needs a Windows language pack or an open TTS model, both owner decisions."""
+
+    name = "windows-sapi"
+
+    def __init__(self, voice: str = "Microsoft Zira Desktop", rate: int = 0, cache_dir: Path | None = None) -> None:
+        if sys.platform != "win32":
+            raise RuntimeError("SapiTTS needs Windows")
+        self.voice, self.rate = voice, rate
+        self.cache = cache_dir or Path(tempfile.gettempdir()) / "ndr-sapi"
+        self.cache.mkdir(parents=True, exist_ok=True)
+        ps = shutil.which("powershell")
+        if ps is None:
+            raise RuntimeError("PowerShell not found")
+        self._ps = ps
+
+    def synthesize(self, text: str, language: str) -> Audio:
+        key = hashlib.sha256(f"{self.voice}|{self.rate}|{text}".encode()).hexdigest()[:20]
+        out = self.cache / f"{key}.wav"
+        if not out.exists():
+            # The text and paths travel as environment variables, never inside the script: nothing to inject.
+            script = (
+                "Add-Type -AssemblyName System.Speech;"
+                "$s=New-Object System.Speech.Synthesis.SpeechSynthesizer;"
+                "$s.SelectVoice($env:NDR_TTS_VOICE);$s.Rate=[int]$env:NDR_TTS_RATE;"
+                "$f=New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000,"
+                "[System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen,[System.Speech.AudioFormat.AudioChannel]::Mono);"
+                "$s.SetOutputToWaveFile($env:NDR_TTS_OUT,$f);$s.Speak($env:NDR_TTS_TEXT);$s.Dispose()"
+            )
+            env = {
+                **os.environ,
+                "NDR_TTS_VOICE": self.voice,
+                "NDR_TTS_RATE": str(int(self.rate)),
+                "NDR_TTS_OUT": str(out),
+                "NDR_TTS_TEXT": text,
+            }
+            subprocess.run(  # noqa: S603 - fixed script, inputs via env, resolved executable
+                [self._ps, "-NoProfile", "-NonInteractive", "-Command", script],
+                check=True,
+                capture_output=True,
+                timeout=60,
+                env=env,
+            )
+        return read_wav(out.read_bytes())

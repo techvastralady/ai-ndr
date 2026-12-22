@@ -185,7 +185,17 @@ def load_holdout(path: Path = HOLDOUT_PATH) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def run_holdout_case(kit: Kit, nlu: NLU, case: dict[str, Any]) -> CaseResult:
+def whisper_style(text: str) -> str:
+    """How speech recognition writes the same words: capitalised, a comma after a leading yes/no, a full stop."""
+    t = text.strip()
+    if not t:
+        return t
+    t = re.sub(r"^(haan ji|haan|han|ji|yes|no|nahi|ok|okay)\b\s+", lambda m: m.group(1) + ", ", t, flags=re.I)
+    t = t[0].upper() + t[1:]
+    return t if t[-1] in ".?!" else t + "."
+
+
+def run_holdout_case(kit: Kit, nlu: NLU, case: dict[str, Any], *, punctuate: bool = False) -> CaseResult:
     """Held-out scenarios written separately from the kit: the call starts at the identity question."""
     ctx = sample_context(case["reason"], prepaid=bool(case.get("prepaid")))
     eng = DialogEngine(
@@ -195,7 +205,7 @@ def run_holdout_case(kit: Kit, nlu: NLU, case: dict[str, Any]) -> CaseResult:
     for line in case["turns"]:
         if eng.done:
             break
-        turn = eng.turn(line)
+        turn = eng.turn(whisper_style(line) if punctuate else line)
     silent = all(not t.strip() for t in case["turns"])
     follow = 0
     while not eng.done and follow < 3:
@@ -232,6 +242,7 @@ def evaluate(kit: Kit) -> dict[str, Any]:
     convs = [run_conversation(kit, nlu, c) for c in kit.conversations]
     holdout = [run_holdout_case(kit, nlu, c) for c in load_holdout()]
     holdout_v2 = [run_holdout_case(kit, nlu, c) for c in load_holdout(HOLDOUT_V2_PATH)]
+    punctuated = [run_holdout_case(kit, nlu, c, punctuate=True) for c in load_holdout() + load_holdout(HOLDOUT_V2_PATH)]
 
     def summary(rs: list[CaseResult]) -> dict[str, Any]:
         by: dict[str, list[bool]] = {}
@@ -253,7 +264,8 @@ def evaluate(kit: Kit) -> dict[str, Any]:
         "conversations": summary(convs),
         "holdout": summary(holdout),
         "holdout_v2": summary(holdout_v2),
-        "failed": [r.as_dict() for r in tests + convs + holdout + holdout_v2 if not r.passed],
+        "holdout_punctuated": summary(punctuated),
+        "failed": [r.as_dict() for r in tests + convs + holdout + holdout_v2 + punctuated if not r.passed],
         "skipped": skipped,
         "note": "Text-only evaluation on the kit's own examples with a scripted cooperative follow-up customer. "
         "Does not include speech recognition errors.",

@@ -117,6 +117,19 @@ only). Real calls add speech-recognition errors on top (see the ASR results). Ne
 consented) transcripts, add a third blind set, and consider the small-LLM fallback only for the turns rules miss.
 Per language: most cases are Hinglish/Hindi; English has only 9 held-out cases, too few for a separate number.
 
+## Voice pipeline end to end (Phase 7, 2026-12-22)
+`python -m app.voice.demo --real`: 5 English calls, agent voice Windows "David", customer voice Windows "Zira", phone
+line simulated (8 kHz μ-law), Whisper small int8 on this PC's CPU with loop guards. Report:
+`ai_lab/benchmarks/results/voice_e2e_cpu.json`.
+- First run: 4/5 correct. It exposed a real bug: Whisper writes "Yes, cancel it." and the agent's clause splitting
+  dropped the "yes" (fixed; a punctuated re-run of all 70 held-out scenarios is now part of the evaluation).
+- After the fix: **5/5 correct**, Whisper heard every English customer line correctly (WER 0 after normalisation).
+- Customer waiting time after they stop talking: **p50 2.9 s, max 3.6 s** (voice cached), **~3.7 s** on the first
+  uncached run = 0.7 s end-of-turn detection + ~2.2 s Whisper + ~0.8 s Windows voice start-up. Too slow for natural
+  calls; targets and options in PERFORMANCE.md.
+- Not covered: Hindi/Hinglish with real audio (no Hindi voice on this PC; Whisper small poor at Hindi), real phone
+  lines, many calls at once.
+
 ## Results
 
 ### ASR #1 — Whisper small (faster-whisper, int8, CPU) — 2026-12-22

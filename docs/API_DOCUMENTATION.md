@@ -54,6 +54,9 @@ JWT bearer tokens for dashboard users; `X-API-Key` for brand machine integration
 | POST | /brands/{id}/benchmarks/{run}/register | ai_lab:manage | Register the evaluated base model (not for mock runs) |
 | POST | /brands/{id}/agent/sessions | ai_lab:manage | Start a sandbox simulator call (`scenario` or `ndr_event_id`) |
 | POST | /brands/{id}/agent/sessions/{sid}/turns | ai_lab:manage | Customer says `text` ("" = silence) → agent reply, notes, tool calls |
+| POST | /brands/{id}/agent/sessions/{sid}/audio | ai_lab:manage | Multipart `file` (≤3 MB): transcribed by the local Whisper model, then sent as a turn. Not stored |
+| GET | /brands/{id}/calls[?outcome=&limit=&offset=] | calls:view | Call attempts with the agent's outcome fields and transcript (phones masked) |
+| GET | /brands/{id}/calls/summary | calls:view | Outcome counts, customer vs courier reason codes, fake attempts |
 | GET | /brands/{id}/agent/sessions/{sid} | ai_lab:manage | Current state of a simulator call (30 min lifetime) |
 | GET | /brands/{id}/agent/evaluation[?refresh=true] | ai_lab:manage | Agent scores + blind first-run numbers |
 

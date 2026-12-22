@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.7.0] — 2026-12-22 — Phase 7: voice pipeline and simulated calls
+- `app/voice`: 16 kHz frame pipeline with G.711 μ-law phone-line simulation, energy VAD, ASR/TTS interfaces
+  (OracleASR/MockTTS test doubles, guarded WhisperASR, Windows SAPI voices), `VoiceCall` with barge-in, silence and
+  max-duration guards and honest dead-air accounting, simulated customers (reaction delays, interruptions, silence,
+  noise). Own pipeline for now; Pipecat kept for the live telephony step.
+- `simulated` telephony provider: personas per phone number, full voice calls through the scheduler; the agent's
+  results are applied with `apply_call_result` (outcome fields, delivery request, opt-out, escalation, retry) and
+  audited. Never touches a phone network (same safety gate as `mock`).
+- Policy fix: a customer cancellation / "never ordered" is escalated for the brand to decide, never sent to the
+  courier automatically (same rule as Phase 3).
+- Agent fix found with real audio: "Yes, cancel it." (ASR punctuation) is now accepted; evaluation adds a punctuated
+  re-run of all held-out scenarios (70/70).
+- Real-audio run on this PC (`python -m app.voice.demo --real`): 5/5 English calls correct; response gap p50 2.9 s
+  (~3.7 s uncached) — too slow, see PERFORMANCE.md.
+- Dashboard: Call History (outcomes, real reasons, transcripts with interruptions), Customer Responses (outcomes,
+  customer vs courier reasons), simulator microphone (local Whisper, nothing stored) and spoken replies (local voices
+  only). API: `/brands/{id}/calls`, `/calls/summary`, `/agent/sessions/{sid}/audio`.
+
 ## [0.6.1] — 2026-12-22 — First real ASR benchmark
 - Whisper small (faster-whisper int8, CPU, this PC) on FLEURS test, 100 Hindi + 100 English clips, 3 conditions,
   0 failures. English usable (WER 6% clean, 10% phone line, 16% phone + noise); Hindi not usable (WER 59–69%).

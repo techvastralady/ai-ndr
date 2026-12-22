@@ -86,7 +86,21 @@ Swapping a telephony provider, courier, OMS, ASR model or TTS model means writin
 - Hard safety switch: `TELEPHONY_LIVE_CALLS_ENABLED=false` by default; live providers refuse to dial unless the switch is
   on **and** the destination is on an approved test list (until production approval).
 
-### 2.5 Voice engine (`voice_engine/`)
+### 2.5 Voice engine (`backend/app/voice/`) — built in Phase 7
+What exists: `audio.py` (16 kHz frames, G.711 μ-law, phone-line simulation), `vad.py` (energy VAD, adaptive noise
+floor, end-of-turn after 700 ms quiet, 15 s cap), `services.py` (ASR/TTS interfaces: OracleASR + MockTTS test doubles,
+WhisperASR with loop guards, Windows SAPI voices), `session.py` (VoiceCall: one 20 ms frame in, one out; barge-in,
+silence and max-duration guards; compute time inserted as dead air so measured gaps are real), `customer.py`
+(simulated customer with reaction delays, barge-ins, silence, noise), `telephony/simulated.py` (provider used by the
+scheduler; personas chosen per phone number). The engine never touches the database; the scheduler applies its tool
+calls with `apply_call_result`.
+
+Decision (Phase 7): our own small pipeline instead of Pipecat for now. Reasons: our dialog engine is turn-based and
+deterministic, tests run a 3-minute call in milliseconds on a virtual clock, and there is no live telephony to plug in
+yet. Pipecat (BSD-2) stays the plan for the live-call transport (provider WebSocket media streams, streaming ASR/TTS)
+once a telephony provider is approved; `VoiceCall.tick()` is the seam where it plugs in.
+
+Original plan (kept for the live step):
 - Built on **Pipecat** (open-source, BSD-2) pipelines — it already provides frame-based streaming, interruption handling,
   and serializers for Indian telephony providers' WebSocket media streams. Our own ASR/TTS/NLU are plugged in as Pipecat
   services. (Final decision after Phase 0 research check; LiveKit Agents is the fallback.)

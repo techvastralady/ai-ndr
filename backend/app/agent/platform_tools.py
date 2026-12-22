@@ -62,10 +62,11 @@ ACTION_FOR = {
     "RESCHEDULED": ActionType.RESCHEDULE,
     "REATTEMPT_ADDRESS_UPDATED": ActionType.UPDATE_ADDRESS,
     "REATTEMPT_PHONE_UPDATED": ActionType.UPDATE_PHONE,
-    "CANCEL_RTO": ActionType.CANCEL,
-    "ORDER_DENIED": ActionType.RTO,
 }
 NEEDS_HUMAN = {
+    # Returning a parcel is the brand's decision (same rule as the Phase 3 scheduler): record and escalate.
+    "CANCEL_RTO": "Customer wants to cancel: needs brand approval (no automatic cancel/RTO)",
+    "ORDER_DENIED": "Customer says they never placed this order: brand to decide on RTO",
     "ALREADY_DELIVERED": "Customer says the parcel was already delivered: verify with the courier",
     "SELF_PICKUP": "Customer will collect from the courier hub: ask the courier to hold the parcel",
     "WRONG_NUMBER": "Wrong number: find the customer's correct phone number",
@@ -162,6 +163,8 @@ async def apply_call_result(
             optouts.add(OptOut(phone=customer.phone, source="call", reason="Asked not to be called"))
         ndr.status, ndr.resolution_note = NdrStatus.CANCELLED, "Customer asked not to be called"
         outcome = res.outcome = "DO_NOT_CALL"
+        if attempt is not None and not attempt.outcome:
+            attempt.outcome = "DO_NOT_CALL"  # the kit's mark_do_not_call saves the outcome itself
     elif outcome in ACTION_FOR:
         new_address = None
         new_phone = None

@@ -1,0 +1,516 @@
+{
+ "mode": "real (SAPI English voices + faster-whisper-small int8 CPU)",
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD"
+ },
+ "calls": 5,
+ "passed": 5,
+ "response_gap_ms": {
+  "p50": 2920,
+  "p90": 3620,
+  "max": 3620
+ },
+ "asr_latency_s": {
+  "p50": 2.16,
+  "max": 2.27
+ },
+ "asr_mean_wer": 0.0,
+ "results": [
+  {
+   "id": "en_tomorrow",
+   "expected": "REATTEMPT_CONFIRMED",
+   "outcome": "REATTEMPT_CONFIRMED",
+   "passed": true,
+   "call_s": 28.62,
+   "wall_s": 7.35,
+   "barge_ins": 4,
+   "response_gap_ms": [
+    2820,
+    2860,
+    2880
+   ],
+   "compute_ms": [
+    {
+     "asr": 0.0,
+     "engine": 0.0,
+     "tts": 0.6
+    },
+    {
+     "asr": 2127.1,
+     "engine": 9.7,
+     "tts": 0.8
+    },
+    {
+     "asr": 2159.8,
+     "engine": 5.6,
+     "tts": 0.9
+    },
+    {
+     "asr": 2164.8,
+     "engine": 22.5,
+     "tts": 0.9
+    }
+   ],
+   "asr_turns": [
+    {
+     "said": "yes speaking",
+     "heard": "Yes speaking.",
+     "latency_s": 2.127,
+     "audio_s": 1.58,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "please deliver it tomorrow",
+     "heard": "Please deliver it tomorrow.",
+     "latency_s": 2.16,
+     "audio_s": 2.2,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "yes that's right",
+     "heard": "Yes, that's right.",
+     "latency_s": 2.165,
+     "audio_s": 1.72,
+     "wer": 0.0,
+     "note": null
+    }
+   ],
+   "transcript": [
+    {
+     "speaker": "agent",
+     "text": "Hello, I'm Riya, calling for Demo Store. Am I speaking with Rahul?",
+     "t_ms": 0
+    },
+    {
+     "speaker": "customer",
+     "text": "Yes speaking.",
+     "t_ms": 3860
+    },
+    {
+     "speaker": "agent",
+     "text": "The courier says you weren't available when they came. Shall I arrange delivery again for tomorrow?",
+     "t_ms": 5360
+    },
+    {
+     "speaker": "customer",
+     "text": "Please deliver it tomorrow.",
+     "t_ms": 10980
+    },
+    {
+     "speaker": "agent",
+     "text": "So the parcel will come on 23 December to Shanti Nagar, and please keep saat sau ninyanve rupaye ready. Is that right?",
+     "t_ms": 13100
+    },
+    {
+     "speaker": "customer",
+     "text": "Yes, that's right.",
+     "t_ms": 22500
+    },
+    {
+     "speaker": "agent",
+     "text": "Done, it's saved. Thank you, Rahul. The rider will call before coming, please pick up. Have a good day.",
+     "t_ms": 24140
+    }
+   ]
+  },
+  {
+   "id": "en_friday",
+   "expected": "RESCHEDULED",
+   "outcome": "RESCHEDULED",
+   "passed": true,
+   "call_s": 29.32,
+   "wall_s": 6.59,
+   "barge_ins": 4,
+   "response_gap_ms": [
+    2840,
+    2940,
+    2800
+   ],
+   "compute_ms": [
+    {
+     "asr": 0.0,
+     "engine": 0.0,
+     "tts": 0.5
+    },
+    {
+     "asr": 2149.0,
+     "engine": 4.1,
+     "tts": 1.0
+    },
+    {
+     "asr": 2238.9,
+     "engine": 19.1,
+     "tts": 0.8
+    },
+    {
+     "asr": 2107.2,
+     "engine": 3.4,
+     "tts": 1.0
+    }
+   ],
+   "asr_turns": [
+    {
+     "said": "yes",
+     "heard": "Yes.",
+     "latency_s": 2.149,
+     "audio_s": 1.26,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "not tomorrow, deliver on friday please",
+     "heard": "Not tomorrow. Deliver on Friday please.",
+     "latency_s": 2.239,
+     "audio_s": 3.58,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "yes",
+     "heard": "Yes.",
+     "latency_s": 2.107,
+     "audio_s": 1.26,
+     "wer": 0.0,
+     "note": null
+    }
+   ],
+   "transcript": [
+    {
+     "speaker": "agent",
+     "text": "Hello, I'm Riya, calling for Demo Store. Am I speaking with Rahul?",
+     "t_ms": 0
+    },
+    {
+     "speaker": "customer",
+     "text": "Yes.",
+     "t_ms": 3840
+    },
+    {
+     "speaker": "agent",
+     "text": "The courier says you weren't available when they came. Shall I arrange delivery again for tomorrow?",
+     "t_ms": 5020
+    },
+    {
+     "speaker": "customer",
+     "text": "Not tomorrow. Deliver on Friday please.",
+     "t_ms": 10660
+    },
+    {
+     "speaker": "agent",
+     "text": "So the parcel will come on 25 December to Shanti Nagar, and please keep saat sau ninyanve rupaye ready. Is that right?",
+     "t_ms": 14160
+    },
+    {
+     "speaker": "customer",
+     "text": "Yes.",
+     "t_ms": 23740
+    },
+    {
+     "speaker": "agent",
+     "text": "Done, it's saved. Thank you, Rahul. The rider will call before coming, please pick up. Have a good day.",
+     "t_ms": 24920
+    }
+   ]
+  },
+  {
+   "id": "en_cancel",
+   "expected": "CANCEL_RTO",
+   "outcome": "CANCEL_RTO",
+   "passed": true,
+   "call_s": 30.5,
+   "wall_s": 9.6,
+   "barge_ins": 5,
+   "response_gap_ms": [
+    2820,
+    2920,
+    2920,
+    3620
+   ],
+   "compute_ms": [
+    {
+     "asr": 0.0,
+     "engine": 0.0,
+     "tts": 0.6
+    },
+    {
+     "asr": 2128.3,
+     "engine": 4.2,
+     "tts": 1.0
+    },
+    {
+     "asr": 2220.6,
+     "engine": 8.9,
+     "tts": 0.8
+    },
+    {
+     "asr": 2228.6,
+     "engine": 6.6,
+     "tts": 0.8
+    },
+    {
+     "asr": 2172.2,
+     "engine": 1.0,
+     "tts": 760.5
+    }
+   ],
+   "asr_turns": [
+    {
+     "said": "yes",
+     "heard": "Yes.",
+     "latency_s": 2.128,
+     "audio_s": 1.26,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "I don't want it anymore",
+     "heard": "I don't want it anymore.",
+     "latency_s": 2.221,
+     "audio_s": 2.14,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "I found it cheaper somewhere else",
+     "heard": "I found it cheaper somewhere else.",
+     "latency_s": 2.229,
+     "audio_s": 2.64,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "yes cancel it",
+     "heard": "Yes, cancel it.",
+     "latency_s": 2.172,
+     "audio_s": 1.7,
+     "wer": 0.0,
+     "note": null
+    }
+   ],
+   "transcript": [
+    {
+     "speaker": "agent",
+     "text": "Hello, I'm Riya, calling for Demo Store. Am I speaking with Rahul?",
+     "t_ms": 0
+    },
+    {
+     "speaker": "customer",
+     "text": "Yes.",
+     "t_ms": 3840
+    },
+    {
+     "speaker": "agent",
+     "text": "The courier says you weren't available when they came. Shall I arrange delivery again for tomorrow?",
+     "t_ms": 5020
+    },
+    {
+     "speaker": "customer",
+     "text": "I don't want it anymore.",
+     "t_ms": 10640
+    },
+    {
+     "speaker": "agent",
+     "text": "Alright. May I ask the reason?",
+     "t_ms": 12700
+    },
+    {
+     "speaker": "customer",
+     "text": "I found it cheaper somewhere else.",
+     "t_ms": 16380
+    },
+    {
+     "speaker": "agent",
+     "text": "I understand. So shall I cancel the order? Yes or no?",
+     "t_ms": 18940
+    },
+    {
+     "speaker": "customer",
+     "text": "Yes, cancel it.",
+     "t_ms": 23060
+    },
+    {
+     "speaker": "agent",
+     "text": "Done, the order is cancelled. Thank you, Rahul.",
+     "t_ms": 24680
+    }
+   ]
+  },
+  {
+   "id": "en_callback",
+   "expected": "CALLBACK",
+   "outcome": "CALLBACK",
+   "passed": true,
+   "call_s": 17.66,
+   "wall_s": 4.45,
+   "barge_ins": 3,
+   "response_gap_ms": [
+    2820,
+    2960
+   ],
+   "compute_ms": [
+    {
+     "asr": 0.0,
+     "engine": 0.0,
+     "tts": 0.6
+    },
+    {
+     "asr": 2129.7,
+     "engine": 4.6,
+     "tts": 0.9
+    },
+    {
+     "asr": 2269.6,
+     "engine": 1.4,
+     "tts": 0.8
+    }
+   ],
+   "asr_turns": [
+    {
+     "said": "yes",
+     "heard": "Yes.",
+     "latency_s": 2.13,
+     "audio_s": 1.26,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "I'm in a meeting, call me in the evening",
+     "heard": "I'm in a meeting. Call me in the evening.",
+     "latency_s": 2.27,
+     "audio_s": 3.08,
+     "wer": 0.0,
+     "note": null
+    }
+   ],
+   "transcript": [
+    {
+     "speaker": "agent",
+     "text": "Hello, I'm Riya, calling for Demo Store. Am I speaking with Rahul?",
+     "t_ms": 0
+    },
+    {
+     "speaker": "customer",
+     "text": "Yes.",
+     "t_ms": 3840
+    },
+    {
+     "speaker": "agent",
+     "text": "The courier says you weren't available when they came. Shall I arrange delivery again for tomorrow?",
+     "t_ms": 5020
+    },
+    {
+     "speaker": "customer",
+     "text": "I'm in a meeting. Call me in the evening.",
+     "t_ms": 10640
+    },
+    {
+     "speaker": "agent",
+     "text": "Of course. What time should I call?",
+     "t_ms": 13640
+    }
+   ]
+  },
+  {
+   "id": "en_interrupt",
+   "expected": "RESCHEDULED",
+   "outcome": "RESCHEDULED",
+   "passed": true,
+   "call_s": 26.66,
+   "wall_s": 6.53,
+   "barge_ins": 4,
+   "response_gap_ms": [
+    2820,
+    2940,
+    2780
+   ],
+   "compute_ms": [
+    {
+     "asr": 0.0,
+     "engine": 0.0,
+     "tts": 0.6
+    },
+    {
+     "asr": 2124.2,
+     "engine": 3.0,
+     "tts": 0.8
+    },
+    {
+     "asr": 2220.7,
+     "engine": 26.1,
+     "tts": 0.9
+    },
+    {
+     "asr": 2084.9,
+     "engine": 4.5,
+     "tts": 1.0
+    }
+   ],
+   "asr_turns": [
+    {
+     "said": "yes",
+     "heard": "Yes.",
+     "latency_s": 2.124,
+     "audio_s": 1.26,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "wait, deliver it on thursday",
+     "heard": "Wait, deliver it on Thursday.",
+     "latency_s": 2.221,
+     "audio_s": 2.76,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "yes",
+     "heard": "Yes.",
+     "latency_s": 2.085,
+     "audio_s": 1.26,
+     "wer": 0.0,
+     "note": null
+    }
+   ],
+   "transcript": [
+    {
+     "speaker": "agent",
+     "text": "Hello, I'm Riya, calling for Demo Store. Am I speaking with Rahul?",
+     "t_ms": 0
+    },
+    {
+     "speaker": "customer",
+     "text": "Yes.",
+     "t_ms": 3840
+    },
+    {
+     "speaker": "agent",
+     "text": "The courier says you weren't available when they came. Shall I arrange delivery again for tomorrow?",
+     "t_ms": 5020
+    },
+    {
+     "speaker": "customer",
+     "text": "Wait, deliver it on Thursday.",
+     "t_ms": 8860
+    },
+    {
+     "speaker": "agent",
+     "text": "So the parcel will come on 24 December to Shanti Nagar, and please keep saat sau ninyanve rupaye ready. Is that right?",
+     "t_ms": 11540
+    },
+    {
+     "speaker": "customer",
+     "text": "Yes.",
+     "t_ms": 21100
+    },
+    {
+     "speaker": "agent",
+     "text": "Done, it's saved. Thank you, Rahul. The rider will call before coming, please pick up. Have a good day.",
+     "t_ms": 22280
+    }
+   ]
+  }
+ ]
+}

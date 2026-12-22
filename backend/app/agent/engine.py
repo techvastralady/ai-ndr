@@ -576,7 +576,7 @@ class DialogEngine:
                 nlu,
             )
         if p == "cancel_confirm":
-            if nlu.yes and not nlu.no and not nlu.listening_only:
+            if (nlu.yes and not nlu.no and not nlu.listening_only) or nlu.intent == "I043":
                 return self._save_and_close(f.outcome or "CANCEL_RTO", nlu)
             if nlu.intent == "I124" or nlu.no or nlu.slots.day:
                 f.outcome = None
@@ -1170,3 +1170,16 @@ class DialogEngine:
         f.callback_time = when
         self._tool("schedule_callback", callback_time=when, note=self._summary("CALLBACK"))
         return self._save_and_close("CALLBACK", nlu, closing=say)
+
+    def end_for_time(self) -> AgentTurn:
+        """The call reached its time limit (voice session guard): close politely and schedule a callback."""
+        if self.done:
+            return self._turn("", None)
+        return self._callback(
+            self._say(
+                "Main aapka zyada time nahi lungi. Team aapko jaldi call karegi. Dhanyavaad.",
+                "I won't take more of your time. Our team will call you back soon. Thank you.",
+            ),
+            None,
+            when="tomorrow",
+        )
