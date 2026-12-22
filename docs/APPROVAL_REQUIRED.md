@@ -15,6 +15,18 @@ Format per request: action · why · cost? · expected INR · if declined · dec
 | `INTEGRATIONS_MODE=live` | mock | Approval per store/courier account |
 | `ALLOW_CUSTOMER_AUDIO_TRAINING` | false | Approval + documented legal basis and customer consent |
 
+## Open request #4 — model and dataset downloads for Phase 5 benchmarks
+| What | Source | Licence | Size | Where |
+|---|---|---|---|---|
+| faster-whisper-small (Whisper small, CTranslate2) | huggingface.co/Systran/faster-whisper-small | MIT | 0.49 GB | this PC (CPU) |
+| FLEURS test audio, 100 clips each hi/gu/en | huggingface.co/datasets/google/fleurs | CC-BY-4.0 | ≤ 1.09 GB (hi 249 MB, gu 551 MB, en 290 MB archives; usually less) | this PC |
+| Whisper large-v3-turbo (CTranslate2) | huggingface.co/deepdml/faster-whisper-large-v3-turbo-ct2 | MIT | 1.62 GB | Colab/Kaggle |
+| IndicConformer 600M multilingual (gated, accept terms) | huggingface.co/ai4bharat/indic-conformer-600m-multilingual | MIT | 2.56 GB | Colab/Kaggle |
+| Indic Parler-TTS (gated, accept terms) | huggingface.co/ai4bharat/indic-parler-tts | Apache-2.0 | 3.76 GB | Colab/Kaggle |
+| Maya 2 Native | huggingface.co/maya-research/maya2-native | Apache-2.0 | 5.06 GB | Colab/Kaggle (≥12 GB VRAM) |
+Cost: ₹0 (free downloads; free notebook GPUs, not guaranteed). Disk on this PC: ~1.6 GB of ~32 GB free.
+If declined: harness stays tested with mocks only; no real accuracy numbers.
+
 ## Standing rules (always require approval)
 GPU purchase · paid cloud/API · payment details · production deploy · DNS · real calls · customer messages ·
 real customer data import · training on customer audio · voice cloning of a real person · deleting important data ·

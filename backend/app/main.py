@@ -10,6 +10,7 @@ from app.api import (
     api_keys,
     audit_logs,
     auth,
+    benchmarks,
     brands,
     campaigns,
     health,
@@ -71,6 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         integrations.inbound,
         lab.router,
         lab.catalog_router,
+        benchmarks.router,
     ):
         app.include_router(r)
     return app

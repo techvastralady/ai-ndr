@@ -50,6 +50,9 @@ JWT bearer tokens for dashboard users; `X-API-Key` for brand machine integration
 | GET | /model-catalog?task= , POST /model-catalog/seed | signed in / super admin | Open-weight model catalogue |
 | GET/POST | /brands/{id}/models, POST /models/{mid}/status, PATCH /models/{mid} | ai_lab:manage | Registry (notes only editable) |
 
+| GET/POST | /brands/{id}/benchmarks[?task=], GET /benchmarks/{run} | ai_lab:manage | Import / list benchmark reports |
+| POST | /brands/{id}/benchmarks/{run}/register | ai_lab:manage | Register the evaluated base model (not for mock runs) |
+
 Outbound webhook body: `{"event": "...", "created_at": "...", "data": {...}}`; events `ndr.created`,
 `ndr.action_updated`, `call.completed`, `ndr.status_changed`. Verify: HMAC-SHA256(secret, f"{t}.{raw_body}").
 

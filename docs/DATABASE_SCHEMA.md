@@ -29,6 +29,10 @@ expiry, revocation) · dataset_versions (immutable: manifest key + SHA-256, stat
 model_versions (base model, dataset version, config, metrics, checkpoint + SHA-256, status, commercial flag) — all
 RLS-protected. model_catalog is global (no brand data), read by all signed-in users, seeded by `app.cli migrate`.
 
+## Implemented (migration 0004)
+benchmark_runs (RLS): run_id (unique per brand), task, engine, model_id, catalog link, is_mock, dataset name/licence/
+manifest hash, headline metrics, hardware, full report JSON + SHA-256.
+
 ## Planned
 
 Global: `brands`, `users`, `memberships(user_id, brand_id, role)`, `api_keys`, `audit_logs`, `model_registry`, `languages`.

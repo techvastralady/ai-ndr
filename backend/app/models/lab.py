@@ -145,3 +145,29 @@ class ModelVersion(IdMixin, TimestampMixin, Base):
     notes: Mapped[str] = mapped_column(Text, default="")
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     promoted_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+
+
+class BenchmarkRun(IdMixin, Base):
+    """An imported benchmark report (from this PC or a Colab/Kaggle notebook). Immutable once imported."""
+
+    __tablename__ = "benchmark_runs"
+    __table_args__ = (UniqueConstraint("brand_id", "run_id"),)
+
+    brand_id: Mapped[uuid.UUID] = brand_fk()
+    run_id: Mapped[str] = mapped_column(String(64))
+    task: Mapped[str] = mapped_column(String(10))  # asr | tts
+    engine: Mapped[str] = mapped_column(String(60))
+    model_id: Mapped[str] = mapped_column(String(200))
+    catalog_model_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("model_catalog.id", ondelete="SET NULL"))
+    is_mock: Mapped[bool] = mapped_column(Boolean)
+    dataset_name: Mapped[str | None] = mapped_column(String(200))
+    dataset_license: Mapped[str | None] = mapped_column(String(60))
+    manifest_sha256: Mapped[str | None] = mapped_column(String(64))
+    items: Mapped[int] = mapped_column(Integer, default=0)
+    headline: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)  # wer_clean, wer_telephone, rtf, ...
+    hardware: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    report: Mapped[dict[str, Any]] = mapped_column(JSON)
+    report_sha256: Mapped[str] = mapped_column(String(64))
+    notes: Mapped[str] = mapped_column(Text, default="")
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime())

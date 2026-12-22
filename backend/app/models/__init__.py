@@ -3,7 +3,15 @@
 from app.models.api_key import ApiKey
 from app.models.audit import AuditLog
 from app.models.brand import Brand
-from app.models.lab import CatalogModel, ConsentRecord, Dataset, DatasetItem, DatasetVersion, ModelVersion
+from app.models.lab import (
+    BenchmarkRun,
+    CatalogModel,
+    ConsentRecord,
+    Dataset,
+    DatasetItem,
+    DatasetVersion,
+    ModelVersion,
+)
 from app.models.ndr import (
     CallAttempt,
     CallTask,
@@ -22,6 +30,7 @@ from app.models.ndr import (
 from app.models.user import Membership, RefreshToken, User
 
 __all__ = [
+    "BenchmarkRun",
     "CatalogModel",
     "ConsentRecord",
     "Dataset",
@@ -71,4 +80,5 @@ RLS_TABLES = (
     "consent_records",
     "dataset_versions",
     "model_versions",
+    "benchmark_runs",
 )

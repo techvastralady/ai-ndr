@@ -41,6 +41,16 @@ Only use data you are allowed to use:
 8. **Promote**: candidate → staging → production. Production needs real metrics and commercial clearance; promoting
    retires the previous production model for that task. Registered versions are never overwritten.
 
+## Benchmarking a model (Phase 5)
+1. Pick test data: FLEURS (public baseline) via `scripts/prepare_fleurs.py`, or a frozen dataset version's
+   manifest (download it from the Versions tab; pass `--audio-root backend/storage/blobs`).
+2. Run on this PC (small models, CPU) or in `ai_lab/notebooks/asr_benchmark.ipynb` / `tts_benchmark.ipynb`
+   (free GPU): `python -m app.lab.bench asr --engine faster-whisper --model Systran/faster-whisper-small
+   --manifest data/fleurs/manifest.jsonl --out results/whisper_small.json`
+3. Import the `.json` report on the ASR/TTS Models page. Keep the `.details.jsonl` file (per-utterance errors)
+   locally for error analysis; it is never uploaded.
+4. Click **Register** to record the evaluated base model as a candidate in the Model Registry.
+
 ## How much data?
 Rough guidance, to be confirmed by our own benchmarks: speech recognition fine-tuning starts to help with a few hours
 of transcribed audio per language and gets reliably better with tens of hours; a custom voice needs roughly

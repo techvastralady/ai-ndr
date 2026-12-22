@@ -69,8 +69,36 @@ recorded per dataset), resampled to 8 kHz μ-law to mimic phone audio, plus nois
 Metrics: WER, CER per language; code-switch subset WER; noisy WER; latency p50/p95; RAM/VRAM; TTS MOS-style listening
 panel (owner + 2 native speakers per language) and intelligibility via ASR round-trip.
 
+## Benchmark harness (built in Phase 5)
+`python -m app.lab.bench asr|tts ...` (see `backend/app/lab/bench/`), also used by the Colab/Kaggle notebooks in
+`ai_lab/notebooks/`. Reports are JSON; import them in the dashboard (ASR/TTS Models → Import benchmark report).
+
+Metric definitions (fixed so runs are comparable):
+- **WER / CER**: corpus-level (errors summed over the set ÷ reference length), after `normalize_transcript`
+  (punctuation, case, Indic digits). CER counts Unicode code points, spaces removed; vowel signs count.
+  Substitutions / deletions / insertions are reported separately.
+- **Groups**: overall, per language, and the code-switched subset.
+- **Conditions**: `clean`; `telephone` (300–3400 Hz, 8 kHz G.711 μ-law round trip); `noisy_snr10`, `noisy_snr5`
+  (pink noise at exact SNR, fixed seed); `telephone_snr10`. Self-tests confirm SNR to ±0.1 dB and that the phone
+  line removes a 5 kHz tone.
+- **Speed**: per-utterance latency p50/p95, real-time factor (processing ÷ audio duration), model load time,
+  peak process RAM (psutil sampling). GPU memory is recorded by the GPU notebooks via `hardware`.
+- **TTS**: RTF, time to first audio (streaming engines), intelligibility = CER of an ASR "judge" listening to the
+  synthesised audio (clean and phone line). Naturalness is **not** automated: `listening_test.csv` + WAVs for a
+  native-speaker 1–5 rating panel.
+
+Adapter status (`engines.VERIFIED`): mock engines verified; faster-whisper, HF Whisper, NeMo IndicConformer,
+Indic Parler-TTS and Maya 2 Native follow their model cards but are **unverified until a real run**.
+This PC (Ryzen 7 7735HS, 13 GB RAM, no CUDA): `faster-whisper` + CTranslate2 load fine (int8 CPU supported).
+
+Test data plan: FLEURS test splits (CC-BY-4.0, read speech: a baseline, not phone calls) for hi/gu/en; the
+synthetic NDR sentences for TTS; brand datasets (consented recordings) via their version manifests. There is no
+open code-switched Hindi/Gujarati-English phone-call test set; that gap can only be closed with consented
+recordings.
+
 ## Results
-_(empty — filled in Phase 5)_
+No real model has been benchmarked yet. Downloads of model weights and FLEURS audio are waiting for owner
+approval (APPROVAL_REQUIRED.md #4). Results will be added here with hardware, dataset hash and date.
 
 ## Sources
 Model cards on huggingface.co for each listed repo id; github.com/pipecat-ai/pipecat; github.com/snakers4/silero-vad;

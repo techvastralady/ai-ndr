@@ -58,12 +58,16 @@ with commercial-use propagation, 234-item synthetic intent set, 6 dashboard page
 Known limits: synthetic text not yet reviewed by native speakers and skewed to RESCHEDULE (105/234); no training or
 benchmark has run yet (Phase 5/6).
 
-## Phase 5 — ASR/TTS benchmarking (₹0 using free notebooks; CPU locally)
+## Phase 5 — ASR/TTS benchmarking (₹0 using free notebooks; CPU locally) — 🔄 harness ✅ · real runs ⛔ awaiting download approval
 1. Benchmark harness: WER/CER per language, code-switch subset, noise-augmented subset (8 kHz telephone simulation),
    latency + RAM/VRAM.
 2. Run candidates on CPU locally (small models) and GPU in Colab/Kaggle notebooks.
 3. Record results in AI_MODEL_EVALUATION.md; pick default ASR + TTS per language.
 **Honest note:** free GPU availability is not guaranteed; quotas change. If unavailable, CPU-only results come first.
+Status 2026-12-22: ✅ metrics, conditions, engine adapters, runner + CLI, report import/registry link, dashboard
+comparison tables, Colab/Kaggle notebooks, FLEURS prep script (no remote code), 15 tests.
+⛔ Next: (a) owner approves downloads (#4), (b) CPU run of Whisper small on this PC, (c) owner runs the GPU
+notebooks (needs Google/Kaggle + Hugging Face sign-in and accepting AI4Bharat terms), (d) import, pick defaults.
 
 ## Phase 6 — Conversation engine & intent classification (₹0)
 1. Rule/lexicon NLU + date parser; Hindi/Gujarati/English/Hinglish test sets (≥300 labelled utterances to start).

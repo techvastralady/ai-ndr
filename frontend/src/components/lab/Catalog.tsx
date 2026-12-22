@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { Badge, Card, ErrorText, PageHeader, Table } from "@/components/ui";
+import { Badge, Button, Card, ErrorText, PageHeader, Table } from "@/components/ui";
 
 export type CatalogModel = {
   id: string;
@@ -107,14 +107,124 @@ export function BrandModels({ task }: { task: string }) {
   );
 }
 
+type BenchRun = {
+  id: string; run_id: string; task: string; engine: string; model_id: string; catalog_model_id: string | null;
+  is_mock: boolean; dataset_name: string | null; dataset_license: string | null; items: number;
+  headline: Record<string, number | string>; hardware: Record<string, unknown>; notes: string; created_at: string;
+};
+
+const fmt = (v: unknown, pct = false) =>
+  typeof v === "number" ? (pct ? `${(v * 100).toFixed(1)}%` : v.toFixed(2)) : "—";
+
+export function BenchmarkRuns({ task }: { task: "asr" | "tts" }) {
+  const { api, brandId } = useAuth();
+  const [rows, setRows] = useState<BenchRun[]>([]);
+  const [error, setError] = useState<unknown>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const base = `/brands/${brandId}/benchmarks`;
+  const load = useCallback(() => {
+    if (brandId) api<BenchRun[]>(`${base}?task=${task}`).then(setRows).catch(setError);
+  }, [api, base, brandId, task]);
+  useEffect(() => { load(); }, [load]);
+
+  async function importFiles(files: FileList | null) {
+    setError(null);
+    setMsg(null);
+    for (const f of Array.from(files ?? [])) {
+      try {
+        const report = JSON.parse(await f.text());
+        await api(base, { method: "POST", body: { report } });
+        setMsg(`Imported ${f.name}`);
+      } catch (err) {
+        setError(err instanceof SyntaxError ? new Error(`${f.name} is not JSON (upload the .json report, not .details.jsonl)`) : err);
+      }
+    }
+    load();
+  }
+
+  const asrCols = ["wer_clean", "wer_telephone", "wer_telephone_snr10", "wer_hi_telephone", "wer_gu_telephone", "wer_en_telephone"];
+  return (
+    <Card title="Benchmark results" actions={
+      <label className="cursor-pointer rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500">
+        Import benchmark report
+        <input type="file" accept=".json,application/json" multiple className="hidden" onChange={(e) => importFiles(e.target.files)} />
+      </label>
+    }>
+      <p className="mb-3 text-sm text-zinc-500">
+        {task === "asr"
+          ? "Word error rate (WER): share of words the model gets wrong. Lower is better. Telephone = 8 kHz phone line; snr10 = background noise."
+          : "RTF below 1 means faster than real time. Intelligibility CER: how much a speech-to-text model mishears the voice (lower = clearer). Naturalness needs a human listening panel."}
+        {" "}Runs come from <code>python -m app.lab.bench</code> or the Colab/Kaggle notebooks in <code>ai_lab/notebooks</code>.
+      </p>
+      {msg && <p className="mb-2 text-sm text-emerald-700">{msg}</p>}
+      <ErrorText error={error} />
+      <Table head={task === "asr"
+        ? ["Model", "Data", ...asrCols.map((c) => c.replace("wer_", "WER ").replaceAll("_", " ")), "RTF", "RAM", ""]
+        : ["Model", "Data", "Lang", "RTF", "1st audio", "Intelligibility", "Phone", "RAM", ""]}
+        empty={rows.length ? undefined : "No benchmark runs imported yet."}>
+        {rows.map((r) => {
+          const h = r.headline;
+          const name = (
+            <td className="px-3 py-2">
+              <div className="font-medium">{r.model_id}</div>
+              <div className="text-xs text-zinc-500">{r.engine} · {String(h.device ?? "")} {r.is_mock && <Badge tone="amber">TEST RUN (mock), not a model</Badge>}</div>
+            </td>
+          );
+          const data = <td className="px-3 py-2 text-xs">{r.dataset_name ?? "—"}<div className="text-zinc-500">{r.items} items · {r.dataset_license}</div></td>;
+          const reg = (
+            <td className="px-3 py-2 text-right">
+              {!r.is_mock && r.catalog_model_id && (
+                <Button variant="secondary" onClick={async () => {
+                  setError(null);
+                  try {
+                    const m = await api<{ name: string; version: number }>(`${base}/${r.id}/register`, { method: "POST", body: { name: `${task}-${r.model_id.split("/").pop()}` } });
+                    setMsg(`Registered ${m.name} v${m.version} as a candidate in the Model Registry`);
+                  } catch (err) { setError(err); }
+                }}>Register</Button>
+              )}
+            </td>
+          );
+          if (task === "asr") {
+            return (
+              <tr key={r.id}>
+                {name}{data}
+                {asrCols.map((c) => <td key={c} className="px-3 py-2 tabular-nums">{fmt(h[c], true)}</td>)}
+                <td className="px-3 py-2 tabular-nums">{fmt(h.rtf_clean)}</td>
+                <td className="px-3 py-2 tabular-nums">{fmt(h.peak_ram_mb ? Number(h.peak_ram_mb) / 1024 : undefined)} GB</td>
+                {reg}
+              </tr>
+            );
+          }
+          const langs = Object.keys(h).filter((k) => k.startsWith("rtf_")).map((k) => k.slice(4));
+          return langs.map((l, i) => (
+            <tr key={`${r.id}-${l}`}>
+              {i === 0 ? name : <td />}{i === 0 ? data : <td />}
+              <td className="px-3 py-2">{l}</td>
+              <td className="px-3 py-2 tabular-nums">{fmt(h[`rtf_${l}`])}</td>
+              <td className="px-3 py-2 tabular-nums">{h[`ttfa_p50_s_${l}`] !== undefined ? `${fmt(h[`ttfa_p50_s_${l}`])} s` : "—"}</td>
+              <td className="px-3 py-2 tabular-nums">{fmt(h[`intelligibility_cer_${l}`], true)}</td>
+              <td className="px-3 py-2 tabular-nums">{fmt(h[`intelligibility_cer_phone_${l}`], true)}</td>
+              <td className="px-3 py-2 tabular-nums">{i === 0 ? `${fmt(h.peak_ram_mb ? Number(h.peak_ram_mb) / 1024 : undefined)} GB` : ""}</td>
+              {i === 0 ? reg : <td />}
+            </tr>
+          ));
+        })}
+      </Table>
+    </Card>
+  );
+}
+
 export function TaskModelsPage({ task, title, phase, intro }: { task: string; title: string; phase: number; intro: string }) {
   return (
     <div className="space-y-6">
       <PageHeader title={title} description={intro} />
-      <p className="rounded-md bg-indigo-50 px-3 py-2 text-sm text-indigo-800">
-        Benchmarking (accuracy, latency and memory on Hindi, Gujarati, English and code-switched telephone audio) happens in Phase {phase}.
-        Until then nothing here claims a model is good, only that its licence and size are known.
-      </p>
+      {task === "nlu" ? (
+        <p className="rounded-md bg-indigo-50 px-3 py-2 text-sm text-indigo-800">
+          Intent-model evaluation arrives in Phase {phase}. Nothing here claims a model is good yet, only that its licence and size are known.
+        </p>
+      ) : (
+        <BenchmarkRuns task={task as "asr" | "tts"} />
+      )}
       <CatalogTable task={task} />
       <BrandModels task={task} />
     </div>
