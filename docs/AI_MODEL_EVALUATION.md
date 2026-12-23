@@ -180,6 +180,24 @@ Next: benchmark an Indic-specialised model for Hindi (IndicConformer Hindi, veri
 `ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large`) and Whisper large-v3-turbo on a free notebook GPU —
 both need owner approval for the download (APPROVAL_REQUIRED.md #4).
 
+### Indic Parler-TTS on Colab T4 (measured 2026-12-23)
+Free Colab T4 GPU (15 GB), fp32, no streaming. `results/tts_indic_parler.json` (60 synthetic NDR sentences).
+| | Hindi/Hinglish (44) | English (16) |
+|---|---|---|
+| Time per sentence p50 / p95 | 6.1 s / 9.5 s | 5.3 s / 6.7 s |
+| Real-time factor | 2.19 (2.2× SLOWER than real time) | 2.17 |
+| Intelligibility CER, clean / phone line | 61% / 64% (not trustworthy, see below) | 4.7% / 4.0% |
+Model load 43 s, peak RAM 6.3 GB.
+- The Hindi CER is not a fair score: the benchmark fed the raw romanised Hinglish sentences, while real calls convert
+  them to Devanagari first (`app.voice.hinglish.to_devanagari`). Re-run with conversion before judging Hindi quality.
+- Listening test: 4 agent lines converted to Devanagari took 13–20 s each for 6–9 s of audio (same RTF ≈ 2.2).
+  The WAVs are in the Colab session (`/content/listen`) for the owner to compare with Priyamvada.
+- Conclusion: on a free T4 it is far too slow for live calls (a caller would wait 6–20 s per reply). Possible routes:
+  pre-generate fixed phrases, fp16 + batching on a bigger GPU (needs approval: paid), or a faster model.
+- Colab fixes needed (now in the notebook generator): Colab ships CUDA 13, so faster-whisper needs
+  `nvidia-cublas-cu12`/`nvidia-cudnn-cu12` on LD_LIBRARY_PATH; parler-tts downgrades protobuf (reinstall >=5.29) and
+  transformers must not import TensorFlow (`USE_TF=0`); the HF token is read from the Colab secret `HF_TOKEN`.
+
 ## Sources
 Model cards on huggingface.co for each listed repo id; github.com/pipecat-ai/pipecat; github.com/snakers4/silero-vad;
 github.com/AI4Bharat/vistaar; github.com/AI4Bharat/Indic-TTS.
