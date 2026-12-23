@@ -70,5 +70,6 @@ exclude = ["alembic/"]
 [[tool.mypy.overrides]]
 # Optional ML / benchmark libraries: installed only in benchmark environments (notebooks, GPU machines).
 module = ["torch", "torch.*", "transformers", "transformers.*", "faster_whisper", "nemo", "nemo.*",
-          "parler_tts", "parler_tts.*", "websockets", "websockets.*", "psutil"]
+          "parler_tts", "parler_tts.*", "websockets", "websockets.*", "psutil",
+          "piper", "piper.*"]
 ignore_missing_imports = true

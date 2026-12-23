@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0-rc3] — 2026-12-23 — Hindi voice (evaluation): Priyamvada
+- Owner approved downloading an Indian-language voice and chose **Priyamvada** (Piper, female Hindi). Piper voices run
+  on this PC's CPU ~14× faster than real time. Evaluation only: their licences are non-commercial (catalogued; not a
+  project dependency; live calls refuse the engine).
+- Hinglish → Devanagari conversion (`app/voice/hinglish.py`): hand-checked lexicon for the kit's whole vocabulary
+  (English loanwords spelled as said in Hinglish), common names, spoken Hindi numbers (dates, amounts in Indian
+  grouping, phone numbers digit by digit), phonetic rules for anything else. Every kit reply converts fully.
+- `PiperTTS` engine; brand Voice Configuration lists "Hindi voices on this PC"; the simulator reads agent replies in
+  the brand's server voice (falls back to a voice on the user's computer).
+- `python -m app.voice.demo --hindi --record DIR`: full Hinglish calls (agent Priyamvada, customer Rohan; oracle ASR).
+  3/3 correct outcomes; agent voice starts ~0.9 s after the customer stops (without speech recognition time).
+
 ## [1.0.0-rc2] — 2026-12-23 — Fix: numpy and psutil are core dependencies
 - The voice pipeline (Phase 7) imports numpy, but numpy only came with the optional `bench` extras. On GitHub CI the
   type check has failed since Phase 7, and the production Docker image could not start the API (found by the new

@@ -52,6 +52,25 @@ SCENARIOS: list[dict[str, Any]] = [
 ]
 
 
+HINDI_SCENARIOS: list[dict[str, Any]] = [
+    {
+        "id": "hi_parso",
+        "lines": ["haan ji boliye", "kal nahi, parso bhejna shaam ko", "haan sahi hai"],
+        "expected": "RESCHEDULED",
+    },
+    {
+        "id": "hi_address",
+        "lines": ["haan", "address galat hai", "flat 12", "MG road", "Hanuman mandir ke paas", "haan"],
+        "expected": "REATTEMPT_ADDRESS_UPDATED",
+    },
+    {
+        "id": "hi_interrupt",
+        "lines": ["haan", Line("ruko ruko, parso bhejna", barge_in_after_ms=1500), "haan"],
+        "expected": "RESCHEDULED",
+    },
+]
+
+
 class _LoggingASR:
     """Wraps an ASR to keep (what was said, what was heard, latency) per customer turn."""
 
@@ -76,17 +95,25 @@ class _LoggingASR:
 
 
 def run_scenario(
-    sc: dict[str, Any], *, asr: ASR | None, agent_tts: TTS, customer_tts: TTS, record: Path | None = None
+    sc: dict[str, Any],
+    *,
+    asr: ASR | None,
+    agent_tts: TTS,
+    customer_tts: TTS,
+    record: Path | None = None,
+    language: str = "English",
 ) -> dict[str, Any]:
     ctx = sample_context("N01")
-    ctx.language = "English"
+    ctx.language = language
     engine = DialogEngine(
         get_kit(), ctx, ValidatingToolExecutor(ctx.today), settings={"brand_name": "Demo Store"}, now=NOON
     )
     log = SpeechLog()
     lasr = _LoggingASR(asr or OracleASR(log), log)
     call = VoiceCall(engine, lasr, agent_tts)
-    customer = SimulatedCustomer(sc["lines"], customer_tts, log, language="en", fallback=cooperative)
+    customer = SimulatedCustomer(
+        sc["lines"], customer_tts, log, language="en" if language == "English" else "hi", fallback=cooperative
+    )
     left: list[np.ndarray] = []
     right: list[np.ndarray] = []
     t0 = time.perf_counter()
@@ -125,25 +152,45 @@ def main() -> None:
     ap.add_argument("--real", action="store_true", help="Windows voices + faster-whisper (English)")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--record", type=Path, help="write one WAV per call (customer + agent mixed)")
+    ap.add_argument(
+        "--hindi",
+        action="store_true",
+        help="Hinglish calls with the Piper Hindi voices (agent priyamvada, customer rohan); "
+        "oracle ASR because Whisper small is poor at Hindi. Evaluation only (non-commercial voices).",
+    )
     a = ap.parse_args()
-    if a.real:
+    scenarios, language = SCENARIOS, "English"
+    asr: ASR | None
+    agent_tts: TTS
+    customer_tts: TTS
+    if a.hindi:
+        from app.voice.services import PiperTTS
+
+        asr, agent_tts, customer_tts = None, PiperTTS("priyamvada"), PiperTTS("rohan")
+        scenarios, language = HINDI_SCENARIOS, "Hinglish"
+    elif a.real:
         from app.voice.services import SapiTTS, WhisperASR
 
         whisper = WhisperASR()
         whisper.load()
-        asr: ASR | None = whisper
-        agent_tts: TTS = SapiTTS("Microsoft David Desktop")
-        customer_tts: TTS = SapiTTS("Microsoft Zira Desktop")
+        asr = whisper
+        agent_tts = SapiTTS("Microsoft David Desktop")
+        customer_tts = SapiTTS("Microsoft Zira Desktop")
     else:
         asr, agent_tts, customer_tts = None, MockTTS(), MockTTS(seed=5)
     results = [
-        run_scenario(sc, asr=asr, agent_tts=agent_tts, customer_tts=customer_tts, record=a.record) for sc in SCENARIOS
+        run_scenario(sc, asr=asr, agent_tts=agent_tts, customer_tts=customer_tts, record=a.record, language=language)
+        for sc in scenarios
     ]
     gaps = sorted(g for r in results for g in r["response_gap_ms"][1:])  # skip the greeting
     asr_lat = sorted(t["latency_s"] for r in results for t in r["asr_turns"] if t["heard"] or t["said"])
     wers = [t["wer"] for r in results for t in r["asr_turns"] if t["wer"] is not None]
     report = {
-        "mode": "real (SAPI English voices + faster-whisper-small int8 CPU)" if a.real else "mock audio + oracle ASR",
+        "mode": "Piper Hindi voices + oracle ASR"
+        if a.hindi
+        else "real (SAPI English voices + faster-whisper-small int8 CPU)"
+        if a.real
+        else "mock audio + oracle ASR",
         "hardware": {"platform": platform.platform(), "cpu": platform.processor()},
         "calls": len(results),
         "passed": sum(r["passed"] for r in results),

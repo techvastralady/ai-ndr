@@ -148,6 +148,58 @@ class WhisperASR:
         return ASRResult(text, time.perf_counter() - t0, getattr(info, "language", language), note)
 
 
+class PiperTTS:
+    """Hindi voices from the Piper project, run locally on CPU (~14x faster than real time on the dev PC).
+
+    EVALUATION ONLY: the Hindi voices' data licences are non-commercial (pratham, priyamvada: CC BY-NC-SA 4.0) or
+    unconfirmed for commercial use (rohan), and the piper-tts runtime is GPL-3.0. It is not a project dependency and
+    live calls refuse it. Text is converted from romanised Hinglish to Devanagari first."""
+
+    name = "piper-hindi"
+    VOICES = ("priyamvada", "pratham", "rohan")
+
+    def __init__(self, voice: str = "priyamvada", model_dir: Path | None = None) -> None:
+        if voice not in self.VOICES:
+            raise ValueError(f"Unknown Piper Hindi voice: {voice}")
+        self.voice_name = voice
+        self.model_dir = model_dir or default_piper_dir()
+        self._voice: Any = None
+        self._cache: dict[str, Audio] = {}
+        self._lock = threading.Lock()
+
+    @staticmethod
+    def available(model_dir: Path | None = None, voice: str = "priyamvada") -> bool:
+        import importlib.util
+
+        d = model_dir or default_piper_dir()
+        return importlib.util.find_spec("piper") is not None and (d / f"hi_IN-{voice}-medium.onnx").exists()
+
+    def synthesize(self, text: str, language: str) -> Audio:
+        import io
+        import wave
+
+        from app.voice.hinglish import to_devanagari
+
+        if text in self._cache:
+            return self._cache[text]
+        with self._lock:
+            if self._voice is None:
+                from piper import PiperVoice
+
+                self._voice = PiperVoice.load(str(self.model_dir / f"hi_IN-{self.voice_name}-medium.onnx"))
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as wf:
+                self._voice.synthesize_wav(to_devanagari(text), wf)
+        audio = read_wav(buf.getvalue())
+        if len(self._cache) < 500:
+            self._cache[text] = audio
+        return audio
+
+
+def default_piper_dir() -> Path:
+    return Path(os.environ.get("NDR_PIPER_DIR") or Path.home() / ".ndr-data" / "piper")
+
+
 class SapiTTS:
     """Windows' built-in voices through PowerShell (no install). This PC has English voices only (David, Zira):
     Hindi needs a Windows language pack or an open TTS model, both owner decisions."""

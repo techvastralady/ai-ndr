@@ -139,6 +139,9 @@ English voice. Samples: `ai_lab/benchmarks/recordings/hindi_*.wav` (not in git).
   dependencies; installed only in the local venv for evaluation.
 - They read Devanagari. Our kit's replies are romanised Hinglish, so a Hinglish→Devanagari step (or a TTS that reads
   romanised Hinglish) is needed for any Hindi voice.
+- Owner listened and chose **priyamvada**. Hinglish→Devanagari conversion built (every kit reply converts); full
+  Hinglish call recordings: `ai_lab/benchmarks/recordings/hi_*.wav` (agent voice starts ~0.9 s after the customer
+  stops, without speech recognition).
 - Production candidate remains Indic Parler-TTS (Apache-2.0); it is gated: the owner must accept its terms on
   Hugging Face before it can be downloaded.
 

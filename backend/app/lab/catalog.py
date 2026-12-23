@@ -232,7 +232,8 @@ CATALOG: list[dict[str, Any]] = [
         True,
         None,
         "rejected",
-        "Evaluation only (2026-12-23): non-commercial voice data. Fast on CPU; reads Devanagari, not romanised Hinglish.",
+        "Evaluation only (2026-12-23): non-commercial voice data. Fast on CPU; reads Devanagari "
+        "(romanised Hinglish is converted first).",
         HF + "rhasspy/piper-voices",
     ),
     _m(

@@ -64,7 +64,9 @@ Backend (from `backend/`, `PY=C:/Users/admin/.venvs/ndr-backend/Scripts/python.e
   The owner's kit in `ai_lab/agent_kit` is the source of truth: change replies/rules there, not in code. Report the
   blind first-run score of any NEW held-out set before fixing what it finds.
 - Voice: `$PY -m app.voice.demo` (mock audio) or `--real` (Windows English voices + Whisper; add `--record DIR` for
-  WAVs). Set `TELEPHONY_PROVIDER=simulated` to run full voice calls from the worker. No Hindi voice is installed here.
+  WAVs). Set `TELEPHONY_PROVIDER=simulated` to run full voice calls from the worker. Hindi: `--hindi` uses the Piper
+  voices in `~/.ndr-data/piper` (owner's choice: priyamvada). They are NON-COMMERCIAL: evaluation only, never on calls;
+  piper-tts (GPL) is installed only in the local venv, never added to pyproject.
 - Load tests: `$PY -m app.lab.loadtest day --ndrs 1000` (platform) and `asr --concurrency 1,2,4` (Whisper, Windows).
 - Production files live in `deploy/` (see docs/DEPLOYMENT_GUIDE.md). The deploy-check workflow tests them on GitHub
   (Docker is not installed on this PC). Never deploy, rent servers or change DNS without approval.

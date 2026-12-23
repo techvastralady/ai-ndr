@@ -171,6 +171,11 @@ REGISTRY = Registry()
 def speech_engines(voice: dict[str, Any]) -> tuple[ASR, TTS]:
     """Real speech engines for a live call. Refuses the mock voice: a real person would hear noise."""
     engine = voice.get("engine", "mock")
+    if engine == "piper-hindi":
+        raise LiveCallsBlocked(
+            "The Piper Hindi voices have non-commercial licences: they are for listening tests "
+            "only and cannot be used on calls. Choose another voice for live calls."
+        )
     if engine != "windows-sapi":
         raise LiveCallsBlocked(
             "No real voice is configured for this brand (Voice Configuration): a live call needs "

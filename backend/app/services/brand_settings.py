@@ -54,6 +54,13 @@ SPECS: dict[str, Spec] = {
     "cancel_charge": Spec("Cancellation charge (one sentence)", "text"),
 }
 
+
+def _piper_available() -> bool:
+    from app.voice.services import PiperTTS
+
+    return PiperTTS.available()
+
+
 VOICE_ENGINES: list[dict[str, Any]] = [
     {
         "id": "mock",
@@ -70,11 +77,18 @@ VOICE_ENGINES: list[dict[str, Any]] = [
         "note": "English only on the dev PC. Not for production.",
     },
     {
+        "id": "piper-hindi",
+        "label": "Hindi voices on this PC (Piper: priyamvada, pratham, rohan), evaluation only",
+        "available": _piper_available(),
+        "languages": ["hi"],
+        "note": "Non-commercial voice licences: for listening in the dashboard on this PC only. Live calls refuse it.",
+    },
+    {
         "id": "indic-parler-tts",
         "label": "Indic Parler-TTS (Apache-2.0)",
         "available": False,
         "languages": ["hi", "en"],
-        "note": "Not installed: model download needs owner approval (APPROVAL_REQUIRED.md #4).",
+        "note": "Not installed: gated download, the owner must accept its terms on Hugging Face first.",
     },
     {
         "id": "maya2-native",

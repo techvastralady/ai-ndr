@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Annotated, Any
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi import APIRouter, Depends, File, Response, UploadFile, status
 from pydantic import BaseModel, Field
 
 from app.agent.engine import CallContext, DialogEngine
@@ -249,6 +249,51 @@ async def send_audio(session_id: str, ctx: Lab, file: Annotated[UploadFile, File
         "asr_latency_s": round(latency, 2),
         "asr_note": note,
     }
+
+
+_TTS_CACHE: dict[tuple[str, str, int], Any] = {}
+
+
+def server_tts(voice: dict[str, Any]) -> Any:
+    """The brand's chosen voice, if it runs on this server (Piper Hindi or Windows voices). None = browser voice."""
+    engine = voice.get("engine", "mock")
+    name = str(voice.get("voice_name") or "")
+    key = (engine, name, int(voice.get("rate") or 0))
+    if key in _TTS_CACHE:
+        return _TTS_CACHE[key]
+    from app.voice.services import PiperTTS, SapiTTS
+
+    tts: Any = None
+    if engine == "piper-hindi":
+        pick = name if name in PiperTTS.VOICES else "priyamvada"
+        tts = PiperTTS(pick) if PiperTTS.available(voice=pick) else None
+    elif engine == "windows-sapi":
+        try:
+            tts = SapiTTS(name or "Microsoft Zira Desktop", rate=key[2])
+        except RuntimeError:
+            tts = None
+    _TTS_CACHE[key] = tts
+    return tts
+
+
+@router.get("/sessions/{session_id}/speech/{index}")
+async def agent_speech(session_id: str, index: int, ctx: Lab, session: SessionDep) -> Response:
+    """WAV of agent line number `index` (0 = first agent line) in the brand's server voice.
+
+    404 when the brand's voice is not a server voice: the dashboard then uses a voice on the user's computer."""
+    sim = STORE.get(ctx.brand_id, session_id)
+    lines = [x["text"] for x in sim.engine.transcript if x["speaker"] == "agent" and x["text"]]
+    if not 0 <= index < len(lines):
+        raise NotFound("No such agent line")
+    bs = await brand_settings.get_or_create(session, ctx.brand_id)
+    await session.commit()
+    tts = server_tts(dict(bs.voice or {}))
+    if tts is None:
+        raise NotFound("This brand's voice does not run on the server")
+    from app.voice.audio import write_wav
+
+    audio = await asyncio.to_thread(tts.synthesize, lines[index], "hi")
+    return Response(write_wav(audio), media_type="audio/wav", headers={"Cache-Control": "no-store"})
 
 
 @router.get("/sessions/{session_id}")
