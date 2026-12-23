@@ -60,4 +60,5 @@ irreversible infra changes.
 | 2026-12-22 | Approve Phase 0 plan and start Phase 1 | ✅ Approved by owner in chat |
 | 2026-12-22 | Push code to GitHub | ✅ Owner provided https://github.com/techvastralady/ai-ndr (note: repo is currently PUBLIC) |
 | 2026-12-22 | Download faster-whisper-small + FLEURS hi/en test clips to this PC; start Phase 6 | ✅ Approved by owner in chat ("Approve the downloads, start Phase 6") |
+| 2026-12-23 | Download an Indian-language voice model (#4, voice) | ✅ Approved by owner in chat ("ohk download"): Piper Hindi voices downloaded for evaluation (non-commercial licences); Indic Parler-TTS needs the owner to accept its terms |
 | 2026-12-22 | Push Phase 6 to GitHub | ✅ Approved by owner in chat ("Push to GitHub") |

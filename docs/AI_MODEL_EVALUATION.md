@@ -130,6 +130,18 @@ line simulated (8 kHz μ-law), Whisper small int8 on this PC's CPU with loop gua
 - Not covered: Hindi/Hinglish with real audio (no Hindi voice on this PC; Whisper small poor at Hindi), real phone
   lines, many calls at once.
 
+## TTS: first Hindi voices (2026-12-23, owner approved the download)
+Piper Hindi voices pratham, priyamvada (female) and rohan (male), ~60 MB each, run on this PC's CPU: ~28 s of Hindi
+speech generated in 1.5–2.1 s (about 14× faster than real time), versus ~0.8 s start-up per sentence for the Windows
+English voice. Samples: `ai_lab/benchmarks/recordings/hindi_*.wav` (not in git).
+- **Licences block production**: pratham/priyamvada voice data is CC BY-NC-SA 4.0 (non-commercial); rohan uses the
+  IIT Madras IndicTTS licence (commercial use to confirm); the Piper runtime is GPL-3.0. Kept out of the product's
+  dependencies; installed only in the local venv for evaluation.
+- They read Devanagari. Our kit's replies are romanised Hinglish, so a Hinglish→Devanagari step (or a TTS that reads
+  romanised Hinglish) is needed for any Hindi voice.
+- Production candidate remains Indic Parler-TTS (Apache-2.0); it is gated: the owner must accept its terms on
+  Hugging Face before it can be downloaded.
+
 ## Results
 
 ### ASR #1 — Whisper small (faster-whisper, int8, CPU) — 2026-12-22
