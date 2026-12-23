@@ -114,6 +114,9 @@ class ImportReport(BaseModel):
     error_count: int
     enrolled: int
     errors: list[dict[str, Any]]
+    format: str = "ndr_template"  # ndr_template | delhivery_report
+    skipped: dict[str, int] = {}  # rows not imported on purpose, by reason
+    matched: dict[str, int] = {}  # delhivery_report: how rows found the customer's phone
 
 
 class CampaignBase(BaseModel):

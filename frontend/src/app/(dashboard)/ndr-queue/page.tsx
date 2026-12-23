@@ -5,7 +5,17 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { Badge, Button, Card, ErrorText, Input, Label, PageHeader, Select, Table } from "@/components/ui";
 import { API_URL, type Ndr, type NdrDetail, REASON_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/api";
 
-type ImportReport = { total_rows: number; created: number; duplicates: number; error_count: number; enrolled: number; errors: { row: number; errors: string[] }[] };
+type ImportReport = {
+  total_rows: number;
+  created: number;
+  duplicates: number;
+  error_count: number;
+  enrolled: number;
+  errors: { row: number; errors: string[]; awb?: string }[];
+  format?: string;
+  skipped?: Record<string, number>;
+  matched?: Record<string, number>;
+};
 
 function ImportCsv({ onDone }: { onDone: () => void }) {
   const { api, brandId } = useAuth();
@@ -14,7 +24,11 @@ function ImportCsv({ onDone }: { onDone: () => void }) {
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <Card title="Import NDRs from CSV">
+    <Card title="Import NDRs (our CSV template or Delhivery's NDR report)">
+      <p className="mb-3 text-xs text-zinc-500">
+        Delhivery&apos;s daily NDR report (.xlsx or .csv) can be uploaded as it is. It has no phone numbers, so each row is
+        matched to your store&apos;s order by waybill or order number; rows that cannot be matched are listed below.
+      </p>
       <form
         className="flex flex-wrap items-center gap-3"
         onSubmit={async (e) => {
@@ -34,7 +48,7 @@ function ImportCsv({ onDone }: { onDone: () => void }) {
           }
         }}
       >
-        <input type="file" accept=".csv,text/csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
+        <input type="file" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
         <Button type="submit" disabled={!file || busy}>{busy ? "Importing…" : "Import"}</Button>
         <a className="text-sm text-indigo-600 hover:underline" href={`${API_URL}/brands/${brandId}/imports/template.csv`} onClick={async (e) => {
           e.preventDefault();
@@ -53,8 +67,24 @@ function ImportCsv({ onDone }: { onDone: () => void }) {
               Rows: {report.total_rows} · <span className="text-emerald-700">created {report.created}</span> · duplicates {report.duplicates} ·{" "}
               <span className={report.error_count ? "text-red-700" : ""}>errors {report.error_count}</span> · queued for calling {report.enrolled}
             </p>
+            {report.format === "delhivery_report" && report.matched && (
+              <p className="mt-1 text-xs text-zinc-600">
+                Delhivery report · phone found by waybill {report.matched.by_waybill ?? 0} · by order number{" "}
+                {report.matched.by_order_number ?? 0} · from the report {report.matched.phone_in_report ?? 0} ·{" "}
+                <span className={report.matched.no_match ? "text-amber-700" : ""}>no match {report.matched.no_match ?? 0}</span>
+              </p>
+            )}
+            {report.skipped &&
+              Object.entries(report.skipped).map(([why, n]) => (
+                <p key={why} className="mt-1 text-xs text-zinc-600">
+                  Not imported on purpose: {n} ({why})
+                </p>
+              ))}
             {report.errors.slice(0, 10).map((e) => (
-              <p key={e.row} className="mt-1 text-xs text-red-700">Row {e.row}: {e.errors.join("; ")}</p>
+              <p key={`${e.row}-${e.awb ?? ""}`} className="mt-1 text-xs text-red-700">
+                Row {e.row}
+                {e.awb ? ` (waybill ${e.awb})` : ""}: {e.errors.join("; ")}
+              </p>
             ))}
           </div>
         )}

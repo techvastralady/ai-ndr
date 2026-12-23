@@ -1,5 +1,7 @@
 """Orders, NDR events, delivery actions, CSV import and opt-outs."""
 
+import csv
+import io
 import uuid
 from datetime import UTC, datetime
 from typing import Annotated
@@ -12,7 +14,9 @@ from app.api.deps import BrandContext, SessionDep, SettingsDep, brand_access, cl
 from app.core.errors import AppError, Conflict
 from app.core.phone import mask_phone, normalize_phone
 from app.core.rbac import Permission
+from app.integrations import delhivery_report
 from app.integrations.csv_import import parse_csv, template_csv
+from app.integrations.xlsx import XlsxError, read_first_sheet
 from app.models import CallAttempt, CallTask, Customer, DeliveryAction, ImportJob, NdrEvent, OptOut, Order
 from app.models.enums import NdrStatus, TaskStatus
 from app.schemas.ndr import (
@@ -29,6 +33,7 @@ from app.schemas.ndr import (
     OrderOut,
 )
 from app.services import actions, audit
+from app.services.courier_report import import_report_rows
 from app.services.ingest import ingest_ndrs
 from app.tenancy.repository import TenantRepository
 
@@ -207,7 +212,17 @@ async def csv_template(ctx: View) -> PlainTextResponse:
 async def import_csv(
     request: Request, ctx: Manage, session: SessionDep, file: Annotated[UploadFile, File()]
 ) -> ImportReport:
+    """Our CSV template, or a courier's NDR report (Delhivery, .xlsx or .csv), detected from its columns."""
     data = await file.read(5 * 1024 * 1024 + 1)
+    if len(data) > 5 * 1024 * 1024:
+        raise AppError("File too large (max 5 MB)")
+    rows = _table(data, file.filename or "")
+    if rows and delhivery_report.is_delhivery_ndr_report(rows[0]):
+        return await _import_delhivery(request, ctx, session, rows, file.filename or "")
+    if rows is not None and (file.filename or "").lower().endswith(".xlsx"):
+        buf = io.StringIO()
+        csv.writer(buf).writerows(rows)  # our template saved as Excel
+        data = buf.getvalue().encode("utf-8")
     good, bad = parse_csv(data)
     result = await ingest_ndrs(session, ctx.brand_id, [n for _, n in good], source="csv")
     errors = [e.model_dump() for e in bad][:500]
@@ -244,6 +259,70 @@ async def import_csv(
         error_count=len(bad),
         enrolled=result.enrolled,
         errors=errors,
+    )
+
+
+def _table(data: bytes, filename: str) -> list[list[str]] | None:
+    """The file as rows of strings (Excel or CSV); None if it is neither."""
+    if filename.lower().endswith(".xlsx") or data[:2] == b"PK":
+        try:
+            return read_first_sheet(data)
+        except XlsxError as exc:
+            raise AppError(f"Could not read the Excel file: {exc}") from exc
+    try:
+        return [r for r in csv.reader(io.StringIO(data.decode("utf-8-sig")))]
+    except (UnicodeDecodeError, csv.Error):
+        return None
+
+
+async def _import_delhivery(
+    request: Request, ctx: BrandContext, session: SessionDep, rows: list[list[str]], filename: str
+) -> ImportReport:
+    parsed, errors = delhivery_report.parse_rows(rows)
+    res = await import_report_rows(session, ctx.brand_id, parsed)
+    all_errors = (errors + res.unmatched)[:500]
+    job = TenantRepository(session, ImportJob, ctx.brand_id).add(
+        ImportJob(
+            source="delhivery_report",
+            filename=filename[:200],
+            total_rows=len(parsed) + len(errors),
+            created_count=res.created,
+            duplicate_count=res.duplicates,
+            error_count=len(errors) + len(res.unmatched),
+            errors=all_errors,
+            created_by=ctx.user.id,
+            created_at=datetime.now(UTC),
+        )
+    )
+    await session.flush()
+    matched = {
+        "by_waybill": res.matched_by_awb,
+        "by_order_number": res.matched_by_order,
+        "phone_in_report": res.from_report_phone,
+        "no_match": len(res.unmatched),
+    }
+    audit.record(
+        session,
+        "ndr.courier_report_imported",
+        brand_id=ctx.brand_id,
+        actor_user_id=ctx.user.id,
+        resource_type="import",
+        resource_id=job.id,
+        ip=client_ip(request),
+        details={"created": res.created, "duplicates": res.duplicates, "skipped": dict(res.skipped), **matched},
+    )
+    await session.commit()
+    return ImportReport(
+        import_id=job.id,
+        total_rows=job.total_rows,
+        created=res.created,
+        duplicates=res.duplicates,
+        error_count=job.error_count,
+        enrolled=res.enrolled,
+        errors=all_errors,
+        format="delhivery_report",
+        skipped=dict(res.skipped),
+        matched=matched,
     )
 
 

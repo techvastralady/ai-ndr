@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0-rc7] — 2026-12-23 — Delhivery NDR report import
+- Import Delhivery's daily NDR report as it is (.xlsx or .csv; detected from its columns) from the NDR queue page.
+  The report has no phone numbers: each row is matched to the store's order by waybill, then by order number, and the
+  store's customer/address are reused untouched. A report with a phone column works without a store.
+- When the last remark is only a status ("Maximum attempts reached"), the reason comes from return_remarks. Not
+  imported on purpose (and counted): "Code verified cancellation" (customer confirmed with an OTP) and rows where a
+  re-attempt was already instructed. Same parcel + attempt from another source is not duplicated.
+- New dependency-free, size-capped .xlsx reader; Excel dates read as IST. Tests: `tests/test_delhivery_report.py`
+  (made-up rows, incl. tenant isolation). Dry run on the owner's real report (parse only, nothing imported): 1,226 rows
+  read, 0 errors, 286 would be skipped, 940 callable, 0 with a phone in the file.
+
 ## [1.0.0-rc6] — 2026-12-23 — Lessons from real calls in the agent
 - Re-attempt window counts WORKING days (Sundays skipped unless the brand delivers on Sundays), like the courier's
   own rule ("re-attempt only within the next 3 working days"). Setting `max_hold_days` (default 3) now means working
