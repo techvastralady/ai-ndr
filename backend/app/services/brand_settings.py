@@ -43,7 +43,13 @@ SPECS: dict[str, Spec] = {
     "max_delivery_attempts": Spec(
         "Courier delivery attempts", "int", "On the last attempt the agent only requests one more try.", lo=1, hi=5
     ),
-    "max_hold_days": Spec("Days the courier holds a parcel", "int", "The latest date the agent may offer.", lo=1, hi=7),
+    "max_hold_days": Spec(
+        "Days the courier holds a parcel",
+        "int",
+        "Working days after today (Sundays skipped unless Sunday delivery): the latest date the agent may offer.",
+        lo=1,
+        hi=7,
+    ),
     "sunday_delivery": Spec("Sunday delivery", "yesno"),
     "open_box_allowed": Spec("Open box before paying", "yesno"),
     "upi_on_delivery": Spec("UPI accepted by the rider", "yesno"),

@@ -7,6 +7,7 @@ PostgreSQL row locks (FOR UPDATE SKIP LOCKED) are reliable, survive restarts, an
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, time, timedelta
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, or_, select, update
@@ -210,6 +211,7 @@ async def _process_task(
             "reason_code": ndr.reason_code or reason_code_for(ndr.reason, ndr.reason_text),
             "payment_mode": ndr.order.payment_mode,
             "amount": str(ndr.order.amount),
+            "product_name": product_label(ndr.order.items),
             "customer_name": customer.name,
             "address_short": (ndr.order.address_line2 or ndr.order.address_line1 or "")[:60],
             "pincode": ndr.order.pincode,
@@ -233,6 +235,16 @@ async def _process_task(
     ndr.status = NdrStatus.IN_PROGRESS
     result = await provider.place_call(request)
     await record_outcome(session, settings, campaign, task, ndr, customer, result, provider.name, now, tz, report)
+
+
+def product_label(items: list[dict[str, Any]] | None) -> str:
+    """What the agent says for "which product?": the first item's name, short enough to speak."""
+    names = [str(i.get("name") or "").strip() for i in items or [] if isinstance(i, dict)]
+    names = [n for n in names if n]
+    if not names:
+        return ""
+    first = names[0] if len(names[0]) <= 60 else names[0][:60].rsplit(" ", 1)[0]
+    return first if len(names) == 1 else f"{first} + {len(names) - 1} more"
 
 
 async def record_outcome(

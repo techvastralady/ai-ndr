@@ -11,7 +11,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from app.agent.kit import Kit
-from app.agent.nlu import NLU, NLUResult
+from app.agent.nlu import FAKE_ATTEMPT_INTENTS, NLU, NLUResult
 from app.agent.tools import ToolCall, ToolExecutor, ToolResult
 
 MAX_TURNS = 16  # ~4 minutes of conversation (R24)
@@ -23,7 +23,6 @@ DELIVERY_OUTCOMES = {
     "SELF_PICKUP",
     "PREPAID_LINK_SENT",
 }
-FAKE_ATTEMPT_INTENTS = {"I028", "I029", "I030", "I103", "I107"}
 INTENT_REASON = {  # real reason heard from the customer (actual_reason_code)
     "I015": "N01",
     "I018": "N01",
@@ -120,6 +119,18 @@ class CallContext:
         self.latest_date = self.latest_date or self.today + timedelta(days=4)
 
 
+def reattempt_window(today: date, hold_days: int = 3, *, sunday_delivery: bool = False) -> tuple[date, date]:
+    """Earliest and latest re-attempt dates. Couriers count the window in WORKING days ("re-attempt only within the
+    next 3 working days", Delhivery's own bot, real calls 2026-12-23): Sundays do not count unless the brand delivers
+    on Sundays. Earliest is tomorrow (a Sunday is moved by rule R18 when the date is offered)."""
+    latest, left = today, max(1, hold_days)
+    while left:
+        latest += timedelta(days=1)
+        if sunday_delivery or latest.weekday() != 6:
+            left -= 1
+    return today + timedelta(days=1), latest
+
+
 @dataclass
 class Facts:
     identity_confirmed: bool = False
@@ -212,7 +223,8 @@ class DialogEngine:
             "customer_name": c.customer_name,
             "agent_name": self._s("agent_name", "Riya"),
             "brand_name": self._s("brand_name"),
-            "product_name": c.product_name,
+            # never "your ___ order": fall back to the brand's name when the order has no item names
+            "product_name": c.product_name or self._s("brand_name") or ("order" if self.lang == "English" else "saman"),
             "payment_mode": c.payment_mode,
             "amount_words": c.amount_words
             or (f"{c.amount} {'rupees' if self.lang == 'English' else 'rupaye'}" if c.amount else ""),
@@ -683,7 +695,7 @@ class DialogEngine:
                 + self._repeat_question(),
                 nlu,
             )
-        if i in FAKE_ATTEMPT_INTENTS:  # R08
+        if i in FAKE_ATTEMPT_INTENTS or nlu.fake_attempt:  # R08
             f.fake_attempt = True
         if i in INTENT_REASON:
             f.actual_reason = INTENT_REASON[i]

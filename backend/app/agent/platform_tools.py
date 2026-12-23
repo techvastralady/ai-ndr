@@ -186,7 +186,12 @@ async def apply_call_result(
             preferred_date=reattempt,
             new_address={k: v for k, v in new_address.items() if v} if new_address else None,
             new_phone=new_phone,
-            note=(a.get("summary") or None),
+            # a disputed NDR goes to the courier first in the note, not buried in the summary
+            note=(
+                ("DISPUTED: customer says no delivery attempt was made. " if a.get("fake_attempt") else "")
+                + (a.get("summary") or "")
+            )
+            or None,
             via="call",
         )
         res.action_id = action.id

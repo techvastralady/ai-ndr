@@ -1,0 +1,64 @@
+"""Lessons from the owner's real NDR calls (2026-12-23): working-day re-attempt window, "which product?",
+and disputed attempts flagged to the courier."""
+
+from datetime import date
+
+from fastapi import FastAPI
+from httpx import AsyncClient
+
+from app.agent.engine import DialogEngine, reattempt_window
+from app.agent.evaluation import NOON, sample_context
+from app.agent.kit import get_kit
+from app.agent.tools import InMemoryToolExecutor
+from app.services.scheduler import product_label
+from app.telephony.simulated import Persona
+from tests.conftest import Seed
+from tests.test_voice import _run_one
+
+
+def test_window_counts_working_days() -> None:
+    wed, thu, sat = date(2026, 12, 23), date(2026, 12, 24), date(2026, 12, 26)
+    assert reattempt_window(wed, 3) == (date(2026, 12, 24), date(2026, 12, 26))  # Thu, Fri, Sat
+    assert reattempt_window(thu, 3) == (date(2026, 12, 25), date(2026, 12, 28))  # Fri, Sat, (Sun skipped) Mon
+    assert reattempt_window(sat, 3)[1] == date(2026, 12, 30)  # Mon, Tue, Wed
+    assert reattempt_window(thu, 3, sunday_delivery=True)[1] == date(2026, 12, 27)
+
+
+def test_product_label() -> None:
+    assert product_label([{"name": "Zebra silk saree", "qty": 1}]) == "Zebra silk saree"
+    assert product_label([{"name": "Saree"}, {"name": "Blouse"}, {"name": None}]) == "Saree + 1 more"
+    assert product_label([]) == "" and product_label(None) == ""
+    assert len(product_label([{"name": "Kanjivaram silk saree with zari border " * 3}])) <= 60
+
+
+def _ask(product: str, question: str) -> str:
+    ctx = sample_context("N01")
+    ctx.product_name = product
+    eng = DialogEngine(get_kit(), ctx, InMemoryToolExecutor(), settings={"brand_name": "Demo Store"}, now=NOON)
+    eng.start()
+    return eng.turn(question).say
+
+
+def test_which_product_names_the_product() -> None:
+    assert "Zebra silk saree" in _ask("Zebra silk saree", "kaun sa product hai")
+
+
+def test_which_product_never_leaves_a_gap() -> None:
+    say = _ask("", "kaun sa product hai")
+    assert "Demo Store" in say and "  " not in say
+
+
+async def test_disputed_attempt_is_flagged_first_in_the_courier_note(
+    app: FastAPI, client: AsyncClient, seed: Seed
+) -> None:
+    out, _ = await _run_one(app, client, seed, Persona("t", ["haan ji", "koi aaya hi nahi, kal bhej do", "haan"]))
+    [act] = out["detail"]["actions"]
+    assert act["payload"]["note"].startswith("DISPUTED: customer says no delivery attempt was made.")
+
+
+def test_dispute_is_kept_when_another_clause_wins() -> None:
+    eng = DialogEngine(get_kit(), sample_context("N01"), InMemoryToolExecutor(), now=NOON)
+    eng.start()
+    eng.turn("haan ji")
+    eng.turn("koi aaya hi nahi, kal bhej do")  # the delivery request wins; the dispute must not be lost
+    assert eng.facts.fake_attempt

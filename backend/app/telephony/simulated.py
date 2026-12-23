@@ -11,10 +11,10 @@ import hashlib
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from typing import Any
 
-from app.agent.engine import CallContext, DialogEngine
+from app.agent.engine import CallContext, DialogEngine, reattempt_window
 from app.agent.kit import get_kit
 from app.agent.platform_tools import ValidatingToolExecutor
 from app.models.enums import CallStatus, Intent
@@ -75,6 +75,8 @@ def pick_persona(phone: str, attempt: int) -> Persona:
 def context_from_request(req: CallRequest) -> CallContext:
     c = req.context
     today = date.fromisoformat(c["today"]) if c.get("today") else date.today()
+    sunday = str((c.get("agent_settings") or {}).get("sunday_delivery", "No")) == "Yes"
+    earliest, latest = reattempt_window(today, int(c.get("hold_days") or 3), sunday_delivery=sunday)
     return CallContext(
         awb=str(c.get("awb") or c.get("order_number") or "NA"),
         customer_name=(str(c.get("customer_name") or "").split() or ["ji"])[0],
@@ -89,8 +91,8 @@ def context_from_request(req: CallRequest) -> CallContext:
         max_attempts=int(c.get("max_attempts") or 3),
         language="English" if req.language == "en" else "Hinglish",
         today=today,
-        earliest_date=today + timedelta(days=1),
-        latest_date=today + timedelta(days=1 + int(c.get("hold_days") or 3)),
+        earliest_date=earliest,
+        latest_date=latest,
     )
 
 

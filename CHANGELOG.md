@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.0-rc6] — 2026-12-23 — Lessons from real calls in the agent
+- Re-attempt window counts WORKING days (Sundays skipped unless the brand delivers on Sundays), like the courier's
+  own rule ("re-attempt only within the next 3 working days"). Setting `max_hold_days` (default 3) now means working
+  days after today.
+- Real calls now carry the product name (first order item, "+ N more"), so "which product?" is answered; if an order
+  has no item names the agent says the brand name instead of leaving a gap.
+- "Nobody came, send it tomorrow": the dispute is kept even when the delivery request wins the sentence, and the
+  courier note starts with "DISPUTED: customer says no delivery attempt was made."
+- Tests: `tests/test_call_lessons.py`. Agent evaluation unchanged at 144/144.
+
 ## [1.0.0-rc5] — 2026-12-23 — Learning from real calls
 - Owner's real call recordings (private, never committed) transcribed with Whisper large-v3-turbo (Colab, owner's
   choice; files deleted from Colab afterwards). Findings in the git-ignored `private/` report.

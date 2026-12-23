@@ -18,6 +18,8 @@ from app.agent.kit import Intent, Kit
 from app.agent.text import canonical, has_devanagari, similar, skeleton, split_clauses, tokens
 
 MIN_CONFIDENCE = 0.55
+# The customer says the courier never really attempted (kit rule R08)
+FAKE_ATTEMPT_INTENTS = {"I028", "I029", "I030", "I103", "I107"}
 # Very common words carry little meaning on their own; they count a quarter in intent matching.
 STOP = {
     "main",
@@ -259,6 +261,7 @@ class NLUResult:
     emotion: str | None = None
     language: str = "Hinglish"  # Hinglish | English
     safety: str | None = None
+    fake_attempt: bool = False  # "nobody came" in ANY clause, even when another clause wins
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -272,6 +275,7 @@ class NLUResult:
             "emotion": self.emotion,
             "language": self.language,
             "safety": self.safety,
+            "fake_attempt": self.fake_attempt,
         }
 
 
@@ -659,6 +663,8 @@ class NLU:
             ranked = last + [x for x in full if x[0] != last[0][0]]
         clause_hits = [self.matcher.score(tokens(cl))[:1] for cl in clauses] if len(clauses) > 1 else []
         cats = {self.kit.intents[h[0][0]].category: h[0] for h in clause_hits if h and h[0][1] >= MIN_CONFIDENCE}
+        # "koi aaya hi nahi, kal bhej do": the delivery request wins, but the dispute must not be lost
+        res.fake_attempt = any(h and h[0][0] in FAKE_ATTEMPT_INTENTS and h[0][1] >= MIN_CONFIDENCE for h in clause_hits)
         if len(cats) > 1:
             for cat in ("Address and phone", "Payment"):
                 if cat in cats:

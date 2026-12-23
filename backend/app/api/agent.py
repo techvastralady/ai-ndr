@@ -11,7 +11,7 @@ import threading
 import time as _time
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any
 from zoneinfo import ZoneInfo
@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, File, Response, UploadFile, status
 from pydantic import BaseModel, Field
 
-from app.agent.engine import CallContext, DialogEngine
+from app.agent.engine import CallContext, DialogEngine, reattempt_window
 from app.agent.evaluation import BLIND_FIRST_RUNS, evaluate
 from app.agent.kit import get_kit
 from app.agent.platform_tools import ValidatingToolExecutor
@@ -162,12 +162,13 @@ async def start_session(body: StartIn, ctx: Lab, session: SessionDep) -> dict[st
         ctx_kw["language"] = "Hinglish"  # English is not enabled for this brand
     ctx_kw["max_attempts"] = brand_settings.max_attempts(eff)
     today = now.date()
+    window = reattempt_window(today, brand_settings.hold_days(eff), sunday_delivery=eff.get("sunday_delivery") == "Yes")
     cc = CallContext(
         awb=awb,
         city="",
         today=today,
-        earliest_date=today + timedelta(days=1),
-        latest_date=today + timedelta(days=1 + brand_settings.hold_days(eff)),
+        earliest_date=window[0],
+        latest_date=window[1],
         **ctx_kw,
     )
     eng = DialogEngine(
