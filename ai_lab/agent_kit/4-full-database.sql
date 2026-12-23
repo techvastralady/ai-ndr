@@ -770,6 +770,24 @@ INSERT INTO intent_phrases (phrase_id, intent_id, phrase) VALUES
 (366, 'I148', 'allergy hogi kya'),
 (367, 'I149', 'offer chal raha hai kya'),
 (368, 'I149', 'naya sale kab hai');
+-- Added 2026-12-23: real customer phrasings seen in the owner's call transcripts (wording only, no customer data)
+INSERT INTO intent_phrases (phrase_id, intent_id, phrase) VALUES
+(369, 'I069', 'kaun sa product hai'),
+(370, 'I069', 'konsa product hai'),
+(371, 'I069', 'which product'),
+(372, 'I069', 'kis cheez ka order hai'),
+(373, 'I069', 'kya saman hai'),
+(374, 'I033', 'mil gayi hai'),
+(375, 'I033', 'mil gaya hai'),
+(376, 'I049', 'open delivery chahiye'),
+(377, 'I049', 'open packet delivery'),
+(378, 'I061', 'hindi nahi aati'),
+(379, 'I061', 'hindi nahi madam'),
+(380, 'I061', 'Kannada'),
+(381, 'I083', 'confirm baad mein bolenge'),
+(382, 'I083', 'baad mein confirm karunga'),
+(383, 'I009', 'reschedule kar do'),
+(384, 'I009', 'reschedule karo');
 INSERT INTO emotions (emotion, signals, first_words_hinglish, first_words_english, style_change, hand_over_when) VALUES
 ('Calm', 'Normal pace, direct answers', 'Theek hai.', 'Alright.', 'Follow the normal steps', 'None'),
 ('Hurried', 'Short answers, ''jaldi bolo'', background movement', 'Bas ek sawaal.', 'Just one question.', 'Drop explanations. One yes/no question. Aim for 20 seconds', 'Offer callback after one unclear answer'),

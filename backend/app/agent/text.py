@@ -167,6 +167,35 @@ _VARIANTS = {
     "plz": "please",
     "pls": "please",
     "okay": "ok",
+    # English words as a Hindi speech recogniser writes them in Devanagari (seen in real NDR calls, 2026-12-23)
+    "yas": "yes",
+    "yess": "yes",
+    "oke": "ok",
+    "okey": "ok",
+    "oky": "ok",
+    "rong": "wrong",
+    "raang": "wrong",
+    "nanbar": "number",
+    "nambar": "number",
+    "numbar": "number",
+    "prodakt": "product",
+    "prodakta": "product",
+    "parsal": "parcel",
+    "kensal": "cancel",
+    "kainsal": "cancel",
+    "kainsil": "cancel",
+    "richejul": "reschedule",
+    "rishedul": "reschedule",
+    "rishejul": "reschedule",
+    "reshedul": "reschedule",
+    "riskejul": "reschedule",
+    "reskejul": "reschedule",
+    "rischejul": "reschedule",
+    "riskejool": "reschedule",
+    "oki": "ok",
+    "okee": "ok",
+    "gee": "gayi",
+    "gai": "gayi",
     "okk": "ok",
     "k": "ok",
     "sham": "shaam",
@@ -221,6 +250,8 @@ def tokens(text: str) -> list[str]:
     for w in canonical(text).split():
         k = skeleton(w)
         out.append(_POST.get(k, k))
+    if out and all(t == "ni" for t in out):  # "नई" alone (or "नई नई") is "nahi"; inside a sentence it can mean "new"
+        out = ["nahi"] * len(out)
     return out
 
 

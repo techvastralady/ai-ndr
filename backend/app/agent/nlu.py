@@ -158,6 +158,9 @@ YES = {
 }
 NO = {"nahi", "no", "nope", "mat", "galat", "wrong", "na"}
 YES_SK = {skeleton(w) for w in YES}
+ANSWER_ONLY = {
+    skeleton(w) for w in YES | NO | {"hai", "ji", "sir", "madam", "mam", "nahi", "haan", "please", "bhai", "to"}
+}
 NO_SK = {skeleton(w) for w in NO}
 LISTENING_ONLY = {"han han", "hm", "hmm", "achha", "ok ok", "han han bolo", "ji ji", "acha", "achha achha"}
 
@@ -666,6 +669,9 @@ class NLU:
             res.alternatives = ranked[1:4]
             if res.confidence < MIN_CONFIDENCE:
                 res.intent = None
+        if res.intent and (res.yes or res.no) and set(toks) <= ANSWER_ONLY and self.kit.intents[res.intent].outcome:
+            # A bare "no" / "sahi hai" must not borrow an outcome from a longer phrase ("no cash", "address sahi hai")
+            res.intent, res.confidence = None, 0.0
         if res.intent is None and re.search(r"\b(robot|machine|bot|ai hai|ai ho|computer)\b", c):
             res.intent, res.confidence = "I006", 0.8  # "are you a robot?": answer honestly (kit rule 4)
         if res.intent is None and SUSPICIOUS.search(c):

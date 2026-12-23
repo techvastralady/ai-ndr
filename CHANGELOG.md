@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0-rc5] — 2026-12-23 — Learning from real calls
+- Owner's real call recordings (private, never committed) transcribed with Whisper large-v3-turbo (Colab, owner's
+  choice; files deleted from Colab afterwards). Findings in the git-ignored `private/` report.
+- NLU: English words written in Devanagari (yes/ok/wrong number/reschedule), "नई" alone = no, bare yes/no answers no
+  longer borrow an outcome from a longer phrase ("no" ≠ "no cash"). Kit: 16 real phrasings (which product, received,
+  open-packet delivery, Hindi nahi aati, confirm later, reschedule karo). Understood customer lines 52% → 55%.
+- `.gitignore`: `private/` for the owner's business data.
+
 ## [1.0.0-rc4] — 2026-12-23 — Faster replies (free)
 - Voice session: recognition starts at the first short pause; replies are spoken sentence by sentence; neutral fillers
   cover slow turns; recognition and speech run as background jobs (worker threads on live calls, virtual clock in

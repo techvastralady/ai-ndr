@@ -68,6 +68,8 @@ Still needs the owner's explicit decision, each separately:
   ✅ Whisper large-v3-turbo download and transcription on the PC ("Yes, on my PC"); then ✅ owner switched to Google
   Colab for speed ("Yes, use Colab"): the 404 recordings (renamed to plain numbers; waybill map kept on the PC) are
   uploaded to Colab, transcribed on the free GPU, transcripts brought back, files deleted from Colab afterwards.
+  Done 2026-12-23: transcribed on Colab in 23 min; recordings and transcripts deleted from Colab and the runtime
+  deleted; transcripts kept only on the PC (`~/.ndr-data/private`).
   ⏳ Still open: importing the NDR data into the app; using customer audio for TRAINING.
 
 ## Standing rules (always require approval)

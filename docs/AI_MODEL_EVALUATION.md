@@ -217,6 +217,19 @@ real answer is ≈ 0.5–0.8 s faster like for like.
 - Hindi (`--hindi`, oracle recognition): answer 0.82 s p50; real Hindi recognition time comes on top.
 - The simulated customer now ignores agent speech shorter than 0.8 s (a filler is not the agent's turn).
 
+### Real phone calls (owner's private recordings, 2026-12-23)
+The owner approved transcribing a sample of their courier's AI-call recordings (details and business numbers stay in
+the git-ignored `private/` folder; nothing here identifies customers). 404 calls, 4.8 h, 8 kHz mono, Hindi-led with
+English mixed in.
+- Whisper **small** (CPU): unusable on this audio (garbled Hindi, repetition loops).
+- Whisper **large-v3-turbo** (deepdml/faster-whisper-large-v3-turbo-ct2, MIT): readable turn-by-turn transcripts.
+  Speed: ≈0.9× real time on this PC's CPU (int8); ≈12× real time on Colab's free T4 (fp16, beam 5): 4.8 h in 23 min.
+- Our NLU on the customers' lines: 52% → **55%** understood after fixes (the rest is mostly greetings/thanks, bot speech
+  mixed into the single channel, and garbled non-Hindi speech). Fixed: English words written in Devanagari (यस, ओके,
+  रॉंग नंबर, रिचेजुल), bare yes/no answers no longer borrow an outcome from longer phrases, plus 16 real phrasings added
+  to the kit. Agent evaluation unchanged at 144/144. Regression tests: `tests/test_real_phrasings.py`.
+- No ground-truth transcripts exist yet, so recognition accuracy (WER) on real calls is NOT measured.
+
 ## Sources
 Model cards on huggingface.co for each listed repo id; github.com/pipecat-ai/pipecat; github.com/snakers4/silero-vad;
 github.com/AI4Bharat/vistaar; github.com/AI4Bharat/Indic-TTS.

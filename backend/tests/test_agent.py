@@ -61,7 +61,7 @@ def talk(eng, *lines):  # type: ignore[no-untyped-def]
 # ---------------------------------------------------------------- kit + text
 def test_kit_loads_everything(kit) -> None:  # type: ignore[no-untyped-def]
     assert len(kit.reasons) == 17 and len(kit.intents) == 149 and len(kit.functions) == 9
-    assert sum(len(i.phrases) for i in kit.intents.values()) == 368
+    assert sum(len(i.phrases) for i in kit.intents.values()) == 384  # 368 + 16 real phrasings (2026-12-23)
     assert len(kit.test_cases) == 55 and len(kit.conversations) == 20
     assert kit.remark_to_reason("Consignee not available") == "N01"
 
