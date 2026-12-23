@@ -20,11 +20,14 @@ class VadConfig:
     margin_db: float = 10.0  # speech must be this much louder than the noise floor
     min_level_dbfs: float = -50.0  # and louder than this in absolute terms
     preroll_ms: int = 200  # keep a little audio from before the start was detected
+    # After this much quiet, emit a "pause" with the audio so far, so speech recognition can start before the
+    # end-of-turn wait is over (0 = off). If the customer keeps talking, that early result is thrown away.
+    early_ms: int = 240
 
 
 @dataclass
 class VadEvent:
-    kind: str  # "start" | "end"
+    kind: str  # "start" | "pause" | "end"
     t_ms: int
     audio: np.ndarray | None = None  # the utterance, on "end"
     forced: bool = False
@@ -68,6 +71,8 @@ class EnergyVAD:
         self._buf.append(frame)
         self._run_quiet = 0 if loud else self._run_quiet + FRAME_MS
         too_long = (self._t - self._start_t) >= c.max_utterance_ms
+        if 0 < c.early_ms < c.end_silence_ms and self._run_quiet == c.early_ms and not too_long:
+            events.append(VadEvent("pause", self._t, audio=np.concatenate(self._buf)))
         if self._run_quiet >= c.end_silence_ms or too_long:
             audio = np.concatenate(self._buf) if self._buf else np.zeros(0, dtype=np.int16)
             events.append(VadEvent("end", self._t, audio=audio, forced=too_long and self._run_quiet < c.end_silence_ms))

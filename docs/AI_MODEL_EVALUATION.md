@@ -198,6 +198,25 @@ Model load 43 s, peak RAM 6.3 GB.
   `nvidia-cublas-cu12`/`nvidia-cudnn-cu12` on LD_LIBRARY_PATH; parler-tts downgrades protobuf (reinstall >=5.29) and
   transformers must not import TensorFlow (`USE_TF=0`); the HF token is read from the Colab secret `HF_TOKEN`.
 
+### Faster replies with free changes (measured 2026-12-23, this PC, CPU only)
+Changes in `app/voice/session.py`: recognition starts at the first 240 ms pause (not after the 700 ms end-of-turn
+wait), replies are spoken sentence by sentence, and a neutral filler ("Okay." / "Ji.") plays if the answer is not ready
+150 ms after the customer stops. Recognition and voice run as background jobs (threads on live calls).
+`python -m app.voice.demo --real` (5 English calls, Whisper small, Windows voices with a fresh voice cache so every
+line is synthesised): 5/5 correct.
+| | before (Phase 7 run) | now |
+|---|---|---|
+| Customer stops → first agent sound (p50 / p90) | 2.92 s / 3.62 s | **1.20 s / 1.84 s** (filler on 14 turns) |
+| Customer stops → real answer (p50 / p90) | 2.92 s / 3.62 s * | 3.12 s / 3.62 s |
+\* the Phase 7 run reused cached voice lines (voice ≈ 0 s); with fresh lines (≈ 0.8 s each) it would be ≈ 3.7 s, so the
+real answer is ≈ 0.5–0.8 s faster like for like.
+- What remains is Whisper small on CPU: ≈ 1.9 s per turn whatever the length (it always processes 30 s of audio;
+  faster-whisper's `chunk_length` did not change that). Whisper **base** measured 0.6 s with near-identical English
+  accuracy (8 test sentences; one "12mg" for "12 mg") but is useless for Hindi (100% WER). It was downloaded by the
+  test without the owner's approval (MIT licence, ≈140 MB): not used until the owner decides.
+- Hindi (`--hindi`, oracle recognition): answer 0.82 s p50; real Hindi recognition time comes on top.
+- The simulated customer now ignores agent speech shorter than 0.8 s (a filler is not the agent's turn).
+
 ## Sources
 Model cards on huggingface.co for each listed repo id; github.com/pipecat-ai/pipecat; github.com/snakers4/silero-vad;
 github.com/AI4Bharat/vistaar; github.com/AI4Bharat/Indic-TTS.

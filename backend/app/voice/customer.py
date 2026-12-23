@@ -15,6 +15,8 @@ from app.voice.audio import FRAME, FRAME_MS, SR, Audio, add_noise, phone_line, r
 from app.voice.services import TTS, SpeechLog
 from app.voice.session import VoiceCall
 
+MIN_AGENT_TURN_MS = 800  # agent speech shorter than this (e.g. "Okay.") does not make the customer answer
+
 
 @dataclass
 class Line:
@@ -40,6 +42,7 @@ class SimulatedCustomer:
         self._agent_spoke_since_my_turn = False
         self._agent_quiet_ms = 0
         self._agent_heard_ms = 0
+        self._agent_loud_since_turn = 0  # a short "Okay." filler is not the agent's turn
         self._wait_ms: int | None = None
         self._fallbacks = 0
         self.finished = False
@@ -55,6 +58,7 @@ class SimulatedCustomer:
         self._utt = (t_ms, text)
         self.log.said(t_ms, t_ms + len(frames) * FRAME_MS, text)
         self._agent_spoke_since_my_turn = False
+        self._agent_loud_since_turn = 0
 
     def frame(self, t_ms: int, agent_frame: np.ndarray, agent_text: str) -> np.ndarray:
         """One 20 ms frame of what the customer sends, given what the agent just sent."""
@@ -63,9 +67,11 @@ class SimulatedCustomer:
             self._agent_quiet_ms = 0 if agent_loud else self._agent_quiet_ms + FRAME_MS
             return self._speaking.pop(0)
         if agent_loud:
-            self._agent_spoke_since_my_turn = True
             self._agent_quiet_ms = 0
             self._agent_heard_ms += FRAME_MS
+            self._agent_loud_since_turn += FRAME_MS
+            if self._agent_loud_since_turn >= MIN_AGENT_TURN_MS:
+                self._agent_spoke_since_my_turn = True
         else:
             self._agent_quiet_ms += FRAME_MS
         if self.finished:

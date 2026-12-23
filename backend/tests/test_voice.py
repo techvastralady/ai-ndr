@@ -60,8 +60,9 @@ def test_vad_finds_one_utterance_and_its_end() -> None:
     vad = EnergyVAD()
     sig = np.concatenate([silence(500), speech_like(1.0, seed=5), silence(1000)])
     events = [e for f in Audio(sig).frames() for e in vad.process(f)]
-    assert [e.kind for e in events] == ["start", "end"]
-    start, end = events
+    assert [e.kind for e in events] == ["start", "pause", "end"]  # pause = early recognition can start
+    start, pause, end = events
+    assert end.t_ms - pause.t_ms == 700 - 240 and pause.audio is not None
     assert 450 <= start.t_ms <= 700 and end.audio is not None and len(end.audio) / SR >= 1.0
     assert 1500 + 600 <= end.t_ms <= 1500 + 900  # end = end of speech + ~700 ms of quiet
 
@@ -90,7 +91,7 @@ def test_full_voice_call_reaches_the_right_outcome() -> None:
     assert call.ended and call.end_reason == "agent_finished"
     assert call.engine.facts.outcome == "REATTEMPT_CONFIRMED"
     assert [x["speaker"] for x in call.transcript][:2] == ["agent", "customer"]
-    assert call.summary()["response_gap_ms"]["p50"] == 700  # VAD end-of-turn wait; mocks add no compute
+    assert 700 <= call.summary()["response_gap_ms"]["p50"] <= 720  # end-of-turn wait (+ 1 frame); mocks are instant
 
 
 def test_barge_in_stops_the_agent() -> None:
@@ -129,7 +130,12 @@ def test_dead_air_counts_compute_time() -> None:
     eng = DialogEngine(get_kit(), sample_context("N01"), InMemoryToolExecutor(), now=NOON)
     call = VoiceCall(eng, SlowASR(log), MockTTS())
     run_call(call, SimulatedCustomer(["haan", "haan kal bhej do", "haan"], MockTTS(seed=2), log))
-    assert min(call.turn_gaps_ms[1:]) >= 700 + 1500  # what the customer actually waits
+    # Recognition starts at the 240 ms pause, so the answer comes ~240 + 1500 ms after the customer stops ...
+    assert all(240 + 1500 <= g <= 240 + 1500 + 100 for g in call.answer_gaps_ms)
+    # ... and a filler fills the wait right after the 700 ms end-of-turn check
+    fillers = [e for e in call.events if e["event"] == "filler"]
+    assert fillers and min(call.turn_gaps_ms) <= 700 + 150 + 40
+    assert call.engine.facts.outcome == "REATTEMPT_CONFIRMED"
 
 
 # ---------------------------------------------------------------- simulated telephony
@@ -286,3 +292,73 @@ async def test_simulator_microphone_turn(client: AsyncClient, seed: Seed, monkey
         f"/brands/{a}/agent/sessions/{sid}/audio", headers=h, files={"file": ("rec.wav", big, "audio/wav")}
     )
     assert r.status_code == 400
+
+
+# ---------------------------------------------------------------- speed: early ASR, sentence by sentence, fillers
+def test_split_sentences_keeps_short_pieces_together() -> None:
+    from app.voice.session import split_sentences
+
+    assert split_sentences("Okay. We will deliver on Friday. Is that correct?") == [
+        "Okay. We will deliver on Friday.",
+        "Is that correct?",
+    ]
+    assert split_sentences("Ji. Dhanyavaad.") == ["Ji. Dhanyavaad."]
+    assert split_sentences("जी। हम कल भेजेंगे। ठीक है?") == ["जी। हम कल भेजेंगे। ठीक है?"]
+
+
+def test_first_sentence_plays_before_the_rest_is_synthesised() -> None:
+    import time as _t
+
+    class SlowTTS(MockTTS):
+        def synthesize(self, text, language):  # type: ignore[no-untyped-def]
+            _t.sleep(0.15)  # every sentence costs 150 ms to make
+            return super().synthesize(text, language)
+
+    log = SpeechLog()
+    eng = DialogEngine(get_kit(), sample_context("N01"), InMemoryToolExecutor(), now=NOON)
+    call = VoiceCall(eng, OracleASR(log), SlowTTS(), guards=Guards(fillers=False))
+    run_call(call, SimulatedCustomer(["haan main hi hoon", "haan kal bhej do", "haan"], MockTTS(seed=2), log))
+    multi = [x["text"] for x in call.transcript if x["speaker"] == "agent" and len(x["text"]) > 60]
+    assert multi  # replies with several sentences exist
+    # the customer waits for ONE sentence (~150 ms), never for the whole reply
+    assert max(call.answer_gaps_ms) < 700 + 150 + 120
+    assert call.engine.facts.outcome == "REATTEMPT_CONFIRMED"
+
+
+def test_live_mode_runs_jobs_on_threads_and_plays_a_filler() -> None:
+    import time as _t
+
+    class SlowASR(OracleASR):
+        def transcribe(self, audio, language, *, window_ms=None):  # type: ignore[no-untyped-def]
+            _t.sleep(0.05)
+            return super().transcribe(audio, language, window_ms=window_ms)
+
+    class Pacer(SimulatedCustomer):  # a real line delivers one frame every 20 ms; be quicker but not instant
+        def frame(self, t_ms, agent_frame, agent_text):  # type: ignore[no-untyped-def]
+            _t.sleep(0.0005)
+            return super().frame(t_ms, agent_frame, agent_text)
+
+    log = SpeechLog()
+    eng = DialogEngine(get_kit(), sample_context("N01"), InMemoryToolExecutor(), now=NOON)
+    call = VoiceCall(eng, SlowASR(log), MockTTS(), guards=Guards(account_compute=False, filler_after_ms=0))
+    run_call(call, Pacer(["haan main hi hoon", "haan kal bhej do please", "haan ji sahi hai"], MockTTS(seed=2), log))
+    assert call.ended and call.engine.facts.outcome == "REATTEMPT_CONFIRMED"
+    assert any(e["event"] == "filler" for e in call.events)
+    assert [x["speaker"] for x in call.transcript][:2] == ["agent", "customer"]
+
+
+def test_each_turn_counts_one_first_sound_and_one_answer() -> None:
+    class SlowASR(OracleASR):
+        def transcribe(self, audio, language, *, window_ms=None):  # type: ignore[no-untyped-def]
+            r = super().transcribe(audio, language, window_ms=window_ms)
+            r.latency_s = 1.5
+            return r
+
+    log = SpeechLog()
+    eng = DialogEngine(get_kit(), sample_context("N01"), InMemoryToolExecutor(), now=NOON)
+    call = VoiceCall(eng, SlowASR(log), MockTTS())
+    lines = ["haan main hi hoon", "haan kal bhej do", "haan ji sahi hai"]
+    run_call(call, SimulatedCustomer(lines, MockTTS(seed=2), log))
+    turns = sum(1 for x in call.transcript if x["speaker"] == "customer")
+    assert len(call.turn_gaps_ms) == len(call.answer_gaps_ms) == turns
+    assert all(s <= a for s, a in zip(call.turn_gaps_ms, call.answer_gaps_ms, strict=True))

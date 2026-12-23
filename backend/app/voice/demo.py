@@ -4,8 +4,8 @@
     python -m app.voice.demo --real          # Windows voices (English) + real Whisper ASR on this PC
     python -m app.voice.demo --real --out ../ai_lab/benchmarks/results/voice_e2e_cpu.json --record DIR
 
---real uses the already-approved faster-whisper-small weights and Windows' built-in English voices (David for the
-agent, Zira for the customer). No Hindi voice is installed on this PC, so real-audio runs are English only.
+--real uses the already-approved faster-whisper-small weights and Windows' built-in English voices (Zira, female, for
+the agent; David for the customer). No Hindi voice is installed on this PC, so real-audio runs are English only.
 """
 
 import argparse
@@ -141,6 +141,8 @@ def run_scenario(
         "wall_s": round(wall, 2),
         "barge_ins": s["barge_ins"],
         "response_gap_ms": call.turn_gaps_ms,
+        "answer_gap_ms": call.answer_gaps_ms,
+        "fillers": s["fillers"],
         "compute_ms": call.compute_ms,
         "asr_turns": lasr.turns,
         "transcript": [{"speaker": x["speaker"], "text": x["text"], "t_ms": x["t_ms"]} for x in call.transcript],
@@ -158,6 +160,7 @@ def main() -> None:
         help="Hinglish calls with the Piper Hindi voices (agent priyamvada, customer rohan); "
         "oracle ASR because Whisper small is poor at Hindi. Evaluation only (non-commercial voices).",
     )
+    ap.add_argument("--agent-voice", default="Microsoft Zira Desktop", help="Windows voice for the agent (--real)")
     a = ap.parse_args()
     scenarios, language = SCENARIOS, "English"
     asr: ASR | None
@@ -174,15 +177,19 @@ def main() -> None:
         whisper = WhisperASR()
         whisper.load()
         asr = whisper
-        agent_tts = SapiTTS("Microsoft David Desktop")
-        customer_tts = SapiTTS("Microsoft Zira Desktop")
+        import tempfile
+
+        # a fresh cache, so the agent's voice is timed as if every line were new
+        agent_tts = SapiTTS(a.agent_voice, cache_dir=Path(tempfile.mkdtemp(prefix="ndr-sapi-")))
+        customer_tts = SapiTTS("Microsoft David Desktop")
     else:
         asr, agent_tts, customer_tts = None, MockTTS(), MockTTS(seed=5)
     results = [
         run_scenario(sc, asr=asr, agent_tts=agent_tts, customer_tts=customer_tts, record=a.record, language=language)
         for sc in scenarios
     ]
-    gaps = sorted(g for r in results for g in r["response_gap_ms"][1:])  # skip the greeting
+    gaps = sorted(g for r in results for g in r["response_gap_ms"])  # customer stops -> first agent sound
+    answers = sorted(g for r in results for g in r["answer_gap_ms"])  # customer stops -> the real answer
     asr_lat = sorted(t["latency_s"] for r in results for t in r["asr_turns"] if t["heard"] or t["said"])
     wers = [t["wer"] for r in results for t in r["asr_turns"] if t["wer"] is not None]
     report = {
@@ -199,6 +206,12 @@ def main() -> None:
             "p90": gaps[int(len(gaps) * 0.9)] if gaps else None,
             "max": gaps[-1] if gaps else None,
         },
+        "answer_gap_ms": {
+            "p50": answers[len(answers) // 2] if answers else None,
+            "p90": answers[int(len(answers) * 0.9)] if answers else None,
+            "max": answers[-1] if answers else None,
+        },
+        "fillers": sum(r["fillers"] for r in results),
         "asr_latency_s": {
             "p50": asr_lat[len(asr_lat) // 2] if asr_lat else None,
             "max": asr_lat[-1] if asr_lat else None,
@@ -207,7 +220,8 @@ def main() -> None:
         "results": results,
     }
     print(f"{report['mode']}: {report['passed']}/{report['calls']} calls reached the expected outcome")
-    print(f"response gap after the customer stops (ms): {report['response_gap_ms']}")
+    print(f"first agent sound after the customer stops (ms): {report['response_gap_ms']}")
+    print(f"real answer after the customer stops (ms): {report['answer_gap_ms']}  fillers: {report['fillers']}")
     print(f"ASR latency (s): {report['asr_latency_s']}  mean WER per turn: {report['asr_mean_wer']}")
     for r in results:
         print(f"  {r['id']:13} {'ok ' if r['passed'] else 'NO '} {r['outcome']}  call {r['call_s']}s")

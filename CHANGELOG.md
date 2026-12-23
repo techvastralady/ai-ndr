@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.0-rc4] — 2026-12-23 — Faster replies (free)
+- Voice session: recognition starts at the first short pause; replies are spoken sentence by sentence; neutral fillers
+  cover slow turns; recognition and speech run as background jobs (worker threads on live calls, virtual clock in
+  simulation). New metric: time to the real answer (`answer_gap_ms`) next to time to first sound.
+- Measured (English, CPU): first agent sound 2.9 s → 1.2 s (p50); real answer ≈ 0.5–0.8 s faster like for like.
+- Demo: agent voice is Windows Zira (female), voice lines are synthesised fresh; the first customer turn is no longer
+  dropped from the statistics.
+- Colab: Indic Parler-TTS measured on a T4 (2.2× slower than real time: too slow for live calls).
+
 ## [1.0.0-rc3] — 2026-12-23 — Hindi voice (evaluation): Priyamvada
 - Owner approved downloading an Indian-language voice and chose **Priyamvada** (Piper, female Hindi). Piper voices run
   on this PC's CPU ~14× faster than real time. Evaluation only: their licences are non-commercial (catalogued; not a
