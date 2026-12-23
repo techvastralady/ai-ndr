@@ -64,7 +64,11 @@ Still needs the owner's explicit decision, each separately:
    recordings made by Delhivery's voice-bot vendor (contract) and that customers were informed (DPDP Act 2023).
 - Cost: ₹0 for 1–3 on this PC. Declined: we keep testing on synthetic and public data only.
 - Note: the recording links have no signature/expiry (look permanently accessible); owner advised to check with Delhivery.
-- Status: ⏳ waiting for the owner's decision.
+- 2026-12-23 decisions: ✅ download recordings to this PC ("Start with recordings"; 404-call sample, ~23 MB);
+  ✅ Whisper large-v3-turbo download and transcription on the PC ("Yes, on my PC"); then ✅ owner switched to Google
+  Colab for speed ("Yes, use Colab"): the 404 recordings (renamed to plain numbers; waybill map kept on the PC) are
+  uploaded to Colab, transcribed on the free GPU, transcripts brought back, files deleted from Colab afterwards.
+  ⏳ Still open: importing the NDR data into the app; using customer audio for TRAINING.
 
 ## Standing rules (always require approval)
 GPU purchase · paid cloud/API · payment details · production deploy · DNS · real calls · customer messages ·
