@@ -1,0 +1,433 @@
+{
+ "mode": "Piper Hindi voices + oracle ASR",
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD"
+ },
+ "calls": 3,
+ "passed": 3,
+ "response_gap_ms": {
+  "p50": 820,
+  "p90": 1080,
+  "max": 1200
+ },
+ "answer_gap_ms": {
+  "p50": 820,
+  "p90": 1080,
+  "max": 1200
+ },
+ "fillers": 0,
+ "asr_latency_s": {
+  "p50": 0.0,
+  "max": 0.0
+ },
+ "asr_mean_wer": 0.0,
+ "results": [
+  {
+   "id": "hi_parso",
+   "expected": "RESCHEDULED",
+   "outcome": "RESCHEDULED",
+   "passed": true,
+   "call_s": 43.26,
+   "wall_s": 4.21,
+   "barge_ins": 0,
+   "response_gap_ms": [
+    940,
+    1080,
+    840
+   ],
+   "answer_gap_ms": [
+    940,
+    1080,
+    840
+   ],
+   "fillers": 0,
+   "compute_ms": [
+    {
+     "asr": 0.0,
+     "engine": 0.0,
+     "tts": 169.0
+    },
+    {
+     "asr": 0.1,
+     "engine": 7.2,
+     "tts": 219.8
+    },
+    {
+     "asr": 0.1,
+     "engine": 28.3,
+     "tts": 349.1
+    },
+    {
+     "asr": 0.1,
+     "engine": 7.3,
+     "tts": 125.0
+    }
+   ],
+   "asr_turns": [
+    {
+     "said": "haan ji boliye",
+     "heard": "haan ji boliye",
+     "latency_s": 0.0,
+     "audio_s": 1.12,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "kal nahi, parso bhejna shaam ko",
+     "heard": "kal nahi, parso bhejna shaam ko",
+     "latency_s": 0.0,
+     "audio_s": 0.84,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "kal nahi, parso bhejna shaam ko",
+     "heard": "kal nahi, parso bhejna shaam ko",
+     "latency_s": 0.0,
+     "audio_s": 2.6,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "haan sahi hai",
+     "heard": "haan sahi hai",
+     "latency_s": 0.0,
+     "audio_s": 1.14,
+     "wer": 0.0,
+     "note": null
+    }
+   ],
+   "transcript": [
+    {
+     "speaker": "agent",
+     "text": "Namaste, main Riya, Demo Store ki AI assistant bol rahi hoon. Kya meri baat Rahul ji se ho rahi hai?",
+     "t_ms": 180
+    },
+    {
+     "speaker": "customer",
+     "text": "haan ji boliye",
+     "t_ms": 8760
+    },
+    {
+     "speaker": "agent",
+     "text": "Courier ne bataya ki delivery ke time aap available nahi the. Kya main kal ke liye dobara delivery lagwa doon?",
+     "t_ms": 10500
+    },
+    {
+     "speaker": "customer",
+     "text": "kal nahi, parso bhejna shaam ko",
+     "t_ms": 19140
+    },
+    {
+     "speaker": "agent",
+     "text": "Toh parcel 24 December ko Shanti Nagar par aayega, aur saat sau ninyanve rupaye ready rakhna hai. Sahi hai?",
+     "t_ms": 22500
+    },
+    {
+     "speaker": "customer",
+     "text": "haan sahi hai",
+     "t_ms": 31420
+    },
+    {
+     "speaker": "agent",
+     "text": "Ho gaya, request save ho gayi. Dhanyavaad Rahul ji. Rider aane se pehle call karega, please phone utha lijiyega. Aapka din shubh ho.",
+     "t_ms": 33080
+    }
+   ]
+  },
+  {
+   "id": "hi_address",
+   "expected": "REATTEMPT_ADDRESS_UPDATED",
+   "outcome": "REATTEMPT_ADDRESS_UPDATED",
+   "passed": true,
+   "call_s": 59.22,
+   "wall_s": 1.42,
+   "barge_ins": 0,
+   "response_gap_ms": [
+    720,
+    840,
+    820,
+    800,
+    1200,
+    720
+   ],
+   "answer_gap_ms": [
+    720,
+    840,
+    820,
+    800,
+    1200,
+    720
+   ],
+   "fillers": 0,
+   "compute_ms": [
+    {
+     "asr": 0.0,
+     "engine": 0.0,
+     "tts": 0.0
+    },
+    {
+     "asr": 0.1,
+     "engine": 3.6,
+     "tts": 0.0
+    },
+    {
+     "asr": 0.1,
+     "engine": 7.5,
+     "tts": 114.1
+    },
+    {
+     "asr": 0.1,
+     "engine": 4.0,
+     "tts": 98.1
+    },
+    {
+     "asr": 0.1,
+     "engine": 5.0,
+     "tts": 94.1
+    },
+    {
+     "asr": 0.1,
+     "engine": 7.1,
+     "tts": 486.4
+    },
+    {
+     "asr": 0.1,
+     "engine": 3.0,
+     "tts": 0.0
+    }
+   ],
+   "asr_turns": [
+    {
+     "said": "haan",
+     "heard": "haan",
+     "latency_s": 0.0,
+     "audio_s": 0.56,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "address galat hai",
+     "heard": "address galat hai",
+     "latency_s": 0.0,
+     "audio_s": 1.24,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "flat 12",
+     "heard": "flat 12",
+     "latency_s": 0.0,
+     "audio_s": 1.12,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "MG road",
+     "heard": "MG road",
+     "latency_s": 0.0,
+     "audio_s": 1.12,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "Hanuman mandir ke paas",
+     "heard": "Hanuman mandir ke paas",
+     "latency_s": 0.0,
+     "audio_s": 1.58,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "haan",
+     "heard": "haan",
+     "latency_s": 0.0,
+     "audio_s": 0.56,
+     "wer": 0.0,
+     "note": null
+    }
+   ],
+   "transcript": [
+    {
+     "speaker": "agent",
+     "text": "Namaste, main Riya, Demo Store ki AI assistant bol rahi hoon. Kya meri baat Rahul ji se ho rahi hai?",
+     "t_ms": 0
+    },
+    {
+     "speaker": "customer",
+     "text": "haan",
+     "t_ms": 8640
+    },
+    {
+     "speaker": "agent",
+     "text": "Courier ne bataya ki delivery ke time aap available nahi the. Kya main kal ke liye dobara delivery lagwa doon?",
+     "t_ms": 9600
+    },
+    {
+     "speaker": "customer",
+     "text": "address galat hai",
+     "t_ms": 18240
+    },
+    {
+     "speaker": "agent",
+     "text": "Koi baat nahi, theek kar dete hain. Pehle house ya flat number bataiye.",
+     "t_ms": 20000
+    },
+    {
+     "speaker": "customer",
+     "text": "flat 12",
+     "t_ms": 25920
+    },
+    {
+     "speaker": "agent",
+     "text": "Gali ya area ka naam?",
+     "t_ms": 27540
+    },
+    {
+     "speaker": "customer",
+     "text": "MG road",
+     "t_ms": 30260
+    },
+    {
+     "speaker": "agent",
+     "text": "Paas ka koi landmark?",
+     "t_ms": 31860
+    },
+    {
+     "speaker": "customer",
+     "text": "Hanuman mandir ke paas",
+     "t_ms": 34640
+    },
+    {
+     "speaker": "agent",
+     "text": "Toh parcel 23 December ko 12, MG road, hanuman mandir ke paas par aayega, aur saat sau ninyanve rupaye ready rakhna hai. Sahi hai?",
+     "t_ms": 37100
+    },
+    {
+     "speaker": "customer",
+     "text": "haan",
+     "t_ms": 48080
+    },
+    {
+     "speaker": "agent",
+     "text": "Ho gaya, request save ho gayi. Dhanyavaad Rahul ji. Rider aane se pehle call karega, please phone utha lijiyega. Aapka din shubh ho.",
+     "t_ms": 49040
+    }
+   ]
+  },
+  {
+   "id": "hi_interrupt",
+   "expected": "RESCHEDULED",
+   "outcome": "RESCHEDULED",
+   "passed": true,
+   "call_s": 34.18,
+   "wall_s": 0.33,
+   "barge_ins": 1,
+   "response_gap_ms": [
+    720,
+    720,
+    720
+   ],
+   "answer_gap_ms": [
+    720,
+    720,
+    720
+   ],
+   "fillers": 0,
+   "compute_ms": [
+    {
+     "asr": 0.0,
+     "engine": 0.0,
+     "tts": 0.0
+    },
+    {
+     "asr": 0.0,
+     "engine": 2.3,
+     "tts": 0.0
+    },
+    {
+     "asr": 0.1,
+     "engine": 20.9,
+     "tts": 0.0
+    },
+    {
+     "asr": 0.1,
+     "engine": 3.6,
+     "tts": 0.0
+    }
+   ],
+   "asr_turns": [
+    {
+     "said": "haan",
+     "heard": "haan",
+     "latency_s": 0.0,
+     "audio_s": 0.56,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "ruko ruko, parso bhejna",
+     "heard": "ruko ruko, parso bhejna",
+     "latency_s": 0.0,
+     "audio_s": 1.0,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "ruko ruko, parso bhejna",
+     "heard": "ruko ruko, parso bhejna",
+     "latency_s": 0.0,
+     "audio_s": 2.2,
+     "wer": 0.0,
+     "note": null
+    },
+    {
+     "said": "haan",
+     "heard": "haan",
+     "latency_s": 0.0,
+     "audio_s": 0.56,
+     "wer": 0.0,
+     "note": null
+    }
+   ],
+   "transcript": [
+    {
+     "speaker": "agent",
+     "text": "Namaste, main Riya, Demo Store ki AI assistant bol rahi hoon. Kya meri baat Rahul ji se ho rahi hai?",
+     "t_ms": 0
+    },
+    {
+     "speaker": "customer",
+     "text": "haan",
+     "t_ms": 8640
+    },
+    {
+     "speaker": "agent",
+     "text": "Courier ne bataya ki delivery ke time aap available nahi the. Kya main kal ke liye dobara delivery lagwa doon?",
+     "t_ms": 9600
+    },
+    {
+     "speaker": "customer",
+     "text": "ruko ruko, parso bhejna",
+     "t_ms": 11480
+    },
+    {
+     "speaker": "agent",
+     "text": "Toh parcel 24 December ko Shanti Nagar par aayega, aur saat sau ninyanve rupaye ready rakhna hai. Sahi hai?",
+     "t_ms": 14080
+    },
+    {
+     "speaker": "customer",
+     "text": "haan",
+     "t_ms": 23040
+    },
+    {
+     "speaker": "agent",
+     "text": "Ho gaya, request save ho gayi. Dhanyavaad Rahul ji. Rider aane se pehle call karega, please phone utha lijiyega. Aapka din shubh ho.",
+     "t_ms": 24000
+    }
+   ]
+  }
+ ]
+}
