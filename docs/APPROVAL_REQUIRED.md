@@ -38,7 +38,11 @@ If declined: harness stays tested with mocks only; no real accuracy numbers.
 - **Costs money:** yes. **Estimate:** ~₹204 + GST if applicable (₹200 number for a month + ~10 one-minute calls at
   ₹0.38/min), possibly covered by Plivo's ₹1,000 trial credit; to be confirmed in the Plivo console.
 - **If declined:** no real calls; demos stay in the browser simulator.
-- Status: ⏳ waiting for the owner's decision.
+- Status (2026-12-23): owner created a Plivo account (India region, free trial, ₹1,000 credit valid until
+  2027-01-20) and Claude completed the onboarding questions (audio streaming, custom stack). **KYC postponed by the
+  owner.** Individual KYC (Aadhaar, ~2 min, ≤₹5,000/month, no 140/160 series) is enough for the demo to the owner's
+  number; Business KYC (business document + signatory, same day, 140/160 series) is needed before customer calls.
+  KYC must be done by the owner (government ID). Next: KYC → rent number → credentials in `.env` → live test approval.
 
 ## Open request #6 — pilot server (Phase 10)
 - **Action:** rent one Ubuntu server in an India region (4 vCPU / 8 GB), point two DNS names at it, deploy

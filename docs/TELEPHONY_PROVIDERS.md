@@ -76,6 +76,14 @@ Indian number, and calls into India must use a foreign caller ID.
 4. Brand admin: Voice Configuration → "Windows built-in voices"; Languages → English (best recognition today).
 5. Brand admin: `POST /brands/{id}/calls/test` with your number; answer the phone; then read the transcript via GET.
 
+## Seen in the owner's Plivo console (2026-12-23)
+- KYC: Individual (Aadhaar, ~2 min, spend ≤₹5,000/month, ≤5 numbers, ≤5 concurrent calls, **no 140/160 series**) or
+  Business (signed business document + signatory, same day, up to 50 concurrent calls, **140/160 series**).
+- Plivo's own speech services (paid; need approval before use): **Koyal TTS** ₹0.65 per 1,000 characters, ~200 ms to
+  first audio, Hindi + 13 languages (a commercial Hindi voice without our own GPU; ~₹6,500/month at 1,000 NDRs/day
+  if ~320 characters of agent speech per answered call — estimate); **Mayna STT** ₹0.15/min, 14+ languages (could
+  replace Whisper small for Hindi). To evaluate with trial credit after approval.
+
 ## Sources
 Official: [Plivo India voice pricing](https://www.plivo.com/voice/pricing/in/) ·
 [Plivo Pipecat page (rates, KYC)](https://www.plivo.com/pipecat/) ·
