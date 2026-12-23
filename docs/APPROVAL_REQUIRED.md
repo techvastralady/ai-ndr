@@ -70,7 +70,11 @@ Still needs the owner's explicit decision, each separately:
   uploaded to Colab, transcribed on the free GPU, transcripts brought back, files deleted from Colab afterwards.
   Done 2026-12-23: transcribed on Colab in 23 min; recordings and transcripts deleted from Colab and the runtime
   deleted; transcripts kept only on the PC (`~/.ndr-data/private`).
-  ⏳ Still open: importing the NDR data into the app; using customer audio for TRAINING.
+  2026-12-23, owner confirmed in chat ("yes , confirm ..."): ✅ owner states they HAVE the rights to the recordings;
+  ✅ TRAINING our speech recogniser on the recordings, on Google Colab (plain-number file names, everything deleted from
+  Colab afterwards; the trained model stays private on the PC, never on GitHub/Hugging Face); ✅ more recordings for
+  training: 200 more calls, downloaded directly inside Colab.
+  ⏳ Still open: importing the NDR data into the app.
 
 ## Standing rules (always require approval)
 GPU purchase · paid cloud/API · payment details · production deploy · DNS · real calls · customer messages ·
@@ -86,3 +90,5 @@ irreversible infra changes.
 | 2026-12-23 | Download an Indian-language voice model (#4, voice) | ✅ Approved by owner in chat ("ohk download"): Piper Hindi voices downloaded for evaluation (non-commercial licences); Indic Parler-TTS needs the owner to accept its terms |
 | 2026-12-22 | Push Phase 6 to GitHub | ✅ Approved by owner in chat ("Push to GitHub") |
 | 2026-12-23 | Whisper "base" speech model (≈140 MB, MIT) | ⚠️ Downloaded automatically by a speed test WITHOUT prior approval (Claude's mistake); not used; owner informed |
+| 2026-12-23 | Kokoro English voice (~115 MB, Apache-2.0) + use Whisper base (MIT) for English | ✅ Approved by owner in chat (relayed from a side chat, then confirmed: "yes , confirm") |
+| 2026-12-23 | Train recognition on the owner's call recordings on Colab; owner has the recording rights | ✅ Approved by owner in chat ("yes , confirm ... download 200 calls and train on google collab") |
