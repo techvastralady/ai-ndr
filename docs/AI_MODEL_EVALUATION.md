@@ -217,6 +217,18 @@ real answer is ≈ 0.5–0.8 s faster like for like.
 - Hindi (`--hindi`, oracle recognition): answer 0.82 s p50; real Hindi recognition time comes on top.
 - The simulated customer now ignores agent speech shorter than 0.8 s (a filler is not the agent's turn).
 
+### English: Kokoro voice + Whisper base (owner approved, measured 2026-12-23, this PC's CPU)
+Kokoro-82M int8 ONNX (weights Apache-2.0; runtime kokoro-onnx with espeak-ng = GPL, local venv only, licence review
+before production): loads in 1 s, ≈2× faster than real time on CPU (8.7 s of speech in 4.4 s). Female voices offered:
+af_heart, af_bella (US), bf_emma (UK), af_nicole. `python -m app.voice.demo --real --agent-voice kokoro:af_heart
+--english-asr Systran/faster-whisper-base` (5 English calls, fresh voice lines): 5/5 correct.
+| | Zira + Whisper small (before) | Kokoro + Whisper base (now) |
+|---|---|---|
+| First agent sound after the customer stops (p50) | 1.20 s | **0.86 s** (filler) |
+| Real answer (p50 / p90) | 3.12 s / 3.62 s | **1.96 s** / 4.00 s |
+| Recognition per turn (p50) | 1.89 s | **0.77 s** |
+The long tail (p90) is Kokoro making a long first sentence on CPU; a GPU server removes most of it.
+
 ### Real phone calls (owner's private recordings, 2026-12-23)
 The owner approved transcribing a sample of their courier's AI-call recordings (details and business numbers stay in
 the git-ignored `private/` folder; nothing here identifies customers). 404 calls, 4.8 h, 8 kHz mono, Hindi-led with

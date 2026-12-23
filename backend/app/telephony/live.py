@@ -176,17 +176,25 @@ def speech_engines(voice: dict[str, Any]) -> tuple[ASR, TTS]:
             "The Piper Hindi voices have non-commercial licences: they are for listening tests "
             "only and cannot be used on calls. Choose another voice for live calls."
         )
-    if engine != "windows-sapi":
+    if engine not in ("windows-sapi", "kokoro-english"):
         raise LiveCallsBlocked(
             "No real voice is configured for this brand (Voice Configuration): a live call needs "
-            "a real TTS. On the dev PC choose 'Windows built-in voices' (English only)."
+            "a real TTS. On the dev PC choose 'Windows built-in voices' or 'Kokoro' (English only)."
         )
     try:
-        from app.voice.services import SapiTTS, WhisperASR
+        from app.voice.services import KokoroTTS, SapiTTS, WhisperASR
     except ImportError as exc:  # pragma: no cover
         raise LiveCallsBlocked(f"Speech engines not installed: {exc}") from exc
-    tts = SapiTTS(voice.get("voice_name") or "Microsoft Zira Desktop", rate=int(voice.get("rate") or 0))
-    return WhisperASR(), tts
+    tts: TTS
+    if engine == "kokoro-english":
+        if not KokoroTTS.available():
+            raise LiveCallsBlocked("The Kokoro voice is not installed on this server.")
+        name = str(voice.get("voice_name") or "")
+        tts = KokoroTTS(name if name in KokoroTTS.VOICES else "af_heart")
+    else:
+        tts = SapiTTS(voice.get("voice_name") or "Microsoft Zira Desktop", rate=int(voice.get("rate") or 0))
+    # English turns use the faster Whisper base when it is installed (owner approved 2026-12-23)
+    return WhisperASR(english_model_id="Systran/faster-whisper-base"), tts
 
 
 class PlivoProvider:

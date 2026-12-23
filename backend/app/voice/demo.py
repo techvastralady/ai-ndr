@@ -160,7 +160,12 @@ def main() -> None:
         help="Hinglish calls with the Piper Hindi voices (agent priyamvada, customer rohan); "
         "oracle ASR because Whisper small is poor at Hindi. Evaluation only (non-commercial voices).",
     )
-    ap.add_argument("--agent-voice", default="Microsoft Zira Desktop", help="Windows voice for the agent (--real)")
+    ap.add_argument(
+        "--agent-voice",
+        default="Microsoft Zira Desktop",
+        help="agent voice for --real: a Windows voice name, or kokoro:<voice> (e.g. kokoro:af_heart)",
+    )
+    ap.add_argument("--english-asr", help="smaller Whisper for English turns, e.g. Systran/faster-whisper-base")
     a = ap.parse_args()
     scenarios, language = SCENARIOS, "English"
     asr: ASR | None
@@ -174,13 +179,18 @@ def main() -> None:
     elif a.real:
         from app.voice.services import SapiTTS, WhisperASR
 
-        whisper = WhisperASR()
+        whisper = WhisperASR(english_model_id=a.english_asr)
         whisper.load()
         asr = whisper
         import tempfile
 
-        # a fresh cache, so the agent's voice is timed as if every line were new
-        agent_tts = SapiTTS(a.agent_voice, cache_dir=Path(tempfile.mkdtemp(prefix="ndr-sapi-")))
+        if a.agent_voice.startswith("kokoro:"):
+            from app.voice.services import KokoroTTS
+
+            agent_tts = KokoroTTS(a.agent_voice.split(":", 1)[1])  # in-memory cache only: every line is new
+        else:
+            # a fresh cache, so the agent's voice is timed as if every line were new
+            agent_tts = SapiTTS(a.agent_voice, cache_dir=Path(tempfile.mkdtemp(prefix="ndr-sapi-")))
         customer_tts = SapiTTS("Microsoft David Desktop")
     else:
         asr, agent_tts, customer_tts = None, MockTTS(), MockTTS(seed=5)
@@ -195,7 +205,8 @@ def main() -> None:
     report = {
         "mode": "Piper Hindi voices + oracle ASR"
         if a.hindi
-        else "real (SAPI English voices + faster-whisper-small int8 CPU)"
+        else f"real ({agent_tts.name} agent voice + faster-whisper-small"
+        f"{' / ' + a.english_asr + ' for English' if a.english_asr else ''} int8 CPU)"
         if a.real
         else "mock audio + oracle ASR",
         "hardware": {"platform": platform.platform(), "cpu": platform.processor()},

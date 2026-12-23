@@ -19,7 +19,7 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from app.voice.audio import SR, Audio, read_wav, speech_like
+from app.voice.audio import SR, Audio, read_wav, speech_like, to_16k
 
 
 @dataclass
@@ -103,20 +103,29 @@ class WhisperASR:
         self,
         model_id: str = "Systran/faster-whisper-small",
         *,
+        english_model_id: str | None = None,
         cpu_threads: int = 8,
         tokens_per_second: float = 6.0,
         max_clip_s: float = 20.0,
     ) -> None:
-        self.model_id, self.cpu_threads = model_id, cpu_threads
+        """english_model_id: a smaller model for English turns (Whisper base: ~3x faster on this PC with near-equal
+        English accuracy, useless for Hindi; measured 2026-12-23)."""
+        self.model_id, self.english_model_id, self.cpu_threads = model_id, english_model_id, cpu_threads
         self.tokens_per_second, self.max_clip_s = tokens_per_second, max_clip_s
         self._model: Any = None
+        self._en_model: Any = None
         self._lock = threading.Lock()
+
+    def _load(self, model_id: str) -> Any:
+        from faster_whisper import WhisperModel
+
+        return WhisperModel(model_id, device="cpu", compute_type="int8", cpu_threads=self.cpu_threads)
 
     def load(self) -> None:
         if self._model is None:
-            from faster_whisper import WhisperModel
-
-            self._model = WhisperModel(self.model_id, device="cpu", compute_type="int8", cpu_threads=self.cpu_threads)
+            self._model = self._load(self.model_id)
+        if self.english_model_id and self._en_model is None:
+            self._en_model = self._load(self.english_model_id)
 
     def transcribe(self, audio: Audio, language: str | None, *, window_ms: tuple[int, int] | None = None) -> ASRResult:
         t0 = time.perf_counter()
@@ -129,8 +138,9 @@ class WhisperASR:
         self.load()
         x = audio.pcm.astype(np.float32) / 32768.0
         budget = int(10 + self.tokens_per_second * secs)
+        model = self._en_model if (language == "en" and self._en_model is not None) else self._model
         with self._lock:  # CTranslate2 model is used by one call at a time here
-            segments, info = self._model.transcribe(
+            segments, info = model.transcribe(
                 x,
                 language=language,
                 beam_size=1,
@@ -194,6 +204,53 @@ class PiperTTS:
         if len(self._cache) < 500:
             self._cache[text] = audio
         return audio
+
+
+class KokoroTTS:
+    """English voices from Kokoro-82M (weights Apache-2.0), run locally on CPU via ONNX (kokoro-onnx).
+
+    The runtime's phonemizer is espeak-ng (GPL-3.0): kokoro-onnx is installed in the local venv only, not a project
+    dependency, until a licence review for production. Output is resampled to the 16 kHz pipeline rate."""
+
+    name = "kokoro-english"
+    VOICES = ("af_heart", "af_bella", "bf_emma", "af_nicole")
+    MODEL, VOICES_FILE = "kokoro-v1.0.int8.onnx", "voices-v1.0.bin"
+
+    def __init__(self, voice: str = "af_heart", model_dir: Path | None = None, speed: float = 1.0) -> None:
+        if voice not in self.VOICES:
+            raise ValueError(f"Unknown Kokoro voice: {voice}")
+        self.voice_name, self.speed = voice, speed
+        self.model_dir = model_dir or default_kokoro_dir()
+        self._k: Any = None
+        self._cache: dict[str, Audio] = {}
+        self._lock = threading.Lock()
+
+    @classmethod
+    def available(cls, model_dir: Path | None = None) -> bool:
+        import importlib.util
+
+        d = model_dir or default_kokoro_dir()
+        return importlib.util.find_spec("kokoro_onnx") is not None and (d / cls.MODEL).exists()
+
+    def synthesize(self, text: str, language: str) -> Audio:
+        if text in self._cache:
+            return self._cache[text]
+        with self._lock:
+            if self._k is None:
+                from kokoro_onnx import Kokoro
+
+                self._k = Kokoro(str(self.model_dir / self.MODEL), str(self.model_dir / self.VOICES_FILE))
+            lang = "en-gb" if self.voice_name.startswith("b") else "en-us"
+            samples, sr = self._k.create(text, voice=self.voice_name, speed=self.speed, lang=lang)
+        pcm = (np.clip(np.asarray(samples), -1.0, 1.0) * 32767).astype(np.int16)
+        audio = to_16k(Audio(pcm, int(sr)))
+        if len(self._cache) < 500:
+            self._cache[text] = audio
+        return audio
+
+
+def default_kokoro_dir() -> Path:
+    return Path(os.environ.get("NDR_KOKORO_DIR") or Path.home() / ".ndr-data" / "kokoro")
 
 
 def default_piper_dir() -> Path:

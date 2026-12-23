@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0-rc8] — 2026-12-23 — Natural English voice, faster English recognition
+- New voice engine `kokoro-english` (Kokoro-82M, Apache-2.0 weights; female voices af_heart, af_bella, bf_emma,
+  af_nicole), selectable in Voice Configuration and allowed on live calls; runtime installed in the local venv only
+  (espeak-ng is GPL: licence review before production).
+- Whisper base for English turns (`WhisperASR(english_model_id=...)`), Hindi stays on Whisper small. Live calls use it.
+- Measured (5 English calls, CPU): real answer p50 3.12 s → 1.96 s; recognition 1.89 s → 0.77 s.
+
 ## [1.0.0-rc7] — 2026-12-23 — Delhivery NDR report import
 - Import Delhivery's daily NDR report as it is (.xlsx or .csv; detected from its columns) from the NDR queue page.
   The report has no phone numbers: each row is matched to the store's order by waybill, then by order number, and the

@@ -262,12 +262,15 @@ def server_tts(voice: dict[str, Any]) -> Any:
     key = (engine, name, int(voice.get("rate") or 0))
     if key in _TTS_CACHE:
         return _TTS_CACHE[key]
-    from app.voice.services import PiperTTS, SapiTTS
+    from app.voice.services import KokoroTTS, PiperTTS, SapiTTS
 
     tts: Any = None
     if engine == "piper-hindi":
         pick = name if name in PiperTTS.VOICES else "priyamvada"
         tts = PiperTTS(pick) if PiperTTS.available(voice=pick) else None
+    elif engine == "kokoro-english":
+        pick = name if name in KokoroTTS.VOICES else "af_heart"
+        tts = KokoroTTS(pick) if KokoroTTS.available() else None
     elif engine == "windows-sapi":
         try:
             tts = SapiTTS(name or "Microsoft Zira Desktop", rate=key[2])

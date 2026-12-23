@@ -73,7 +73,7 @@ Still needs the owner's explicit decision, each separately:
   2026-12-23, owner confirmed in chat ("yes , confirm ..."): ✅ owner states they HAVE the rights to the recordings;
   ✅ TRAINING our speech recogniser on the recordings, on Google Colab (plain-number file names, everything deleted from
   Colab afterwards; the trained model stays private on the PC, never on GitHub/Hugging Face); ✅ more recordings for
-  training: 200 more calls, downloaded directly inside Colab.
+  training: 2,000 more calls (owner corrected 200 → 2000), downloaded directly inside Colab.
   ⏳ Still open: importing the NDR data into the app.
 
 ## Standing rules (always require approval)

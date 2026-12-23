@@ -1,0 +1,49 @@
+"""Kokoro English voice + Whisper base for English turns (owner approved 2026-12-23). No model is loaded here."""
+
+from pathlib import Path
+
+import pytest
+
+from app.telephony.base import LiveCallsBlocked
+from app.telephony.live import speech_engines
+from app.voice.audio import Audio
+from app.voice.services import KokoroTTS, WhisperASR
+
+
+def test_kokoro_not_available_without_model_files(tmp_path: Path) -> None:
+    assert not KokoroTTS.available(tmp_path)
+    with pytest.raises(ValueError):
+        KokoroTTS("not-a-voice")
+
+
+def test_live_call_refuses_kokoro_when_not_installed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(KokoroTTS, "available", classmethod(lambda cls, model_dir=None: False))
+    with pytest.raises(LiveCallsBlocked, match="Kokoro"):
+        speech_engines({"engine": "kokoro-english", "voice_name": "af_heart"})
+
+
+def test_live_call_uses_kokoro_and_fast_english_recognition(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(KokoroTTS, "available", classmethod(lambda cls, model_dir=None: True))
+    asr, tts = speech_engines({"engine": "kokoro-english", "voice_name": "bf_emma"})
+    assert isinstance(tts, KokoroTTS) and tts.voice_name == "bf_emma"
+    assert isinstance(asr, WhisperASR) and asr.english_model_id == "Systran/faster-whisper-base"
+    _, tts2 = speech_engines({"engine": "kokoro-english", "voice_name": "unknown"})
+    assert tts2.voice_name == "af_heart"  # type: ignore[attr-defined]
+
+
+def test_english_turns_use_the_english_model() -> None:
+    import numpy as np
+
+    class Fake:
+        def __init__(self, tag: str) -> None:
+            self.tag, self.calls = tag, 0
+
+        def transcribe(self, x, **kw):  # type: ignore[no-untyped-def]
+            self.calls += 1
+            return iter([type("S", (), {"text": self.tag})()]), type("I", (), {"language": kw.get("language")})()
+
+    asr = WhisperASR(english_model_id="base")
+    asr._model, asr._en_model = Fake("hindi-model"), Fake("english-model")
+    audio = Audio(np.zeros(16000, dtype=np.int16))
+    assert asr.transcribe(audio, "en").text == "english-model"
+    assert asr.transcribe(audio, "hi").text == "hindi-model"

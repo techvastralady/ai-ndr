@@ -61,6 +61,12 @@ SPECS: dict[str, Spec] = {
 }
 
 
+def _kokoro_available() -> bool:
+    from app.voice.services import KokoroTTS
+
+    return KokoroTTS.available()
+
+
 def _piper_available() -> bool:
     from app.voice.services import PiperTTS
 
@@ -81,6 +87,14 @@ VOICE_ENGINES: list[dict[str, Any]] = [
         "available": sys.platform == "win32",
         "languages": ["en"],
         "note": "English only on the dev PC. Not for production.",
+    },
+    {
+        "id": "kokoro-english",
+        "label": "Natural English voices on this PC (Kokoro: af_heart, af_bella, bf_emma, af_nicole)",
+        "available": _kokoro_available(),
+        "languages": ["en"],
+        "note": "Weights Apache-2.0 (commercial use allowed); runtime uses espeak-ng (GPL): licence review before "
+        "production. English only.",
     },
     {
         "id": "piper-hindi",

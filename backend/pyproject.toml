@@ -71,5 +71,5 @@ exclude = ["alembic/"]
 # Optional ML / benchmark libraries: installed only in benchmark environments (notebooks, GPU machines).
 module = ["torch", "torch.*", "transformers", "transformers.*", "faster_whisper", "nemo", "nemo.*",
           "parler_tts", "parler_tts.*", "websockets", "websockets.*", "psutil",
-          "piper", "piper.*"]
+          "piper", "piper.*", "kokoro_onnx", "kokoro_onnx.*"]
 ignore_missing_imports = true
