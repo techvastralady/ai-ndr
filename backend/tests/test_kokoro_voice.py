@@ -47,3 +47,11 @@ def test_english_turns_use_the_english_model() -> None:
     audio = Audio(np.zeros(16000, dtype=np.int16))
     assert asr.transcribe(audio, "en").text == "english-model"
     assert asr.transcribe(audio, "hi").text == "hindi-model"
+
+
+def test_asr_model_can_point_to_a_local_private_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("NDR_ASR_MODEL", raising=False)
+    assert WhisperASR().model_id == "Systran/faster-whisper-small"
+    monkeypatch.setenv("NDR_ASR_MODEL", "/models/whisper-small-ndr-v1")
+    assert WhisperASR().model_id == "/models/whisper-small-ndr-v1"
+    assert WhisperASR("explicit").model_id == "explicit"

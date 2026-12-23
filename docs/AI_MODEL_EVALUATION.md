@@ -242,6 +242,18 @@ English mixed in.
   to the kit. Agent evaluation unchanged at 144/144. Regression tests: `tests/test_real_phrasings.py`.
 - No ground-truth transcripts exist yet, so recognition accuracy (WER) on real calls is NOT measured.
 
+### First fine-tuned recogniser: whisper-small-ndr-v1 (2026-12-23, owner approved, private model)
+Distillation on the owner's real calls (details in the git-ignored `private/` area; the model is stored only on the PC
+under `~/.ndr-data/private/models/`, never published). Google Colab free T4, same hygiene as before (plain-number
+files, everything deleted and the runtime deleted afterwards).
+- Data: 2,404 calls (30.2 h) transcribed by Whisper large-v3-turbo (batched, beam 5) in 62 min; 2,494 training clips
+  (13.3 h; chunks over 30 s skipped); 150 calls held out.
+- Training: Whisper small, 1 epoch, ~7 min (a first try at batch 16 ran out of GPU memory; batch 8 + gradient
+  checkpointing worked).
+- **Held-out word error rate against the big model: 0.890 → 0.501.** This is agreement with the teacher, not human
+  truth: a human-checked test set (~100 customer answers) is still needed to measure real accuracy.
+- Next: more epochs and the longer chunks (split at pauses) in a later Colab session; then measure on calls.
+
 ## Sources
 Model cards on huggingface.co for each listed repo id; github.com/pipecat-ai/pipecat; github.com/snakers4/silero-vad;
 github.com/AI4Bharat/vistaar; github.com/AI4Bharat/Indic-TTS.

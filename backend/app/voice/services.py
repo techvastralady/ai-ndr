@@ -101,7 +101,7 @@ class WhisperASR:
 
     def __init__(
         self,
-        model_id: str = "Systran/faster-whisper-small",
+        model_id: str | None = None,
         *,
         english_model_id: str | None = None,
         cpu_threads: int = 8,
@@ -110,6 +110,8 @@ class WhisperASR:
     ) -> None:
         """english_model_id: a smaller model for English turns (Whisper base: ~3x faster on this PC with near-equal
         English accuracy, useless for Hindi; measured 2026-12-23)."""
+        # NDR_ASR_MODEL: a local model folder, e.g. the owner's private fine-tuned model (never committed)
+        model_id = model_id or os.environ.get("NDR_ASR_MODEL") or "Systran/faster-whisper-small"
         self.model_id, self.english_model_id, self.cpu_threads = model_id, english_model_id, cpu_threads
         self.tokens_per_second, self.max_clip_s = tokens_per_second, max_clip_s
         self._model: Any = None

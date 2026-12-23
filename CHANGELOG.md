@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.0-rc9] — 2026-12-23 — First speech model trained on real calls (private)
+- whisper-small-ndr-v1: Whisper small distilled from Whisper large-v3-turbo on 2,404 of the owner's call recordings
+  (Colab; files deleted afterwards). Held-out disagreement with the big model 89% → 50%. Model kept private on the PC.
+
 ## [1.0.0-rc8] — 2026-12-23 — Natural English voice, faster English recognition
 - New voice engine `kokoro-english` (Kokoro-82M, Apache-2.0 weights; female voices af_heart, af_bella, bf_emma,
   af_nicole), selectable in Voice Configuration and allowed on live calls; runtime installed in the local venv only
