@@ -142,6 +142,11 @@ English voice. Samples: `ai_lab/benchmarks/recordings/hindi_*.wav` (not in git).
 - Owner listened and chose **priyamvada**. Hinglish→Devanagari conversion built (every kit reply converts); full
   Hinglish call recordings: `ai_lab/benchmarks/recordings/hi_*.wav` (agent voice starts ~0.9 s after the customer
   stops, without speech recognition).
+- 2026-12-23: owner created a Hugging Face account (techvastralady) and Claude accepted the Indic Parler-TTS access
+  conditions at the owner's request (shares the HF email + username with AI4Bharat). Model downloaded (3.6 GB, HF
+  cache). **It cannot run on the dev PC**: Windows Smart App Control blocks PyTorch's DLLs (not overridden: a security
+  setting). Testing moves to a free Colab GPU. AI4Bharat's model card now recommends a newer model, Indic-Speak
+  (licence to check before use).
 - Production candidate remains Indic Parler-TTS (Apache-2.0); it is gated: the owner must accept its terms on
   Hugging Face before it can be downloaded.
 

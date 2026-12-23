@@ -41,6 +41,8 @@ customer data → do not query them for development; use mocks and synthetic dat
   `C:/Users/admin/.venvs/ndr-backend` (outside the repo). Windows Smart App Control blocks mypy's compiled build, so mypy is
   installed with `pip install --no-binary mypy mypy` locally.
 
+- Windows Smart App Control on this PC also blocks PyTorch (torch DLLs): anything needing torch (Indic Parler-TTS,
+  NeMo) runs on Colab/Kaggle, not locally. Never disable Smart App Control.
 - File encoding: when editing files with Python on this PC ALWAYS pass `encoding="utf-8"` to read_text/write_text
   (the Windows default cp1252 corrupts characters like … · ₹ and breaks the Next.js build).
 - CI and the Docker image install only the core dependencies (`pip install -e ".[dev]"` / `pip install .`). The local
