@@ -53,6 +53,19 @@ If declined: harness stays tested with mocks only; no real accuracy numbers.
 - **If declined:** everything keeps running on this PC only; real calls need a tunnel to this PC instead.
 - Status: ⏳ waiting for the owner's decision.
 
+## Open request #7 — real NDR data and call recordings (owner shared two Delhivery reports, 2026-12-23)
+The owner shared a daily Delhivery NDR report and a Smart NDR report (with AI call summaries and links to ~11,000
+call recordings) and asked to analyse them and use the recordings for training. Analysis was done on the owner's PC
+only; results are in the git-ignored `private/` folder (business data never goes to the public repository).
+Still needs the owner's explicit decision, each separately:
+1. Import the real NDR data into the app (and match phone numbers from the store/OMS).
+2. Download the call recordings to this PC (no cost; storage only).
+3. Use customer audio for testing and later training our speech recognition. Before this: confirm the brand may use
+   recordings made by Delhivery's voice-bot vendor (contract) and that customers were informed (DPDP Act 2023).
+- Cost: ₹0 for 1–3 on this PC. Declined: we keep testing on synthetic and public data only.
+- Note: the recording links have no signature/expiry (look permanently accessible); owner advised to check with Delhivery.
+- Status: ⏳ waiting for the owner's decision.
+
 ## Standing rules (always require approval)
 GPU purchase · paid cloud/API · payment details · production deploy · DNS · real calls · customer messages ·
 real customer data import · training on customer audio · voice cloning of a real person · deleting important data ·
@@ -66,3 +79,4 @@ irreversible infra changes.
 | 2026-12-22 | Download faster-whisper-small + FLEURS hi/en test clips to this PC; start Phase 6 | ✅ Approved by owner in chat ("Approve the downloads, start Phase 6") |
 | 2026-12-23 | Download an Indian-language voice model (#4, voice) | ✅ Approved by owner in chat ("ohk download"): Piper Hindi voices downloaded for evaluation (non-commercial licences); Indic Parler-TTS needs the owner to accept its terms |
 | 2026-12-22 | Push Phase 6 to GitHub | ✅ Approved by owner in chat ("Push to GitHub") |
+| 2026-12-23 | Whisper "base" speech model (≈140 MB, MIT) | ⚠️ Downloaded automatically by a speed test WITHOUT prior approval (Claude's mistake); not used; owner informed |

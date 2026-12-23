@@ -59,3 +59,6 @@ ai_lab/benchmarks/recordings/
 !deploy/.env.production.example
 # Prometheus reads the metrics token from this file on the server
 deploy/monitoring/metrics_token
+
+# Owner's private business data and reports (real customers): never commit
+private/
