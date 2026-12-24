@@ -254,6 +254,17 @@ files, everything deleted and the runtime deleted afterwards).
   truth: a human-checked test set (~100 customer answers) is still needed to measure real accuracy.
 - Next: more epochs and the longer chunks (split at pauses) in a later Colab session; then measure on calls.
 
+### whisper-small-ndr-v2 (2026-12-24, private model)
+- Data: 5,404 calls (v1's 2,404 + 3,000 new, transcribed greedy/batched on Colab in ~65 min); 5,440 clips, 29.4 h.
+  Same 150 held-out calls as v1. Training: 2 epochs, 1,360 steps, 36 min on a free T4.
+- **Held-out disagreement with the big model: original 0.890 → v1 0.501 → v2 0.494.** More than double the data gave
+  only a small gain: the limit is now the measure and the model size, not the amount of data. Remaining "errors" are
+  largely the teacher's own mistakes and Hindi spelling variants (डिलिवरी/डेलिवरी) on single-channel phone audio.
+- Next for real accuracy: a human-checked test set (~100 customer answers), spelling normalisation before scoring,
+  and a larger model (Whisper large-v3-turbo itself) on a GPU server for production.
+- Colab: free GPU was refused after yesterday's run until the next afternoon (usage limit); all files and the runtime
+  were deleted after the run.
+
 ## Sources
 Model cards on huggingface.co for each listed repo id; github.com/pipecat-ai/pipecat; github.com/snakers4/silero-vad;
 github.com/AI4Bharat/vistaar; github.com/AI4Bharat/Indic-TTS.

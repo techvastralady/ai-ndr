@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.0-rc11] — 2026-12-24 — Recogniser v2 (private)
+- whisper-small-ndr-v2: trained on 5,404 of the owner's calls (29.4 h, 2 epochs, Colab; wiped afterwards). Held-out
+  disagreement with the big model 50.1% (v1) → 49.4% (v2): more data helped only a little. Local app switched to v2.
+
 ## [1.0.0-rc10] — 2026-12-24 — Order-file import, Heart voice, Sunday-date fix
 - Upload an order export (Shopify or Unicommerce, .csv/.xlsx; columns recognised by name; Shopify's one-row-per-item
   export is grouped by order) from the same Import button: it stores customers' phones, addresses and tracking
