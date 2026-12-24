@@ -62,3 +62,20 @@ def test_dispute_is_kept_when_another_clause_wins() -> None:
     eng.turn("haan ji")
     eng.turn("koi aaya hi nahi, kal bhej do")  # the delivery request wins; the dispute must not be lost
     assert eng.facts.fake_attempt
+
+
+def test_a_far_sunday_never_escapes_the_window() -> None:
+    """Customer asks for a Sunday beyond the courier window: offer the latest date, not the Saturday before."""
+    from datetime import timedelta
+
+    from app.agent.engine import reattempt_window
+
+    ctx = sample_context("N01")
+    ctx.earliest_date, ctx.latest_date = reattempt_window(ctx.today, 1)
+    days_to_sunday = (6 - ctx.today.weekday()) % 7 + 7  # a Sunday more than a week away
+    eng = DialogEngine(get_kit(), ctx, InMemoryToolExecutor(), now=NOON)
+    eng.start()
+    eng.turn("haan ji")
+    eng.turn(f"{days_to_sunday} din baad bhejna")
+    assert eng.facts.requested_date is not None and eng.facts.requested_date <= ctx.latest_date
+    assert ctx.today + timedelta(days=days_to_sunday) > ctx.latest_date

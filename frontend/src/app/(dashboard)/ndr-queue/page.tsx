@@ -24,11 +24,17 @@ function ImportCsv({ onDone }: { onDone: () => void }) {
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <Card title="Import NDRs (our CSV template or Delhivery's NDR report)">
-      <p className="mb-3 text-xs text-zinc-500">
-        Delhivery&apos;s daily NDR report (.xlsx or .csv) can be uploaded as it is. It has no phone numbers, so each row is
-        matched to your store&apos;s order by waybill or order number; rows that cannot be matched are listed below.
-      </p>
+    <Card title="Import (order export, Delhivery's NDR report, or our CSV template)">
+      <ol className="mb-3 list-decimal space-y-1 pl-5 text-xs text-zinc-500">
+        <li>
+          Upload your <b>order export</b> (Shopify or Unicommerce, .csv or .xlsx) with order number, phone, name,
+          address and tracking number. This only saves customers&apos; contact details; it starts no calls.
+        </li>
+        <li>
+          Upload <b>Delhivery&apos;s NDR report</b> as it is. Each row finds the customer&apos;s phone through the
+          tracking number or order number; rows that cannot be matched are listed below.
+        </li>
+      </ol>
       <form
         className="flex flex-wrap items-center gap-3"
         onSubmit={async (e) => {
@@ -67,6 +73,13 @@ function ImportCsv({ onDone }: { onDone: () => void }) {
               Rows: {report.total_rows} · <span className="text-emerald-700">created {report.created}</span> · duplicates {report.duplicates} ·{" "}
               <span className={report.error_count ? "text-red-700" : ""}>errors {report.error_count}</span> · queued for calling {report.enrolled}
             </p>
+            {report.format === "order_export" && report.matched && (
+              <p className="mt-1 text-xs text-zinc-600">
+                Order export · orders new {report.created} · updated {report.matched.orders_updated ?? 0} · new
+                customers {report.matched.customers_created ?? 0} · tracking numbers added{" "}
+                {report.matched.tracking_numbers_added ?? 0}. Now upload Delhivery&apos;s NDR report.
+              </p>
+            )}
             {report.format === "delhivery_report" && report.matched && (
               <p className="mt-1 text-xs text-zinc-600">
                 Delhivery report · phone found by waybill {report.matched.by_waybill ?? 0} · by order number{" "}

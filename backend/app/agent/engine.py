@@ -878,7 +878,10 @@ class DialogEngine:
                 f"The earliest possible is {spoken_date(c.earliest_date, self.lang)}. ",
             )
             d = c.earliest_date
-        if d.weekday() == 6 and self._s("sunday_delivery", "No") != "Yes":  # R18 (before R17)
+        # R18 (Sunday -> Monday, or Saturday when Monday is too late) only when Saturday is still inside the courier's
+        # window; a Sunday further away goes to R17, which offers the latest date (never a date past the window)
+        sunday_ok = self._s("sunday_delivery", "No") == "Yes"
+        if d.weekday() == 6 and not sunday_ok and d - timedelta(days=1) <= c.latest_date:
             monday = d + timedelta(days=1)
             if monday > c.latest_date:
                 monday = d - timedelta(days=1)

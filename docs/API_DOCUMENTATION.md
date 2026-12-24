@@ -29,7 +29,7 @@ JWT bearer tokens for dashboard users; `X-API-Key` for brand machine integration
 | GET | /brands/{id}/orders, /orders/{order_id} | orders:view | Orders (phones masked for analysts) |
 | GET | /brands/{id}/ndr-events, /ndr-events/{ndr_id} | orders:view | NDRs with calls and actions |
 | POST | /brands/{id}/ndr-events/{ndr_id}/actions | orders:manage | reattempt / reschedule / update_address / update_phone / cancel / rto |
-| GET/POST | /brands/{id}/imports/template.csv, /imports/csv | orders:view / orders:manage | CSV template and import report. `/imports/csv` also takes Delhivery's NDR report (.xlsx or .csv, detected from its columns): rows are matched to the store's orders by waybill, then order number, for the phone (`format`, `matched`, `skipped` in the report) |
+| GET/POST | /brands/{id}/imports/template.csv, /imports/csv | orders:view / orders:manage | CSV template and import report. `/imports/csv` also takes Delhivery's NDR report (.xlsx or .csv, detected from its columns): rows are matched to the store's orders by waybill, then order number, for the phone (`format`, `matched`, `skipped` in the report). It also takes an order export (Shopify/Unicommerce, `format: order_export`): customers, addresses and tracking numbers only, no calls |
 | GET/POST/DELETE | /brands/{id}/opt-outs | orders:view / orders:manage / settings:manage | Do-not-call list |
 | GET/POST/PATCH | /brands/{id}/campaigns, /{cid}/activate, /pause, /archive | calls:view / campaigns:manage | Campaigns |
 | GET | /brands/{id}/campaigns/{cid}/tasks | calls:view | Call queue |

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.0-rc10] — 2026-12-24 — Order-file import, Heart voice, Sunday-date fix
+- Upload an order export (Shopify or Unicommerce, .csv/.xlsx; columns recognised by name; Shopify's one-row-per-item
+  export is grouped by order) from the same Import button: it stores customers' phones, addresses and tracking
+  numbers only (no calls). Delhivery report rows then find their phone by tracking number or order number. Re-uploading
+  updates, never duplicates. Owner's choice: export a file instead of connecting the store.
+- English voice: owner chose Kokoro Heart (af_heart); Voice Configuration pre-fills it when Kokoro is selected.
+- Fix: a customer asking for a Sunday beyond the courier window was offered the Saturday before it (outside the
+  window). The Sunday rule now applies only when that Saturday is inside the window; otherwise the latest date is
+  offered. Found by a date-dependent test.
+
 ## [1.0.0-rc9] — 2026-12-23 — First speech model trained on real calls (private)
 - whisper-small-ndr-v1: Whisper small distilled from Whisper large-v3-turbo on 2,404 of the owner's call recordings
   (Colab; files deleted afterwards). Held-out disagreement with the big model 89% → 50%. Model kept private on the PC.

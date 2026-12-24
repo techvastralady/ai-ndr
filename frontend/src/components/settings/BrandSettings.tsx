@@ -263,10 +263,9 @@ function VoiceForm({
   return (
     <>
       <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-        No production-quality Hindi voice is installed yet. The open models
-        below need a download, which needs the owner&apos;s approval. Until then
-        calls use test audio, and real-audio tests use Windows&apos; English
-        voices.
+        English: the natural Kokoro voice (Heart, af_heart) is installed on this
+        PC. Hindi: no production-quality voice yet (the Piper Hindi voices are for
+        listening tests only); the open models below need the owner&apos;s approval.
       </p>
       <Card title="Voice engine">
         <div className="space-y-2">
@@ -280,7 +279,11 @@ function VoiceForm({
                 name="engine"
                 disabled={!e.available || !editable}
                 checked={engine === e.id}
-                onChange={() => setEngine(e.id)}
+                onChange={() => {
+                  setEngine(e.id);
+                  // owner's choice (2026-12-24): Heart is the English voice
+                  if (e.id === "kokoro-english" && !/^(af|bf)_/.test(voiceName)) setVoiceName("af_heart");
+                }}
                 className="mt-1"
               />
               <span>

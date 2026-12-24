@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useHandsFree } from "@/components/lab/useHandsFree";
 import {
   Badge,
   Button,
@@ -205,6 +206,31 @@ export function CallSimulator() {
   // Prefer the brand's server voice (e.g. Priyamvada, Hindi); fall back to a voice on this computer.
   const [serverVoice, setServerVoice] = useState<boolean | null>(null);
   const playing = useRef<Promise<void>>(Promise.resolve());
+  const generation = useRef(0); // bumped on barge-in: queued replies of an older generation are dropped
+  const current = useRef<HTMLAudioElement | null>(null);
+  const [agentSpeaking, setAgentSpeaking] = useState(false);
+  const [phoneSound, setPhoneSound] = useState(false);
+  const phoneCtx = useRef<AudioContext | null>(null);
+  function playThroughPhoneLine(a: HTMLAudioElement) {
+    // 300-3400 Hz band, roughly what a mobile call sounds like
+    const ctx = (phoneCtx.current ??= new AudioContext());
+    const src = ctx.createMediaElementSource(a);
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 300;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 3400;
+    src.connect(hp).connect(lp).connect(ctx.destination);
+  }
+  function bargeIn() {
+    generation.current += 1;
+    current.current?.pause();
+    current.current = null;
+    window.speechSynthesis?.cancel();
+    playing.current = Promise.resolve();
+    setAgentSpeaking(false);
+  }
   useEffect(() => {
     if (!sim) return;
     const agentLines = sim.transcript.filter(
@@ -214,9 +240,12 @@ export function CallSimulator() {
     spokenCount.current = agentLines.length;
     if (!speak || start >= agentLines.length) return;
     const sid = sim.session_id;
+    const gen = generation.current;
     for (let i = start; i < agentLines.length; i++) {
       const text = agentLines[i].text;
       playing.current = playing.current.then(async () => {
+        if (gen !== generation.current) return; // interrupted
+        setAgentSpeaking(true);
         try {
           const wav = await blob(
             `/brands/${brandId}/agent/sessions/${sid}/speech/${i}`,
@@ -225,10 +254,15 @@ export function CallSimulator() {
           const url = URL.createObjectURL(wav);
           await new Promise<void>((done) => {
             const a = new Audio(url);
-            a.onended = a.onerror = () => {
-              URL.revokeObjectURL(url);
-              done();
-            };
+            current.current = a;
+            if (phoneSound) playThroughPhoneLine(a);
+            a.onended =
+              a.onerror =
+              a.onpause =
+                () => {
+                  URL.revokeObjectURL(url);
+                  done();
+                };
             void a.play().catch(() => done());
           });
         } catch {
@@ -241,10 +275,43 @@ export function CallSimulator() {
             u.onend = u.onerror = () => done();
             window.speechSynthesis.speak(u);
           });
+        } finally {
+          if (gen === generation.current) setAgentSpeaking(false);
         }
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sim, speak, voice, blob, brandId]);
+
+  async function sendAudio(audio: Blob, mime: string) {
+    if (!sim) return;
+    const form = new FormData();
+    form.append("file", audio, mime.includes("ogg") ? "rec.ogg" : "rec.webm");
+    setBusy(true);
+    try {
+      const r = await api<SimState & { heard: string; asr_latency_s: number }>(
+        `/brands/${brandId}/agent/sessions/${sim.session_id}/audio`,
+        { method: "POST", body: form },
+      );
+      setHeard(`Heard: "${r.heard || "(nothing)"}" in ${r.asr_latency_s}s`);
+      setSim(r);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const handsFree = useHandsFree({
+    onUtterance: (audio) => void sendAudio(audio, audio.type),
+    onSilence: () => void send(""),
+    onBargeIn: bargeIn,
+    agentSpeaking,
+    busy,
+  });
+  useEffect(() => {
+    if (sim?.done && handsFree.status !== "off") handsFree.stop();
+  }, [sim?.done, handsFree]);
 
   async function toggleRecording() {
     if (!sim) return;
@@ -463,6 +530,20 @@ export function CallSimulator() {
               >
                 {recording ? "Stop" : "Speak"}
               </Button>
+              <Button
+                type="button"
+                disabled={sim.done || recording}
+                onClick={() => {
+                  if (handsFree.status !== "off") return handsFree.stop();
+                  setSpeak(true);
+                  setError(null);
+                  handsFree.start().catch(setError);
+                }}
+              >
+                {handsFree.status !== "off"
+                  ? "End hands-free"
+                  : "Hands-free call"}
+              </Button>
             </form>
             <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-zinc-500">
               <label className="flex items-center gap-1">
@@ -481,6 +562,31 @@ export function CallSimulator() {
                 ) : (
                   voiceNote && <span>{voiceNote}</span>
                 ))}
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={phoneSound}
+                  onChange={(e) => setPhoneSound(e.target.checked)}
+                />{" "}
+                Phone-line sound
+              </label>
+              {handsFree.status !== "off" && (
+                <span className="font-medium text-indigo-700">
+                  {
+                    {
+                      listening: "Listening… just talk",
+                      hearing: "Hearing you…",
+                      waiting: agentSpeaking
+                        ? "Agent speaking (talk to interrupt)"
+                        : "Agent thinking…",
+                      off: "",
+                    }[handsFree.status]
+                  }{" "}
+                  <span className="text-zinc-400">
+                    mic {Math.round(handsFree.level)} dB
+                  </span>
+                </span>
+              )}
               {heard && <span>{heard}</span>}
               <span>
                 &quot;Speak&quot; records up to 15 s and transcribes it on the
