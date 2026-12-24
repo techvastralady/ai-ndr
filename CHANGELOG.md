@@ -6,6 +6,10 @@
   numbers only (no calls). Delhivery report rows then find their phone by tracking number or order number. Re-uploading
   updates, never duplicates. Owner's choice: export a file instead of connecting the store.
 - English voice: owner chose Kokoro Heart (af_heart); Voice Configuration pre-fills it when Kokoro is selected.
+- The voice follows the language of each sentence: English lines use Heart (when Kokoro is installed) even if the
+  brand's main voice is Hindi; Hindi lines keep the brand's voice. Same on live calls (`LanguageTTS`).
+- Agent lab recognition: Hindi uses `NDR_ASR_MODEL` (local setting, e.g. the private fine-tuned model) or Whisper
+  small; English uses Whisper base. `NDR_ASR_MODEL` can now be set in backend/.env.
 - Agent lab: hands-free test call on this PC (microphone stays open; turn detection like the phone pipeline:
   0.15 s to start, 0.7 s of quiet to end; barge-in interrupts the agent; 7 s of silence counts as no answer) and an
   optional phone-line sound (300-3400 Hz). Built in a side session; lint, types and build pass; not yet tried in a browser.

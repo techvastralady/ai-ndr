@@ -7,7 +7,7 @@ import pytest
 from app.telephony.base import LiveCallsBlocked
 from app.telephony.live import speech_engines
 from app.voice.audio import Audio
-from app.voice.services import KokoroTTS, WhisperASR
+from app.voice.services import KokoroTTS, LanguageTTS, WhisperASR
 
 
 def test_kokoro_not_available_without_model_files(tmp_path: Path) -> None:
@@ -25,10 +25,28 @@ def test_live_call_refuses_kokoro_when_not_installed(monkeypatch: pytest.MonkeyP
 def test_live_call_uses_kokoro_and_fast_english_recognition(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(KokoroTTS, "available", classmethod(lambda cls, model_dir=None: True))
     asr, tts = speech_engines({"engine": "kokoro-english", "voice_name": "bf_emma"})
-    assert isinstance(tts, KokoroTTS) and tts.voice_name == "bf_emma"
+    assert isinstance(tts, LanguageTTS) and isinstance(tts.english, KokoroTTS) and tts.english.voice_name == "bf_emma"
     assert isinstance(asr, WhisperASR) and asr.english_model_id == "Systran/faster-whisper-base"
     _, tts2 = speech_engines({"engine": "kokoro-english", "voice_name": "unknown"})
-    assert tts2.voice_name == "af_heart"  # type: ignore[attr-defined]
+    assert tts2.english.voice_name == "af_heart"  # type: ignore[attr-defined]
+
+
+def test_each_sentence_uses_the_voice_of_its_language() -> None:
+    import numpy as np
+
+    class Voice:
+        def __init__(self, name: str) -> None:
+            self.name, self.said = name, []  # type: list[str]
+
+        def synthesize(self, text, language):  # type: ignore[no-untyped-def]
+            self.said.append(text)
+            return Audio(np.zeros(160, dtype=np.int16))
+
+    hindi, english = Voice("hindi"), Voice("english")
+    tts = LanguageTTS(hindi, english)  # type: ignore[arg-type]
+    tts.synthesize("Namaste ji", "hi")
+    tts.synthesize("Hello, this is Riya", "en")
+    assert hindi.said == ["Namaste ji"] and english.said == ["Hello, this is Riya"]
 
 
 def test_english_turns_use_the_english_model() -> None:

@@ -205,7 +205,8 @@ def _speech_recognizer() -> Any:
             try:
                 from app.voice.services import WhisperASR
 
-                asr = WhisperASR()
+                # Hindi: NDR_ASR_MODEL (e.g. the owner's fine-tuned model) or Whisper small; English: Whisper base
+                asr = WhisperASR(english_model_id="Systran/faster-whisper-base")
                 asr.load()
             except ImportError as exc:
                 raise AppError(
@@ -255,8 +256,17 @@ async def send_audio(session_id: str, ctx: Lab, file: Annotated[UploadFile, File
 _TTS_CACHE: dict[tuple[str, str, int], Any] = {}
 
 
-def server_tts(voice: dict[str, Any]) -> Any:
-    """The brand's chosen voice, if it runs on this server (Piper Hindi or Windows voices). None = browser voice."""
+def server_tts(voice: dict[str, Any], language: str = "hi") -> Any:
+    """The voice for this language, if it runs on this server. English uses the natural Kokoro voice (Heart) when it
+    is installed, whatever the brand's main voice is; otherwise the brand's chosen voice. None = browser voice."""
+    if language == "en":
+        from app.voice.services import english_voice
+
+        key_en = ("english", str(voice.get("english_voice") or "af_heart"), 0)
+        if key_en not in _TTS_CACHE:
+            _TTS_CACHE[key_en] = english_voice(voice)
+        if _TTS_CACHE[key_en] is not None:
+            return _TTS_CACHE[key_en]
     engine = voice.get("engine", "mock")
     name = str(voice.get("voice_name") or "")
     key = (engine, name, int(voice.get("rate") or 0))
@@ -291,12 +301,13 @@ async def agent_speech(session_id: str, index: int, ctx: Lab, session: SessionDe
         raise NotFound("No such agent line")
     bs = await brand_settings.get_or_create(session, ctx.brand_id)
     await session.commit()
-    tts = server_tts(dict(bs.voice or {}))
+    lang = "en" if sim.engine.lang == "English" else "hi"
+    tts = server_tts(dict(bs.voice or {}), lang)
     if tts is None:
         raise NotFound("This brand's voice does not run on the server")
     from app.voice.audio import write_wav
 
-    audio = await asyncio.to_thread(tts.synthesize, lines[index], "hi")
+    audio = await asyncio.to_thread(tts.synthesize, lines[index], lang)
     return Response(write_wav(audio), media_type="audio/wav", headers={"Cache-Control": "no-store"})
 
 

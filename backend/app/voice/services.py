@@ -251,6 +251,26 @@ class KokoroTTS:
         return audio
 
 
+class LanguageTTS:
+    """Picks the voice by the language of each sentence: English lines in the English voice, Hindi lines in the
+    Hindi voice (a call can switch language half-way)."""
+
+    def __init__(self, hindi: TTS, english: TTS) -> None:
+        self.hindi, self.english = hindi, english
+        self.name = f"{hindi.name}+{english.name}" if hindi is not english else hindi.name
+
+    def synthesize(self, text: str, language: str) -> Audio:
+        return (self.english if language == "en" else self.hindi).synthesize(text, language)
+
+
+def english_voice(voice: dict[str, Any]) -> "KokoroTTS | None":
+    """The natural English voice when it is installed (owner's choice 2026-12-24: Heart, af_heart)."""
+    name = str(voice.get("english_voice") or "af_heart")
+    if not KokoroTTS.available():
+        return None
+    return KokoroTTS(name if name in KokoroTTS.VOICES else "af_heart")
+
+
 def default_kokoro_dir() -> Path:
     return Path(os.environ.get("NDR_KOKORO_DIR") or Path.home() / ".ndr-data" / "kokoro")
 

@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import os
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -58,6 +59,8 @@ async def _scheduler_loop(app: FastAPI) -> None:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    if settings.ndr_asr_model:  # the speech services read it from the environment
+        os.environ.setdefault("NDR_ASR_MODEL", settings.ndr_asr_model)
     configure_logging(settings.log_level, settings.log_json)
 
     @asynccontextmanager

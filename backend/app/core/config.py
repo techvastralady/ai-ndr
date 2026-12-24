@@ -45,6 +45,8 @@ class Settings(BaseSettings):
 
     # Run the scheduler inside the API process (required for live Plivo calls: their webhooks reach this process).
     worker_in_api: bool = False
+    # Speech recognition for Hindi turns: a Hugging Face id or a LOCAL folder (e.g. a private fine-tuned model)
+    ndr_asr_model: str | None = None
     worker_interval_seconds: int = 30
     # Bearer token for GET /metrics (Prometheus). Unset = the endpoint is disabled.
     metrics_token: SecretStr | None = None

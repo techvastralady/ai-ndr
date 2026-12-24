@@ -72,7 +72,7 @@ async def test_simulator_speech_endpoint(
             assert text.startswith("Namaste")
             return Audio(speech_like(0.5), SR)
 
-    monkeypatch.setattr(agent_api, "server_tts", lambda voice: FakeTTS())
+    monkeypatch.setattr(agent_api, "server_tts", lambda voice, language="hi": FakeTTS())
     r = await client.get(f"/brands/{a}/agent/sessions/{sid}/speech/0", headers=h)
     assert r.status_code == 200 and r.headers["content-type"] == "audio/wav" and r.content[:4] == b"RIFF"
     assert (await client.get(f"/brands/{a}/agent/sessions/{sid}/speech/9", headers=h)).status_code == 404

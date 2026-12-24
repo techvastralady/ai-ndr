@@ -193,8 +193,11 @@ def speech_engines(voice: dict[str, Any]) -> tuple[ASR, TTS]:
         tts = KokoroTTS(name if name in KokoroTTS.VOICES else "af_heart")
     else:
         tts = SapiTTS(voice.get("voice_name") or "Microsoft Zira Desktop", rate=int(voice.get("rate") or 0))
-    # English turns use the faster Whisper base when it is installed (owner approved 2026-12-23)
-    return WhisperASR(english_model_id="Systran/faster-whisper-base"), tts
+    from app.voice.services import LanguageTTS, english_voice
+
+    # English lines in the natural English voice when installed; English turns use the faster Whisper base
+    en = english_voice(voice) if engine != "kokoro-english" else tts
+    return WhisperASR(english_model_id="Systran/faster-whisper-base"), LanguageTTS(tts, en or tts)
 
 
 class PlivoProvider:
