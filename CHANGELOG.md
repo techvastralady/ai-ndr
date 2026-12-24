@@ -6,6 +6,9 @@
   numbers only (no calls). Delhivery report rows then find their phone by tracking number or order number. Re-uploading
   updates, never duplicates. Owner's choice: export a file instead of connecting the store.
 - English voice: owner chose Kokoro Heart (af_heart); Voice Configuration pre-fills it when Kokoro is selected.
+- Agent lab: hands-free test call on this PC (microphone stays open; turn detection like the phone pipeline:
+  0.15 s to start, 0.7 s of quiet to end; barge-in interrupts the agent; 7 s of silence counts as no answer) and an
+  optional phone-line sound (300-3400 Hz). Built in a side session; lint, types and build pass; not yet tried in a browser.
 - Fix: a customer asking for a Sunday beyond the courier window was offered the Saturday before it (outside the
   window). The Sunday rule now applies only when that Saturday is inside the window; otherwise the latest date is
   offered. Found by a date-dependent test.
