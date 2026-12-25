@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.0-rc12] — 2026-12-25 — Daily import: NDR report + Unicommerce sale orders
+- One upload for the owner's daily pair (NDR queue → "Daily import"): Delhivery NDR report + store sale-order export
+  (Unicommerce "Sale Orders" CSV, up to 100 MB). Only the customers of the report's parcels are taken from the export,
+  so a full store export is never stored.
+- Unicommerce export mapped: Display Order Code, Shipping Address Name/Phone, address and pincode, Tracking Number,
+  SKU Name (product), Seller SKU Code, Channel Name (the store, kept with each item), COD written as 1/0, per-item
+  Selling Price summed (cancelled items left out, partly prepaid orders net of the prepaid part), Notification Mobile
+  as an alternative phone, Excel guard characters (`) stripped.
+- The courier's COD amount is used for "how much do I pay?" when a report row matches an order.
+- Dry run on the owner's real files (read only): 1,171 of 36,285 orders kept; 906 of 940 callable parcels (96.4%) get
+  phone, address and product name.
+- Dev: local mypy pinned below 1.18 (mypy 2.x's compiled librt is blocked by Smart App Control); a query result in
+  team.py annotated for both versions.
+
 ## [1.0.0-rc11] — 2026-12-24 — Recogniser v2 (private)
 - whisper-small-ndr-v2: trained on 5,404 of the owner's calls (29.4 h, 2 epochs, Colab; wiped afterwards). Held-out
   disagreement with the big model 50.1% (v1) → 49.4% (v2): more data helped only a little. Local app switched to v2.

@@ -17,6 +17,84 @@ type ImportReport = {
   matched?: Record<string, number>;
 };
 
+function ImportDaily({ onDone }: { onDone: () => void }) {
+  const { api, brandId } = useAuth();
+  const [report, setReport] = useState<File | null>(null);
+  const [orders, setOrders] = useState<File | null>(null);
+  const [result, setResult] = useState<ImportReport | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const accept = ".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  return (
+    <Card title="Daily import: Delhivery NDR report + sale-order export">
+      <p className="mb-3 text-xs text-zinc-500">
+        Upload both files you get every day. Only the customers of the report&apos;s parcels are taken from the
+        sale-order export (phone, address, product), so the full export is not stored.
+      </p>
+      <form
+        className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!report || !orders) return;
+          setBusy(true);
+          setError(null);
+          try {
+            const fd = new FormData();
+            fd.append("report", report);
+            fd.append("orders", orders);
+            setResult(await api<ImportReport>(`/brands/${brandId}/imports/ndr-with-orders`, { method: "POST", body: fd }));
+            onDone();
+          } catch (err) {
+            setError(err);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <label className="text-sm">
+          <span className="mb-1 block text-xs font-medium text-zinc-600">1. Delhivery NDR report (.xlsx)</span>
+          <input type="file" accept={accept} onChange={(e) => setReport(e.target.files?.[0] ?? null)} className="text-sm" />
+        </label>
+        <label className="text-sm">
+          <span className="mb-1 block text-xs font-medium text-zinc-600">2. Sale-order export (.csv, up to 100 MB)</span>
+          <input type="file" accept={accept} onChange={(e) => setOrders(e.target.files?.[0] ?? null)} className="text-sm" />
+        </label>
+        <Button type="submit" disabled={!report || !orders || busy}>{busy ? "Importing…" : "Import both"}</Button>
+      </form>
+      <div className="mt-3 space-y-1">
+        <ErrorText error={error} />
+        {result && (
+          <div className="rounded-md bg-zinc-50 p-3 text-sm">
+            <p>
+              NDR rows {result.total_rows} · <span className="text-emerald-700">created {result.created}</span> · duplicates{" "}
+              {result.duplicates} · queued for calling {result.enrolled}
+            </p>
+            {result.matched && (
+              <p className="mt-1 text-xs text-zinc-600">
+                Found in the sale-order export {result.matched.orders_found_in_export ?? 0} · phone by tracking number{" "}
+                {result.matched.by_waybill ?? 0} · by order number {result.matched.by_order_number ?? 0} ·{" "}
+                <span className={result.matched.no_match ? "text-amber-700" : ""}>no match {result.matched.no_match ?? 0}</span>
+              </p>
+            )}
+            {result.skipped &&
+              Object.entries(result.skipped).map(([why, n]) => (
+                <p key={why} className="text-xs text-zinc-600">
+                  Not imported on purpose: {n} ({why})
+                </p>
+              ))}
+            {result.errors.slice(0, 10).map((e) => (
+              <p key={`${e.row}-${e.awb ?? ""}`} className="text-xs text-red-700">
+                Row {e.row}
+                {e.awb ? ` (waybill ${e.awb})` : ""}: {e.errors.join("; ")}
+              </p>
+            ))}
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 function ImportCsv({ onDone }: { onDone: () => void }) {
   const { api, brandId } = useAuth();
   const [file, setFile] = useState<File | null>(null);
@@ -219,6 +297,7 @@ export default function NdrQueuePage() {
   return (
     <div className="space-y-6">
       <PageHeader title="NDR Queue" description="Every failed delivery, its calling status and outcome." />
+      {can("orders:manage") && <ImportDaily onDone={load} />}
       {can("orders:manage") && <ImportCsv onDone={load} />}
       <ErrorText error={error} />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">

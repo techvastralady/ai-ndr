@@ -106,6 +106,8 @@ async def import_report_rows(
             await session.flush()
         assert order is not None
 
+        if row.amount > 0:  # the courier's COD amount is what the rider collects: say that on the call
+            order.amount, order.payment_mode = row.amount, row.payment_mode
         if shipment is None:
             shipment = shipments.add(Shipment(order_id=order.id, courier=COURIER, awb=row.awb))
         shipment.status = "ndr"

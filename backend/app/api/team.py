@@ -41,7 +41,8 @@ async def list_members(ctx: View, session: SessionDep) -> list[MemberOut]:
     rows = await session.execute(
         repo.query().add_columns(User).join(User, User.id == Membership.user_id).order_by(User.email)
     )
-    return [_out(m, u) for m, u in rows.all()]
+    pairs: list[tuple[Membership, User]] = [(r[0], r[1]) for r in rows.all()]
+    return [_out(m, u) for m, u in pairs]
 
 
 @router.post("", response_model=MemberOut, status_code=status.HTTP_201_CREATED)

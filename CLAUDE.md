@@ -39,7 +39,8 @@ customer data → do not query them for development; use mocks and synthetic dat
 
 - Windows MAX_PATH: the session folder path is very long, so pip cannot install inside it. The backend venv lives at
   `C:/Users/admin/.venvs/ndr-backend` (outside the repo). Windows Smart App Control blocks mypy's compiled build, so mypy is
-  installed with `pip install --no-binary mypy mypy` locally.
+  installed with `pip install --no-binary mypy mypy` locally. Since 2026-12-25 mypy 2.x needs a compiled `librt`
+  that Smart App Control also blocks: use `pip install --no-binary mypy "mypy<1.18"` locally (CI keeps the latest).
 
 - Windows Smart App Control on this PC also blocks PyTorch (torch DLLs): anything needing torch (Indic Parler-TTS,
   NeMo) runs on Colab/Kaggle, not locally. Never disable Smart App Control.

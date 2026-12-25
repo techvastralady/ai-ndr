@@ -279,6 +279,85 @@ def _table(data: bytes, filename: str) -> list[list[str]] | None:
         return None
 
 
+MAX_ORDER_FILE = 100 * 1024 * 1024  # full store exports are large (a month of Unicommerce sale orders: ~45 MB)
+
+
+@router.post("/imports/ndr-with-orders", response_model=ImportReport, status_code=status.HTTP_201_CREATED)
+async def import_ndr_with_orders(
+    request: Request,
+    ctx: Manage,
+    session: SessionDep,
+    report: Annotated[UploadFile, File(description="Delhivery NDR report (.xlsx or .csv)")],
+    orders: Annotated[UploadFile, File(description="Store sale-order export (Unicommerce/Shopify, .csv or .xlsx)")],
+) -> ImportReport:
+    """The daily pair: the courier's NDR report + the store's sale-order export.
+
+    Only the customers of the report's parcels are taken from the order export (by tracking number or order number),
+    so a full store export never stores every customer. Then the report is imported and matched as usual."""
+    rdata = await report.read(5 * 1024 * 1024 + 1)
+    odata = await orders.read(MAX_ORDER_FILE + 1)
+    if len(rdata) > 5 * 1024 * 1024 or len(odata) > MAX_ORDER_FILE:
+        raise AppError("File too large (NDR report max 5 MB, order export max 100 MB)")
+    rrows = _table(rdata, report.filename or "")
+    if not rrows or not delhivery_report.is_delhivery_ndr_report(rrows[0]):
+        raise AppError("The first file is not a Delhivery NDR report (needs Waybill, Order #, last scan remarks)")
+    orows = _table(odata, orders.filename or "")
+    if not orows or not order_export.is_order_export(orows[0]):
+        raise AppError("The second file is not an order export (needs an order number and a phone column)")
+    parsed, report_errors = delhivery_report.parse_rows(rrows)
+    keep_awbs = {r.awb for r in parsed}
+    keep_orders = {r.order_number for r in parsed}
+    found, order_errors = order_export.parse_orders(orows, keep_awbs=keep_awbs, keep_orders=keep_orders)
+    ores = await import_orders(session, ctx.brand_id, found)
+    res = await import_report_rows(session, ctx.brand_id, parsed)
+    all_errors = (report_errors + res.unmatched + [{**e, "file": "orders"} for e in order_errors])[:500]
+    job = TenantRepository(session, ImportJob, ctx.brand_id).add(
+        ImportJob(
+            source="delhivery_report+orders",
+            filename=f"{(report.filename or '')[:95]} + {(orders.filename or '')[:95]}",
+            total_rows=len(parsed) + len(report_errors),
+            created_count=res.created,
+            duplicate_count=res.duplicates,
+            error_count=len(report_errors) + len(res.unmatched),
+            errors=all_errors,
+            created_by=ctx.user.id,
+            created_at=datetime.now(UTC),
+        )
+    )
+    await session.flush()
+    matched = {
+        "orders_found_in_export": len(found),
+        "customers_new": ores.customers_created,
+        "by_waybill": res.matched_by_awb,
+        "by_order_number": res.matched_by_order,
+        "phone_in_report": res.from_report_phone,
+        "no_match": len(res.unmatched),
+    }
+    audit.record(
+        session,
+        "ndr.report_with_orders_imported",
+        brand_id=ctx.brand_id,
+        actor_user_id=ctx.user.id,
+        resource_type="import",
+        resource_id=job.id,
+        ip=client_ip(request),
+        details={"created": res.created, "duplicates": res.duplicates, "skipped": dict(res.skipped), **matched},
+    )
+    await session.commit()
+    return ImportReport(
+        import_id=job.id,
+        total_rows=job.total_rows,
+        created=res.created,
+        duplicates=res.duplicates,
+        error_count=job.error_count,
+        enrolled=res.enrolled,
+        errors=all_errors,
+        format="delhivery_report+orders",
+        skipped=dict(res.skipped),
+        matched=matched,
+    )
+
+
 async def _import_order_export(
     request: Request, ctx: BrandContext, session: SessionDep, rows: list[list[str]], filename: str
 ) -> ImportReport:

@@ -36,11 +36,19 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "city": ("shipping city", "shipping address city", "city"),
     "state": ("shipping province name", "shipping province", "shipping address state", "state"),
     "pincode": ("shipping zip", "shipping address pincode", "pincode", "pin code", "zip", "postal code"),
-    "amount": ("total", "order total", "total price", "total amount", "amount", "selling price", "order amount"),
+    # what the customer pays: Shopify "Total" (first row of an order), Unicommerce "Selling Price" (per item, summed)
+    "amount": ("total", "order total", "selling price", "total price", "total amount", "amount", "order amount"),
+    "prepaid": ("prepaid amount",),
     "payment": ("payment method", "payment mode", "payment type", "cod", "payment gateway names"),
-    "item": ("lineitem name", "item name", "product name", "item sku name", "product", "item"),
-    "email": ("email", "customer email", "shipping email"),
+    "item": ("lineitem name", "sku name", "item type name", "item name", "product name", "item sku name", "product",
+             "item"),
+    "sku": ("seller sku code", "item sku code", "lineitem sku", "sku"),
+    "channel": ("channel name", "channel", "store", "source name"),
+    "item_status": ("sale order item status", "item status"),
+    "alt_phone": ("notification mobile",),
+    "email": ("email", "notification email", "customer email", "shipping email"),
 }  # fmt: skip
+_CLEAN = "`'\" "  # Excel guards in exports: `12345, '395007
 
 
 @dataclass
@@ -60,6 +68,8 @@ class ExportOrder:
     amount: Decimal = Decimal("0")
     payment_mode: str = "prepaid"
     items: list[dict[str, object]] = field(default_factory=list)
+    alt_phone: str | None = None
+    prepaid: Decimal = Decimal("0")
 
 
 def map_columns(headers: list[str]) -> dict[str, int]:
@@ -81,16 +91,28 @@ def is_order_export(headers: list[str]) -> bool:
     return "order_number" in cols and "phone" in cols
 
 
-def parse_orders(rows: list[list[str]]) -> tuple[list[ExportOrder], list[dict[str, object]]]:
-    """rows[0] is the header. One ExportOrder per order number; errors as {row, errors}."""
+def parse_orders(
+    rows: list[list[str]], *, keep_awbs: set[str] | None = None, keep_orders: set[str] | None = None
+) -> tuple[list[ExportOrder], list[dict[str, object]]]:
+    """rows[0] is the header. One ExportOrder per order number; errors as {row, errors}.
+
+    keep_awbs / keep_orders: when given, only orders with one of these tracking numbers or order numbers are kept
+    (an NDR report's parcels), so a full store export never stores every customer."""
     cols = map_columns(rows[0])
+    filtering = keep_awbs is not None or keep_orders is not None
     missing = [k for k in ("order_number", "phone") if k not in cols]
     if missing:
         return [], [{"row": 1, "errors": [f"Missing column for: {', '.join(missing)} (see the import help)"]}]
 
     def get(r: list[str], key: str) -> str:
         i = cols.get(key)
-        return r[i].strip() if i is not None and i < len(r) else ""
+        return r[i].strip().lstrip(_CLEAN).strip() if i is not None and i < len(r) else ""
+
+    def money(v: str) -> Decimal:
+        try:
+            return Decimal(v.replace(",", "")) if v else Decimal("0")
+        except InvalidOperation:
+            return Decimal("0")
 
     orders: dict[str, ExportOrder] = {}
     errors: list[dict[str, object]] = []
@@ -99,6 +121,8 @@ def parse_orders(rows: list[list[str]]) -> tuple[list[ExportOrder], list[dict[st
         if not any(c.strip() for c in r):
             continue
         number = get(r, "order_number").lstrip("#").strip()
+        if filtering and number not in (keep_orders or set()) and get(r, "awb") not in (keep_awbs or set()):
+            continue
         if not number:
             errors.append({"row": n, "errors": ["order number is empty"]})
             continue
@@ -115,26 +139,39 @@ def parse_orders(rows: list[list[str]]) -> tuple[list[ExportOrder], list[dict[st
         o.rows.append(n)
         o.name = o.name or get(r, "name")[:200]
         o.email = o.email or (get(r, "email") or None)
-        o.awb = o.awb or (get(r, "awb").lstrip("'") or None)
+        o.awb = o.awb or (get(r, "awb") or None)
+        alt = normalize_phone(get(r, "alt_phone")) if get(r, "alt_phone") else None
+        if alt and alt != o.phone:
+            o.alt_phone = o.alt_phone or alt
         if o.courier == "unknown" and get(r, "courier"):
             o.courier = get(r, "courier")[:60]
         o.address1 = o.address1 or get(r, "address1")[:300]
         o.address2 = o.address2 or (get(r, "address2")[:300] or None)
         o.city = o.city or get(r, "city")[:100]
         o.state = o.state or get(r, "state")[:100]
-        pin = get(r, "pincode").lstrip("'").split(".")[0]
+        pin = get(r, "pincode").split(".")[0]
         if not o.pincode and len(pin) == 6 and pin.isdigit():
             o.pincode = pin
-        if o.amount == 0 and get(r, "amount"):
-            try:
-                o.amount = Decimal(get(r, "amount").replace(",", ""))
-            except InvalidOperation:
-                errors.append({"row": n, "errors": ["amount is not a number (kept 0)"]})
+        cancelled = get(r, "item_status").upper() in ("CANCELLED", "CANCELED")
+        if get(r, "amount") and money(get(r, "amount")) == 0 and get(r, "amount") not in ("0", "0.0", "0.00"):
+            errors.append({"row": n, "errors": ["amount is not a number (kept 0)"]})
+        if not cancelled:  # one row per item (Unicommerce) or the total on the first row (Shopify): add them up
+            o.amount += money(get(r, "amount"))
+            o.prepaid += money(get(r, "prepaid"))
         pay = get(r, "payment").lower()
-        if "cod" in pay or "cash" in pay:
+        pay_header = rows[0][cols["payment"]].strip().lower() if "payment" in cols else ""
+        if "cod" in pay or "cash" in pay or (pay_header == "cod" and pay in ("1", "true", "yes", "y")):
             o.payment_mode = "cod"
-        if get(r, "item"):
-            o.items.append({"name": get(r, "item")[:200]})
+        if get(r, "item") and not cancelled:
+            item: dict[str, object] = {"name": get(r, "item")[:200]}
+            if get(r, "sku"):
+                item["sku"] = get(r, "sku")[:100]
+            if get(r, "channel"):
+                item["channel"] = get(r, "channel")[:100]  # the store the customer ordered from
+            o.items.append(item)
+    for o in orders.values():
+        if o.payment_mode == "cod" and 0 < o.prepaid < o.amount:
+            o.amount -= o.prepaid  # partly prepaid: the rider collects the rest
     for number, rs in pending_phone.items():
         if number not in orders:
             errors.append({"row": rs[0], "errors": [f"order {number}: no phone number"]})
