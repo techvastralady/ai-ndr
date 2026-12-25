@@ -205,7 +205,7 @@ async def _process_task(
         language=language,
         attempt_number=task.attempt_count + 1,
         context={
-            "brand_name": brand.name,
+            "brand_name": store_display_name(ndr.order.items, agent_settings.get("store_names", "")) or brand.name,
             "order_number": ndr.order.order_number,
             "reason": ndr.reason,
             "reason_code": ndr.reason_code or reason_code_for(ndr.reason, ndr.reason_text),
@@ -235,6 +235,26 @@ async def _process_task(
     ndr.status = NdrStatus.IN_PROGRESS
     result = await provider.place_call(request)
     await record_outcome(session, settings, campaign, task, ndr, customer, result, provider.name, now, tz, report)
+
+
+def store_display_name(items: list[dict[str, Any]] | None, mapping: str = "") -> str:
+    """The store the customer ordered from (order export "Channel Name", kept on each item), as the agent says it.
+
+    `mapping` is the brand setting "store_names": lines of `channel = Name`. Unlisted channels are tidied
+    ("vrindavan fashion" -> "Vrindavan Fashion"). Empty when the order has no store: the caller uses the brand name."""
+    channel = next(
+        (str(i.get("channel") or "").strip() for i in items or [] if isinstance(i, dict) and i.get("channel")), ""
+    )
+    if not channel:
+        return ""
+    names: dict[str, str] = {}
+    for line in (mapping or "").splitlines():
+        key, sep, value = line.partition("=")
+        if sep and key.strip() and value.strip():
+            names[key.strip().lower()] = value.strip()
+    return names.get(channel.lower()) or " ".join(
+        w.capitalize() for w in channel.replace("_", " ").replace("-", " ").split()
+    )
 
 
 def product_label(items: list[dict[str, Any]] | None) -> str:

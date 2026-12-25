@@ -79,3 +79,31 @@ def test_a_far_sunday_never_escapes_the_window() -> None:
     eng.turn(f"{days_to_sunday} din baad bhejna")
     assert eng.facts.requested_date is not None and eng.facts.requested_date <= ctx.latest_date
     assert ctx.today + timedelta(days=days_to_sunday) > ctx.latest_date
+
+
+def test_store_display_name() -> None:
+    from app.services.scheduler import store_display_name
+
+    items = [{"name": "Temple Silk Saree", "channel": "mayasilk"}]
+    assert store_display_name(items, "mayasilk = Maya Silk\nananthatextile=Anantha Textile") == "Maya Silk"
+    assert (
+        store_display_name([{"name": "S", "channel": "vrindavan fashion"}]) == "Vrindavan Fashion"
+    )  # unlisted: tidied
+    assert store_display_name([{"name": "S"}]) == "" and store_display_name(None) == ""  # no store: use the brand
+
+
+def test_greeting_says_the_store_name() -> None:
+    eng = DialogEngine(
+        get_kit(), sample_context("N01"), InMemoryToolExecutor(), settings={"brand_name": "Maya Silk"}, now=NOON
+    )
+    assert "Maya Silk" in eng.start().say
+
+
+async def test_store_names_setting_is_saved(client, seed) -> None:  # type: ignore[no-untyped-def]
+    from tests.conftest import login
+
+    h = await login(client, "admin-a@example.com")
+    r = await client.put(
+        f"/brands/{seed.brand_a.id}/agent-settings", headers=h, json={"agent": {"store_names": "mayasilk = Maya Silk"}}
+    )
+    assert r.status_code == 200, r.text

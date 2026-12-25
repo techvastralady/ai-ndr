@@ -9,6 +9,10 @@
   Selling Price summed (cancelled items left out, partly prepaid orders net of the prepaid part), Notification Mobile
   as an alternative phone, Excel guard characters (`) stripped.
 - The courier's COD amount is used for "how much do I pay?" when a report row matches an order.
+- Owner's decision: on calls the agent says the store the customer ordered from (the export's Channel Name), not the
+  courier account name. New brand setting "Store names said on calls" (`channel = Name` per line, e.g.
+  `mayasilk = Maya Silk`); unlisted stores are tidied ("vrindavan fashion" -> "Vrindavan Fashion"); orders without a
+  store use the brand name.
 - Dry run on the owner's real files (read only): 1,171 of 36,285 orders kept; 906 of 940 callable parcels (96.4%) get
   phone, address and product name.
 - Dev: local mypy pinned below 1.18 (mypy 2.x's compiled librt is blocked by Smart App Control); a query result in

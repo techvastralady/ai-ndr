@@ -56,6 +56,14 @@ SPECS: dict[str, Spec] = {
     "prepaid_offer": Spec("Prepaid offer", "text", "Offered to COD customers once; NONE for no offer.", max_len=200),
     "return_policy": Spec("Return policy (one or two sentences)", "text"),
     "refund_policy": Spec("Refund policy (one or two sentences)", "text"),
+    # Owner's decision (2026-12-24): the agent says the store the customer ordered from, not the courier account
+    "store_names": Spec(
+        "Store names said on calls",
+        "text",
+        "One per line, store channel = name the agent says, e.g. mayasilk = Maya Silk. Unlisted stores are read as "
+        "written; orders without a store use the brand name.",
+        max_len=2000,
+    ),
     "call_recording": Spec("Calls are recorded", "yesno", "If yes, the agent says so when asked."),
     "cancel_charge": Spec("Cancellation charge (one sentence)", "text"),
 }
