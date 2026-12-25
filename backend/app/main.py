@@ -26,6 +26,7 @@ from app.api import (
     integrations,
     lab,
     ndr,
+    privacy,
     team,
     telephony_plivo,
 )
@@ -112,6 +113,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         calls.router,
         agent_settings.router,
         telephony_plivo.router,
+        privacy.router,
     ):
         app.include_router(r)
     return app

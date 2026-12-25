@@ -23,8 +23,8 @@ amended in 2025; DPDP Act 2023 and DPDP Rules 2025, G.S.R. 846(E)) must be check
 | Notice/consent covers follow-up calls | ⚠️ brands must confirm their privacy notice covers it | add to brand onboarding contract |
 | Processor agreement platform ↔ brand | ❌ | template agreement before pilot |
 | Recording disclosed if enabled | ✅ recordings off; agent answers per the brand's "Calls are recorded" setting | — |
-| Retention limits with automatic deletion | ❌ **not built**: transcripts and outcomes are kept indefinitely | build a per-brand retention purge before pilot |
-| Data principal requests (access/erase a customer's data) | ❌ **not built** as a feature | build export/erase by phone number before pilot |
+| Retention limits with automatic deletion | ✅ built 2026-12-25: per-brand "Keep customer details for (days)" (default 90); daily purge clears call transcripts/summaries and anonymises customers whose deliveries are closed | owner to confirm the number of days with the lawyer |
+| Data principal requests (access/erase a customer's data) | ✅ built 2026-12-25: Settings → Customer data requests (export JSON / erase by phone; admins only; audited; erased numbers stay on do-not-call) | document the request process in the privacy notice |
 | Security safeguards | ✅ encryption in transit (HTTPS), encrypted integration credentials, RLS, RBAC, audit log, masked phones for analysts, signed webhooks | encrypt backups (`BACKUP_PASSPHRASE`) |
 | Breach intimation to the Board (detailed report within 72 h per summaries) and to affected people | ❌ no written procedure | write an incident runbook before pilot |
 | No training on customer audio without authorisation | ✅ `ALLOW_CUSTOMER_AUDIO_TRAINING=false`, consent records required | — |
@@ -32,7 +32,7 @@ amended in 2025; DPDP Act 2023 and DPDP Rules 2025, G.S.R. 846(E)) must be check
 
 ## Before the first real customer call (blocking)
 1. Lawyer sign-off on this table. 2. Provider number series confirmed for service calls + operator intimation + DLT.
-3. Build retention purge and customer data export/erase. 4. Processor agreement + brand notice confirmation.
+3. ~~Build retention purge and customer data export/erase~~ (done 2026-12-25). 4. Processor agreement + brand notice confirmation.
 5. Incident (breach) runbook. The demo call to the owner's own number is not blocked by these.
 
 ## Sources

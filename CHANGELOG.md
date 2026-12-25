@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.0-rc14] — 2026-12-25 — Data protection
+- Customer data requests (Settings, brand admins only, audited): export everything held about a phone number (JSON),
+  and erase it: name, phone, email, address, call transcripts/summaries and receiver names are wiped, pending calls are
+  cancelled, open NDRs closed, and the number is kept only on the do-not-call list. Counts and outcomes stay.
+- Retention: brand setting "Keep customer details for (days)" (7-730, default 90). Once a day (worker or in-API
+  scheduler) call transcripts older than that are cleared and customers whose deliveries are closed and untouched are
+  anonymised. "Run clean-up now" in Settings.
+- Tests: `tests/test_privacy.py` (export/erase, permissions, tenant isolation, retention).
+
 ## [1.0.0-rc13] — 2026-12-25 — Plivo Koyal voice (built, switched off)
 - New voice engine `plivo-koyal` (plan B): Hindi lines in Plivo's Koyal voice, English lines in Kokoro Heart when
   installed (else Koyal en-IN). HTTP API as in Plivo's own Pipecat integration (POST /v1/Account/{id}/TTS, Basic

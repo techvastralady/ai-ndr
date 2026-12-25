@@ -11,7 +11,8 @@ import asyncio
 import os
 import signal
 import time
-from datetime import UTC, datetime
+import uuid
+from datetime import UTC, date, datetime
 
 import structlog
 from sqlalchemy import select
@@ -23,11 +24,12 @@ from app.core.metrics import METRICS
 from app.db.session import create_engine, create_session_factory, set_tenant
 from app.models import Campaign
 from app.models.enums import CampaignStatus
-from app.services import scheduler, webhooks_out
+from app.services import brand_settings, privacy, scheduler, webhooks_out
 from app.telephony.base import TelephonyProvider
 from app.telephony.registry import get_provider
 
 log = structlog.get_logger("worker")
+_LAST_PURGE: dict[uuid.UUID, date] = {}  # retention purge: once a day per brand
 
 
 async def run_once(
@@ -76,7 +78,44 @@ async def run_once(
             await set_tenant(s, brand_id)
             await webhooks_out.deliver_due(s, settings, brand_id, now=now)
             await s.commit()
+    await purge_daily(factory, now)
     return reports
+
+
+async def purge_daily(factory: async_sessionmaker[AsyncSession], now: datetime) -> None:
+    """Retention (data protection): once a day per brand, clear old transcripts and anonymise closed customers."""
+    from app.agent.kit import get_kit
+    from app.models import Brand
+
+    async with factory() as s:
+        await set_tenant(s, None, bypass=True)
+        brand_ids = [b for (b,) in (await s.execute(select(Brand.id))).all()]
+    for brand_id in brand_ids:
+        if _LAST_PURGE.get(brand_id) == now.date():
+            continue
+        async with factory() as s:
+            await set_tenant(s, brand_id)
+            try:
+                brand = await s.get(Brand, brand_id)
+                if brand is None:
+                    continue
+                bs = await brand_settings.get_or_create(s, brand_id)
+                eff = brand_settings.effective_agent_settings(brand, bs, get_kit().settings)
+                days = brand_settings.retention_days(eff)
+                r = await privacy.purge_expired(s, brand_id, now=now, retention_days=days)
+                await s.commit()
+                _LAST_PURGE[brand_id] = now.date()
+                if r.transcripts_cleared or r.customers_anonymised:
+                    log.info(
+                        "retention_purge",
+                        brand=str(brand_id),
+                        days=days,
+                        transcripts=r.transcripts_cleared,
+                        customers=r.customers_anonymised,
+                    )
+            except Exception:
+                log.exception("retention_purge_failed", brand=str(brand_id))
+                await s.rollback()
 
 
 async def main_loop(once: bool) -> None:

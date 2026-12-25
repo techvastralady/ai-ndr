@@ -56,6 +56,13 @@ SPECS: dict[str, Spec] = {
     "prepaid_offer": Spec("Prepaid offer", "text", "Offered to COD customers once; NONE for no offer.", max_len=200),
     "return_policy": Spec("Return policy (one or two sentences)", "text"),
     "refund_policy": Spec("Refund policy (one or two sentences)", "text"),
+    "retention_days": Spec(
+        "Keep customer details for (days)",
+        "int",
+        "After this, call transcripts are cleared and customers whose deliveries are closed are anonymised.",
+        lo=7,
+        hi=730,
+    ),
     # Owner's decision (2026-12-24): the agent says the store the customer ordered from, not the courier account
     "store_names": Spec(
         "Store names said on calls",
@@ -234,6 +241,13 @@ def hold_days(effective: dict[str, str]) -> int:
         return max(1, min(7, int(effective.get("max_hold_days", "3"))))
     except ValueError:
         return 3
+
+
+def retention_days(effective: dict[str, str]) -> int:
+    try:
+        return max(7, min(730, int(effective.get("retention_days") or 90)))
+    except ValueError:
+        return 90
 
 
 def max_attempts(effective: dict[str, str]) -> int:
