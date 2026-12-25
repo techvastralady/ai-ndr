@@ -69,6 +69,13 @@ SPECS: dict[str, Spec] = {
 }
 
 
+def _koyal_available() -> bool:
+    from app.core.config import get_settings
+
+    s = get_settings()
+    return bool(s.koyal_enabled and s.plivo_auth_id and s.plivo_auth_token)
+
+
 def _kokoro_available() -> bool:
     from app.voice.services import KokoroTTS
 
@@ -95,6 +102,14 @@ VOICE_ENGINES: list[dict[str, Any]] = [
         "available": sys.platform == "win32",
         "languages": ["en"],
         "note": "English only on the dev PC. Not for production.",
+    },
+    {
+        "id": "plivo-koyal",
+        "label": "Plivo Koyal (Hindi + English, natural; paid per character)",
+        "available": _koyal_available(),
+        "languages": ["hi", "en"],
+        "note": "Owner's plan B voice. About ₹0.65 per 1,000 characters (Plivo console, 2026-12-23). Off until the "
+        "owner approves it (KOYAL_ENABLED) and Plivo keys are set. Voice name = Koyal voice_id from the Plivo console.",
     },
     {
         "id": "kokoro-english",

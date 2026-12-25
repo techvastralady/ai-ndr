@@ -251,6 +251,73 @@ class KokoroTTS:
         return audio
 
 
+class KoyalError(RuntimeError):
+    pass
+
+
+class KoyalTTS:
+    """Plivo's Koyal text-to-speech over HTTP (owner's plan B, 2026-12-25). PAID per character: only used when
+    KOYAL_ENABLED=true (owner approval). Request format as in Plivo's own Pipecat integration: POST
+    /v1/Account/{auth_id}/TTS with Basic auth; JSON {text, model_id, voice_id, language, pace, output_format};
+    the reply is raw 16-bit little-endian mono PCM at the requested sample rate."""
+
+    name = "plivo-koyal"
+    API = "https://api.plivo.com"
+
+    def __init__(
+        self,
+        auth_id: str,
+        auth_token: str,
+        *,
+        voice_id: str | None = None,
+        language: str = "hi",
+        pace: float = 1.0,
+        sample_rate: int = SR,
+        model_id: str = "koyal-v1",
+        base_url: str = API,
+        transport: Any = None,
+        timeout: float = 15.0,
+    ) -> None:
+        self.auth_id, self._token = auth_id, auth_token
+        self.voice_id, self.language, self.pace = voice_id, language, pace
+        self.sample_rate, self.model_id = sample_rate, model_id
+        self.url = f"{base_url.rstrip('/')}/v1/Account/{auth_id}/TTS"
+        self._transport, self._timeout = transport, timeout
+        self._cache: dict[str, Audio] = {}
+        self.characters_sent = 0  # for cost tracking (₹ per 1,000 characters)
+
+    def synthesize(self, text: str, language: str) -> Audio:
+        import httpx
+
+        if text in self._cache:
+            return self._cache[text]
+        lang = "en-IN" if language == "en" else self.language
+        body: dict[str, Any] = {
+            "text": text,
+            "model_id": self.model_id,
+            "language": lang,
+            "pace": self.pace,
+            "output_format": {"container": "raw", "encoding": "pcm_s16le", "sample_rate": self.sample_rate},
+        }
+        if self.voice_id:
+            body["voice_id"] = self.voice_id
+        with httpx.Client(transport=self._transport, timeout=self._timeout) as client:
+            try:
+                r = client.post(self.url, json=body, auth=(self.auth_id, self._token))
+            except httpx.HTTPError as exc:
+                raise KoyalError(f"Koyal request failed: {exc!r}") from exc
+        if r.status_code != 200:
+            raise KoyalError(f"Koyal error (status {r.status_code}): {r.text[:200]}")
+        self.characters_sent += len(text)
+        data = r.content[: len(r.content) // 2 * 2]
+        audio = Audio(np.frombuffer(data, dtype="<i2").astype(np.int16), self.sample_rate)
+        if self.sample_rate != SR:
+            audio = to_16k(audio)
+        if len(self._cache) < 500:
+            self._cache[text] = audio
+        return audio
+
+
 class LanguageTTS:
     """Picks the voice by the language of each sentence: English lines in the English voice, Hindi lines in the
     Hindi voice (a call can switch language half-way)."""

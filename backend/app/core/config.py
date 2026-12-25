@@ -60,6 +60,10 @@ class Settings(BaseSettings):
     plivo_auth_id: str | None = None
     plivo_auth_token: SecretStr | None = None
     plivo_from_number: str | None = None  # the Plivo-rented Indian number used as caller ID
+    # Plivo Koyal text-to-speech (paid per character): OFF until the owner approves it (APPROVAL_REQUIRED.md)
+    koyal_enabled: bool = False
+    koyal_voice_hi: str | None = None  # voice_id from the Plivo console (e.g. a female Hindi voice)
+    koyal_voice_en: str | None = None
     # Public HTTPS address where Plivo reaches this server (webhooks + audio WebSocket), e.g. a tunnel URL.
     public_base_url: str | None = None
 

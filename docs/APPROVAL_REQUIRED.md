@@ -76,6 +76,15 @@ Still needs the owner's explicit decision, each separately:
   training: 2,000 more calls (owner corrected 200 → 2000), downloaded directly inside Colab.
   ⏳ Still open: importing the NDR data into the app.
 
+## Open request #8 — switch on Plivo Koyal (plan B Hindi voice)
+- **Action:** set `KOYAL_ENABLED=true` (with Plivo keys) so calls and the dashboard use Plivo's Koyal voice for Hindi.
+- **Why:** the owner chose plan B; no free Hindi voice is licensed for commercial use.
+- **Costs money:** yes, per character spoken. **Estimate:** ~₹0.65 per 1,000 characters (Plivo console, 2026-12-23);
+  a first listening test is a few rupees from the trial credit; ~₹1,900/month at ~300 answered calls/day.
+- **If declined:** the connection stays built but switched off; Hindi has no commercial voice.
+- Status: ⏳ code built and tested against a fake Plivo (2026-12-25); waiting for the owner's decision. Voice ids
+  (Meera, Ritika, Aman, Ishaan) must be copied from the Plivo console.
+
 ## Standing rules (always require approval)
 GPU purchase · paid cloud/API · payment details · production deploy · DNS · real calls · customer messages ·
 real customer data import · training on customer audio · voice cloning of a real person · deleting important data ·

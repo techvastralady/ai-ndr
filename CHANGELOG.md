@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.0-rc13] — 2026-12-25 — Plivo Koyal voice (built, switched off)
+- New voice engine `plivo-koyal` (plan B): Hindi lines in Plivo's Koyal voice, English lines in Kokoro Heart when
+  installed (else Koyal en-IN). HTTP API as in Plivo's own Pipecat integration (POST /v1/Account/{id}/TTS, Basic
+  auth, raw PCM 16-bit). Paid per character, so it is OFF until the owner approves (`KOYAL_ENABLED`, request #8).
+  Tested only against a fake Plivo; voice ids come from the Plivo console (`KOYAL_VOICE_HI`, `KOYAL_VOICE_EN`).
+
 ## [1.0.0-rc12] — 2026-12-25 — Daily import: NDR report + Unicommerce sale orders
 - One upload for the owner's daily pair (NDR queue → "Daily import"): Delhivery NDR report + store sale-order export
   (Unicommerce "Sale Orders" CSV, up to 100 MB). Only the customers of the report's parcels are taken from the export,

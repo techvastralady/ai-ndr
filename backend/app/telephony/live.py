@@ -176,6 +176,8 @@ def speech_engines(voice: dict[str, Any]) -> tuple[ASR, TTS]:
             "The Piper Hindi voices have non-commercial licences: they are for listening tests "
             "only and cannot be used on calls. Choose another voice for live calls."
         )
+    if engine == "plivo-koyal":
+        return _koyal_engines(voice)
     if engine not in ("windows-sapi", "kokoro-english"):
         raise LiveCallsBlocked(
             "No real voice is configured for this brand (Voice Configuration): a live call needs "
@@ -198,6 +200,24 @@ def speech_engines(voice: dict[str, Any]) -> tuple[ASR, TTS]:
     # English lines in the natural English voice when installed; English turns use the faster Whisper base
     en = english_voice(voice) if engine != "kokoro-english" else tts
     return WhisperASR(english_model_id="Systran/faster-whisper-base"), LanguageTTS(tts, en or tts)
+
+
+def _koyal_engines(voice: dict[str, Any]) -> tuple[ASR, TTS]:
+    """Plan B: Hindi lines in Plivo's Koyal voice (paid), English lines in Kokoro Heart when installed (else Koyal)."""
+    from app.core.config import get_settings
+    from app.voice.services import KoyalTTS, LanguageTTS, WhisperASR, english_voice
+
+    s = get_settings()
+    if not s.koyal_enabled:
+        raise LiveCallsBlocked(
+            "The Plivo Koyal voice is paid per character and not approved yet (KOYAL_ENABLED is off)."
+        )
+    if not (s.plivo_auth_id and s.plivo_auth_token):
+        raise LiveCallsBlocked("The Plivo Koyal voice needs PLIVO_AUTH_ID and PLIVO_AUTH_TOKEN.")
+    token = s.plivo_auth_token.get_secret_value()
+    hindi = KoyalTTS(s.plivo_auth_id, token, voice_id=str(voice.get("voice_name") or "") or s.koyal_voice_hi)
+    english = english_voice(voice) or KoyalTTS(s.plivo_auth_id, token, voice_id=s.koyal_voice_en, language="en-IN")
+    return WhisperASR(english_model_id="Systran/faster-whisper-base"), LanguageTTS(hindi, english)
 
 
 class PlivoProvider:
