@@ -44,6 +44,20 @@ Big unknowns: whether one L4 serves the needed parallel calls with good latency 
 first, ₹0), real answer rates and call lengths, a Hindi-capable voice (Indic Parler-TTS/Maya 2 need the GPU too),
 and whether 160-series numbers cost more than standard numbers.
 
+## Owner's decision (2026-12-25): plan B+ for ~500 calls/day
+Ordinary CPU server + Plivo's speech services; no GPU for now.
+| Item | Basis (estimate, + GST) | ₹/month |
+|---|---|---|
+| Server | 4 vCPU / 8 GB / 80 GB SSD, Ubuntu 24.04, India region | 1,600–4,600 |
+| Calls | ~300 answered/day × ~1 billed min × ₹0.38 × 30 | ~3,500 |
+| Number | 160-series number (needs Plivo **Business** KYC; price to confirm) | 200+ |
+| Hindi voice | Plivo Koyal TTS, ₹0.65 per 1,000 characters, ~320 characters per answered call | ~1,900 |
+| Recognition | the owner's fine-tuned model on the server (₹0); Plivo Mayna STT ₹0.15/min only if replies are too slow | 0–2,250 |
+| **Total** | | **~₹7,500–15,000** |
+Why: no free Hindi voice is licensed for commercial use (Piper Hindi voices are non-commercial); a GPU (plan C) only
+pays off at higher volume. Before buying: Plivo Business KYC, a Koyal voice test on the trial credit, a test call
+through a free tunnel; then the server (approval #6) and the 160-series number.
+
 ## Unit economics (estimate for plan C)
 ~₹30,000 / ~31,000 answered calls ≈ **₹1 per answered call**, or ≈ ₹1.5 per agreed re-delivery if ~65% of answered
 calls end in a re-delivery. The Cost Analytics page computes the real figure from usage once the brand enters rates.
